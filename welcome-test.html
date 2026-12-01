@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Archive BossaHouse - 웰컴 아카보사 랜드</title>
+  <style>
+    /* Y2K & 피처폰 다이어리 키치 감성 스타일 */
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+
+    :root {
+      --hot-pink: #ff2a85;
+      --light-pink: #ffe6f0;
+      --mint: #38e4ae;
+      --light-mint: #e8fdf6;
+      --bg-cream: #fffdf5;
+      --border-dark: #2a2226;
+      --text-main: #33222a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', sans-serif; }
+    body {
+      background-color: #2b2b2b;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    /* 피처폰 외관 프레임 */
+    .phone-frame {
+      width: 100%;
+      max-width: 390px;
+      background: var(--bg-cream);
+      border: 4px solid var(--border-dark);
+      border-radius: 28px;
+      box-shadow: 0 12px 0 var(--border-dark), 0 20px 25px rgba(0,0,0,0.3);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 피처폰 상단 상태바 */
+    .phone-header {
+      background: var(--hot-pink);
+      color: #fff;
+      padding: 6px 14px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      border-bottom: 3px solid var(--border-dark);
+    }
+
+    .screen-content {
+      padding: 20px 16px;
+      background-image:
+        linear-gradient(rgba(56, 228, 174, 0.15) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 228, 174, 0.15) 1px, transparent 1px);
+      background-size: 14px 14px; /* 모눈종이 다이어리 배경 */
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .title-box {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .brand-tag {
+      display: inline-block;
+      background: var(--mint);
+      color: var(--border-dark);
+      font-size: 10px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 12px;
+      border: 2px solid var(--border-dark);
+      margin-bottom: 4px;
+    }
+    .main-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--hot-pink);
+      text-shadow: 1px 1px 0 #fff, 2px 2px 0 var(--border-dark);
+    }
+    .sub-title {
+      font-size: 11px;
+      color: #665;
+      margin-top: 2px;
+    }
+
+    /* 닉네임 인풋 */
+    .input-group {
+      margin-bottom: 16px;
+    }
+    .input-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--border-dark);
+      margin-bottom: 4px;
+      display: block;
+    }
+    .input-field {
+      width: 100%;
+      padding: 10px 12px;
+      border: 3px solid var(--border-dark);
+      border-radius: 12px;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      box-shadow: 2px 2px 0 var(--border-dark);
+    }
+    .input-field:focus {
+      border-color: var(--hot-pink);
+    }
+
+    /* 캐릭터 4인방 선택 그리드 */
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .char-card {
+      background: #fff;
+      border: 3px solid var(--border-dark);
+      border-radius: 16px;
+      padding: 10px 8px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--border-dark);
+      transition: all 0.15s ease;
+      position: relative;
+    }
+    .char-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 3px 3px 0 var(--border-dark);
+    }
+    .char-card.active {
+      background: var(--light-pink);
+      border-color: var(--hot-pink);
+      box-shadow: 3px 3px 0 var(--hot-pink);
+    }
+    .char-icon {
+      font-size: 28px;
+      margin-bottom: 4px;
+      display: inline-block;
+    }
+    .char-name {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--border-dark);
+    }
+    .char-desc {
+      font-size: 9px;
+      color: #777;
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+    .badge-cutie {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: var(--hot-pink);
+      color: #fff;
+      font-size: 8px;
+      padding: 1px 4px;
+      border-radius: 6px;
+      font-weight: 800;
+    }
+
+    /* 버튼 스타일 */
+    .btn-main {
+      width: 100%;
+      background: var(--hot-pink);
+      color: #fff;
+      border: 3px solid var(--border-dark);
+      border-radius: 16px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--border-dark);
+      transition: all 0.1s;
+    }
+    .btn-main:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--border-dark);
+    }
+    .btn-main:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* 룰렛 화면 컨테이너 (처음엔 숨김) */
+    #rouletteScreen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .roulette-box {
+      position: relative;
+      width: 250px;
+      height: 250px;
+      margin: 15px auto;
+    }
+    canvas#rouletteCanvas {
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      border: 4px solid var(--border-dark);
+      box-shadow: 0 4px 0 var(--border-dark);
+    }
+    .pointer {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 22px solid var(--border-dark);
+      z-index: 10;
+    }
+
+    /* 팝업 모달 (당첨 쿠폰) */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      padding: 20px;
+    }
+    .modal-content {
+      background: var(--bg-cream);
+      border: 4px solid var(--border-dark);
+      border-radius: 24px;
+      padding: 22px 18px;
+      width: 100%;
+      max-width: 320px;
+      text-align: center;
+      box-shadow: 0 8px 0 var(--border-dark);
+      animation: popIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+    @keyframes popIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .coupon-code-box {
+      background: #fff;
+      border: 2px dashed var(--hot-pink);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 12px 0;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--hot-pink);
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <!-- 상단바 -->
+  <div class="phone-header">
+    <span>BOSSA 📶</span>
+    <span>WELCOME CUTIE!</span>
+    <span>🔋 99%</span>
+  </div>
+
+  <!-- STEP 1: 캐릭터 & 닉네임 선택 화면 -->
+  <div class="screen-content" id="onboardingScreen">
+    <div>
+      <div class="title-box">
+        <span class="brand-tag">ARCHIVE BOSSAHOUSE</span>
+        <h1 class="main-title">아카보사에 오신 걸 환영해요!</h1>
+        <p class="sub-title">함께할 파트너 캐릭터를 고르고 룰렛을 돌려보세요 💖</p>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label" for="nickInput">🏷️ 닉네임 설정</label>
+        <input type="text" id="nickInput" class="input-field" placeholder="예: 힙스터지연 (최대 8자)" maxlength="8">
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">🧸 파트너 캐릭터 선택 (Cutie 등급 혜택 🍼)</label>
+        <div class="char-grid">
+          <!-- 1. 아카 -->
+          <div class="char-card active" data-id="aka" onclick="selectChar(this, '아카')">
+            <span class="badge-cutie">쪽쪽이 앙! 🍼</span>
+            <div class="char-icon">🎵</div>
+            <div class="char-name">아카 (Aka)</div>
+            <div class="char-desc">진분홍 아기 음표</div>
+          </div>
+          <!-- 2. 이브 -->
+          <div class="char-card" data-id="eve" onclick="selectChar(this, '이브')">
+            <span class="badge-cutie">쪽쪽이 앙! 🍼</span>
+            <div class="char-icon">🍏</div>
+            <div class="char-name">이브 (Eve)</div>
+            <div class="char-desc">주근깨 민트 사과</div>
+          </div>
+          <!-- 3. 보사 -->
+          <div class="char-card" data-id="bossa" onclick="selectChar(this, '보사')">
+            <span class="badge-cutie">쪽쪽이 앙! 🍼</span>
+            <div class="char-icon">🍄</div>
+            <div class="char-name">보사 (Bossa)</div>
+            <div class="char-desc">별 모자 쓴 멋쟁이</div>
+          </div>
+          <!-- 4. 하우스 -->
+          <div class="char-card" data-id="house" onclick="selectChar(this, '하우스')">
+            <span class="badge-cutie">쪽쪽이 앙! 🍼</span>
+            <div class="char-icon">🐌</div>
+            <div class="char-name">하우스 (House)</div>
+            <div class="char-desc">집 지고 달리는 달팽이</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-main" onclick="goToRoulette()">캐릭터 확정하고 룰렛 돌리기 ➔</button>
+  </div>
+
+  <!-- STEP 2: 웰컴 룰렛 화면 -->
+  <div class="screen-content" id="rouletteScreen">
+    <div class="title-box">
+      <span class="brand-tag">LUCKY ROULETTE</span>
+      <h2 class="main-title" id="welcomeUserTitle">○○님의 웰컴 룰렛</h2>
+      <p class="sub-title">10%부터 극악 확률 40% 쿠폰까지! (유효기간: 1달)</p>
+    </div>
+
+    <div class="roulette-box">
+      <div class="pointer"></div>
+      <canvas id="rouletteCanvas" width="250" height="250"></canvas>
+    </div>
+
+    <button class="btn-main" id="spinBtn" onclick="spinRoulette()">SPIN! 룰렛 돌리기 🎲</button>
+  </div>
+</div>
+
+<!-- 당첨 모달 팝업 -->
+<div class="modal-overlay" id="rewardModal">
+  <div class="modal-content">
+    <div style="font-size: 38px; margin-bottom: 6px;">🎉</div>
+    <h3 style="font-size: 16px; font-weight: 900; color: var(--hot-pink);">시크릿 할인 쿠폰 당첨!</h3>
+    <p style="font-size: 11px; color: #555; margin-top: 4px;" id="modalCharMessage">
+      아카쨩이 10% 쿠폰을 물어왔어요! 🍼
+    </p>
+
+    <div class="coupon-code-box" id="couponCodeText">AKABOSSA10</div>
+    <p style="font-size: 10px; color: #888; margin-bottom: 12px;">📅 발급일로부터 1개월(30일) 내 사용 가능</p>
+
+    <button class="btn-main" onclick="copyCouponCode()" style="margin-bottom: 8px;">쿠폰 코드 복사하기 📋</button>
+    <button class="btn-main" onclick="finishSetup()" style="background: var(--mint); color: var(--border-dark);">아카보사 구경하러 가기 🛍️</button>
+  </div>
+</div>
+
+<script>
+  let selectedCharName = '아카';
+  let userName = '';
+
+  // 1. 캐릭터 선택 토글
+  function selectChar(element, name) {
+    document.querySelectorAll('.char-card').forEach(el => el.classList.remove('active'));
+    element.classList.add('active');
+    selectedCharName = name;
+  }
+
+  // 2. 룰렛 화면으로 전환
+  function goToRoulette() {
+    const nick = document.getElementById('nickInput').value.trim();
+    if (!nick) {
+      alert('귀여운 닉네임을 입력해 주세요! 💖');
+      return;
+    }
+    userName = nick;
+    document.getElementById('welcomeUserTitle').innerText = `${userName}님의 웰컴 룰렛`;
+    document.getElementById('onboardingScreen').style.display = 'none';
+    document.getElementById('rouletteScreen').style.display = 'flex';
+    drawRoulette();
+  }
+
+  // 3. 룰렛 캔버스 그리기 (10%, 20%, 30%, 40%)
+  const segments = [
+    { label: '10% 할인', code: 'AKABOSSA10', prob: 60, color: '#ffe6f0' },
+    { label: '20% 할인', code: 'AKABOSSA20', prob: 30, color: '#e8fdf6' },
+    { label: '30% 할인', code: 'AKABOSSA30', prob: 9,  color: '#ffd1e3' },
+    { label: '40% 대박🔥', code: 'AKABOSSA40', prob: 1,  color: '#38e4ae' }
+  ];
+
+  const canvas = document.getElementById('rouletteCanvas');
+  const ctx = canvas.getContext('2d');
+  let currentAngle = 0;
+  let isSpinning = false;
+
+  function drawRoulette() {
+    const numSegments = segments.length;
+    const arcSize = (2 * Math.PI) / numSegments;
+    const radius = canvas.width / 2;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    segments.forEach((seg, i) => {
+      const angle = currentAngle + i * arcSize;
+      ctx.beginPath();
+      ctx.fillStyle = seg.color;
+      ctx.moveTo(radius, radius);
+      ctx.arc(radius, radius, radius, angle, angle + arcSize);
+      ctx.lineTo(radius, radius);
+      ctx.fill();
+      ctx.strokeStyle = '#2a2226';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // 텍스트 그리기
+      ctx.save();
+      ctx.translate(radius, radius);
+      ctx.rotate(angle + arcSize / 2);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#2a2226';
+      ctx.font = 'bold 12px Pretendard';
+      ctx.fillText(seg.label, radius - 20, 4);
+      ctx.restore();
+    });
+
+    // 중앙 코어 장식
+    ctx.beginPath();
+    ctx.arc(radius, radius, 18, 0, 2 * Math.PI);
+    ctx.fillStyle = '#ff2a85';
+    ctx.fill();
+    ctx.strokeStyle = '#2a2226';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  // 4. 확률 기반 룰렛 돌리기
+  function spinRoulette() {
+    if (isSpinning) return;
+    isSpinning = true;
+    document.getElementById('spinBtn').disabled = true;
+
+    // 가중치 확률 추첨
+    const rand = Math.random() * 100;
+    let chosenIndex = 0;
+    let cum = 0;
+    for (let i = 0; i < segments.length; i++) {
+      cum += segments[i].prob;
+      if (rand <= cum) {
+        chosenIndex = i;
+        break;
+      }
+    }
+
+    // 핀 위치가 상단(3 * PI / 2)에 멈추도록 각도 계산
+    const numSegments = segments.length;
+    const arcSize = (2 * Math.PI) / numSegments;
+    const targetSegmentCenter = chosenIndex * arcSize + (arcSize / 2);
+    const stopAngle = (3 * Math.PI / 2) - targetSegmentCenter;
+
+    // 최소 5회전(10 * PI) + 목표 각도
+    const totalRotation = 10 * Math.PI + (stopAngle - (currentAngle % (2 * Math.PI)));
+    const duration = 3500;
+    const start = performance.now();
+    const initialAngle = currentAngle;
+
+    function animate(time) {
+      const elapsed = time - start;
+      const progress = Math.min(elapsed / duration, 1);
+      // easeOutCubic
+      const ease = 1 - Math.pow(1 - progress, 3);
+      currentAngle = initialAngle + totalRotation * ease;
+      drawRoulette();
+
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      } else {
+        isSpinning = false;
+        showResult(segments[chosenIndex]);
+      }
+    }
+    requestAnimationFrame(animate);
+  }
+
+  // 5. 결과 모달 노출
+  function showResult(winningSegment) {
+    document.getElementById('modalCharMessage').innerText =
+      `${selectedCharName}(이)가 ${winningSegment.label} 쿠폰을 뽑아왔어요! 🍼✨`;
+    document.getElementById('couponCodeText').innerText = winningSegment.code;
+    document.getElementById('rewardModal').style.display = 'flex';
+
+    // 로컬스토리지에 저장 (쇼핑몰 연동용)
+    localStorage.setItem('akabossa_user_nick', userName);
+    localStorage.setItem('akabossa_user_char', selectedCharName);
+    localStorage.setItem('akabossa_welcome_coupon', winningSegment.code);
+  }
+
+  // 6. 쿠폰 복사
+  function copyCouponCode() {
+    const code = document.getElementById('couponCodeText').innerText;
+    navigator.clipboard.writeText(code).then(() => {
+      alert(`쿠폰 코드 [ ${code} ] 가 복사되었어요! 주문 시 붙여넣어 주세요 💖`);
+    });
+  }
+
+  function finishSetup() {
+    alert(`환영해요, ${userName}님! 마이페이지에 ${selectedCharName}(이)가 Cutie 모드로 등록되었습니다 🍼`);
+    document.getElementById('rewardModal').style.display = 'none';
+  }
+</script>
+
+</body>
+</html>
