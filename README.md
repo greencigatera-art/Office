@@ -12,7 +12,7 @@
 | --- | --- |
 | `index.html` | 페이지 본체(일러스트·아바타·아이콘 data URI 내장, 단독으로도 열림) |
 | `manifest.webmanifest` | PWA 매니페스트 (`name`/`short_name` = 보카로 오피스, `display` standalone) |
-| `icon-192.png`, `icon-512.png` | 앱 아이콘 (파스텔 SD 치비 4인방) |
+| `icon-192.png`, `icon-512.png` | 앱 아이콘 (하츄네 미쿠 SD 치비 · 별밤 배경) |
 | `icon-maskable-512.png` | 안드로이드 마스커블 아이콘 |
 | `apple-touch-icon.png`, `favicon.png` | iOS 홈 화면·탭 아이콘 |
 
