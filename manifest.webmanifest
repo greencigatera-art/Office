@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "보카로 오피스",
+  "short_name": "보카로 오피스",
+  "description": "지연 님의 비서실 — 아카보사 숍, 모델·독이어드 매거진, 루틴과 정기 감시를 한 화면에서.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#eafbf2",
+  "theme_color": "#38bdf8",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
