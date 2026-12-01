@@ -629,6 +629,11 @@ body.sheet-open{overflow:hidden}
 .todo-list.compact .todo-meta{margin-top:4px;gap:4px}
 .todo-list.compact .todo-check{width:21px;height:21px;border-radius:8px;margin-top:0}
 .todo-list.compact .todo-check svg{width:13px;height:13px}
+@media (min-width:900px){
+  #routineList{max-height:470px;overflow-y:auto;padding-right:6px;overscroll-behavior:contain;scrollbar-width:thin}
+  #routineList::-webkit-scrollbar{width:8px}
+  #routineList::-webkit-scrollbar-thumb{background:rgba(14,116,144,.22);border-radius:999px}
+}
 .routine-note{font-size:10px;font-weight:600;color:var(--ink-faint);margin-top:7px;line-height:1.5}
 
 /* ── 감시 칩 ────────────────────────────── */
