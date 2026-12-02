@@ -1647,13 +1647,21 @@ function lashIcon(){
 }
 function capsuleArt(){
   var s = '';
-  s += R(11, 12, 18, 13, '#FF8FBE');
-  s += R(11, 25, 18, 11, '#9AEFD6');
-  s += R(11, 24, 18, 2, '#FFFFFF');
-  s += BOX(11, 12, 18, 24, '#2C4A2E', 1.2);
-  s += R(14, 15, 5, 3, '#FFFFFF', .75);
-  s += R(14, 27, 4, 2, '#FFFFFF', .6);
-  s += R(19, 18, 3, 6, '#FFD34E');
+  /* 위(핑크) · 아래(민트) 캡슐, 둥근 끝 */
+  var widths = [10, 14, 16, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 18, 16, 14, 10];
+  var top = 11, cx = 20;
+  for(var i = 0; i < widths.length; i++){
+    var w = widths[i], x = cx - w / 2, y = top + i;
+    var isTop = i < 8;
+    s += R(x, y, w, 1, isTop ? '#FF8FBE' : '#9AEFD6');
+    if(i === 7 || i === 8) s += R(x, y, w, 1, '#FFFFFF');
+    s += R(x, y, 0.9, 1, '#2C4A2E');
+    s += R(x + w - 0.9, y, 0.9, 1, '#2C4A2E');
+  }
+  s += R(15, 14, 5, 3, '#FFFFFF', .8);
+  s += R(15, 25, 4, 2, '#FFFFFF', .55);
+  s += R(19, 19, 3, 5, '#FFD34E');
+  s += R(19, 19, 3, 1, '#FFF1B8');
   return s;
 }
 function couponArt(){
