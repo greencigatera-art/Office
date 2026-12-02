@@ -132,6 +132,7 @@
     background:#ff5f9c; z-index:7; animation:blink 2.6s steps(2) infinite;
   }
   @keyframes blink{0%,72%{opacity:1}73%,100%{opacity:.3}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 
   .scr{position:relative; z-index:2; height:100%; display:flex; flex-direction:column;}
   .scr[hidden]{display:none;}
@@ -157,7 +158,7 @@
   .titleart .sprite:nth-child(4){margin-bottom:6px;}
   .cap-note{font-size:11px; color:var(--lcd-mid); margin-top:9px;}
   .titlecap{display:flex; justify-content:center; margin-top:auto; padding-bottom:6px;}
-  .titlecap .capmini{display:block; width:56px; height:56px; position:relative;}
+  .titlecap .capmini{display:block; width:56px; height:56px; position:relative; animation:bob 2.2s steps(4) infinite;}
   .titlecap .capmini svg{position:absolute; width:56px; height:56px; left:0; top:0;}
   .titlecap .capmini .t{top:0;}
   .titlecap .capmini .bm{bottom:0;}
@@ -297,6 +298,11 @@
   }
   .ss button:active{transform:translateY(2px); box-shadow:0 0 0 2px var(--ink);}
   .grille svg{width:48px; height:30px; display:block; opacity:.5;}
+
+  @media (prefers-reduced-motion:reduce){
+    .press,.powerled,.titlecap .capmini,.gdots i{animation:none;}
+    .cap.drop,.cap.shake{animation:none;}
+  }
 
   .brandline{text-align:center; font-size:7.5px; letter-spacing:2px; color:#a1899b; margin-top:10px;}
 </style>
