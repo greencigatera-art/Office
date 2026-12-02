@@ -15,459 +15,240 @@
 
   :root{
     --ink:#2b1b2e;
-    --body:#fdf3e7;
-    --body-2:#f4e2d2;
-    --bezel:#b7cbd6;
     --lcd:#cfe0a8;
     --lcd-dk:#22301a;
     --lcd-mid:#4b5a37;
-    --pink:#ef7fa6;
     --pink-dk:#c9116a;
-    --mauve:#c196cd;
     --butter:#ffd23f;
   }
 
   *{box-sizing:border-box;margin:0;padding:0;}
   html{-webkit-text-size-adjust:100%;}
+  html,body{height:100%;}
   body{
     font-family:'ShopPixel',monospace;
-    font-size:12px; line-height:1.5; color:var(--ink);
+    font-size:14px; line-height:1.5; color:var(--ink);
     background-color:#f2a3b8;
     background-image:
       linear-gradient(90deg, rgba(255,255,255,.22) 2px, transparent 2px),
       linear-gradient(180deg, rgba(255,255,255,.22) 2px, transparent 2px);
     background-size:14px 14px;
-    min-height:100vh;
-    display:flex; align-items:center; justify-content:center;
-    padding:16px 12px 26px;
+    min-height:100vh; min-height:100dvh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:0;
+    overflow-x:hidden;
   }
   .b{text-shadow:1px 0 0 currentColor,-1px 0 0 currentColor,0 1px 0 currentColor,0 -1px 0 currentColor;}
   button{font-family:inherit;color:inherit;}
 
-  /* ── 픽셀 모서리 ───────────────────────── */
-  /* 3단 계단 모서리(바깥 기기) */
-  .px-outer,.px-outer-in{
-    clip-path:polygon(
-      18px 0, calc(100% - 18px) 0,
-      calc(100% - 18px) 6px, calc(100% - 12px) 6px,
-      calc(100% - 12px) 12px, calc(100% - 6px) 12px,
-      calc(100% - 6px) 18px, 100% 18px,
-      100% calc(100% - 18px), calc(100% - 6px) calc(100% - 18px),
-      calc(100% - 6px) calc(100% - 12px), calc(100% - 12px) calc(100% - 12px),
-      calc(100% - 12px) calc(100% - 6px), calc(100% - 18px) calc(100% - 6px),
-      calc(100% - 18px) 100%, 18px 100%,
-      18px calc(100% - 6px), 12px calc(100% - 6px),
-      12px calc(100% - 12px), 6px calc(100% - 12px),
-      6px calc(100% - 18px), 0 calc(100% - 18px),
-      0 18px, 6px 18px, 6px 12px, 12px 12px, 12px 6px, 18px 6px
-    );
+  /* ── 게임기 (실사 사진 그대로, 화면 폭을 꽉 채운다) ──────── */
+  .arena{
+    position:relative;
+    width:100%; max-width:430px;
+    margin:0 auto;
+    touch-action:manipulation;
+    -webkit-user-select:none; user-select:none;
+    -webkit-tap-highlight-color:transparent;
   }
-  /* 2단 계단 모서리(베젤) */
-  .px-mid{
-    clip-path:polygon(
-      9px 0, calc(100% - 9px) 0,
-      calc(100% - 9px) 3px, calc(100% - 6px) 3px,
-      calc(100% - 6px) 6px, calc(100% - 3px) 6px,
-      calc(100% - 3px) 9px, 100% 9px,
-      100% calc(100% - 9px), calc(100% - 3px) calc(100% - 9px),
-      calc(100% - 3px) calc(100% - 6px), calc(100% - 6px) calc(100% - 6px),
-      calc(100% - 6px) calc(100% - 3px), calc(100% - 9px) calc(100% - 3px),
-      calc(100% - 9px) 100%, 9px 100%,
-      9px calc(100% - 3px), 6px calc(100% - 3px),
-      6px calc(100% - 6px), 3px calc(100% - 6px),
-      3px calc(100% - 9px), 0 calc(100% - 9px),
-      0 9px, 3px 9px, 3px 6px, 6px 6px, 6px 3px, 9px 3px
-    );
-  }
-  /* 1단 계단 모서리(액정) */
-  .px-lcd{
-    clip-path:polygon(
-      4px 0, calc(100% - 4px) 0, 100% 4px,
-      100% calc(100% - 4px), calc(100% - 4px) 100%,
-      4px 100%, 0 calc(100% - 4px), 0 4px
-    );
-  }
-  /* 작은 픽셀 컷(태그·버튼) */
-  .px-cut{clip-path:polygon(3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px),0 3px);}
-
-  /* ── 게임기 본체 ───────────────────────── */
-  .device{
-    width:100%; max-width:356px; padding:4px;
-    background:var(--ink);
-    filter:drop-shadow(10px 10px 0 rgba(43,27,46,.2));
-  }
-  .device-in{
-    background:linear-gradient(180deg,#fff8f0 0%,var(--body) 42%,var(--body-2) 100%);
-    padding:11px 11px 14px;
+  .arena picture{display:block;}
+  .arena-img{
+    display:block; width:100%; height:auto;
+    pointer-events:none;
   }
 
-  .dev-top{
-    display:flex; align-items:center; gap:6px;
-    padding:0 3px 8px; font-size:7px; letter-spacing:1.2px; color:#7d6b7b;
+  /* ── 액정 (사진의 검정 화면 영역과 정확히 일치) ──────────── */
+  .screen{
+    position:absolute;
+    left:18.37%; top:11.18%; width:64.30%; height:37.06%;
+    overflow:hidden;
+    border-radius:5px;
+    background:#0a0a0a;
   }
-  .dev-top .slot{
-    margin-left:auto; width:32px; height:8px; background:#e2d0c0;
-    box-shadow:0 0 0 2px var(--ink);
-  }
-
-  .bezel{
-    position:relative; background:var(--ink); padding:3px;
-  }
-  .bezel-in{position:relative; background:var(--bezel); padding:12px 10px 10px;}
-  .bez-deco{position:absolute; top:4px; left:12px; display:flex; flex-direction:column; gap:2px;}
-  .bez-deco.right{left:auto; right:12px;}
-  .bez-deco i{display:block; width:20px; height:2px; background:var(--ink);}
-
-  .lcd-shell{position:relative; background:var(--ink); padding:3px;}
   .lcd{
-    position:relative; background:var(--lcd); height:300px; padding:9px 9px 8px;
-    overflow:hidden; color:var(--lcd-dk);
+    position:absolute; left:0; top:0;
+    width:320px; height:288.35px;
+    padding:9px 10px 8px;
+    transform-origin:top left;
+    background:
+      radial-gradient(120% 90% at 50% 0%, #eaf3cf 0%, var(--lcd) 45%, #b9cd8c 100%);
+    color:var(--lcd-dk);
+    overflow:hidden;
+    clip-path:none;
   }
   .lcd::after{
     content:""; position:absolute; inset:0; pointer-events:none; z-index:5;
-    background:repeating-linear-gradient(180deg, rgba(255,255,255,.14) 0 1px, transparent 1px 3px);
+    background:
+      repeating-linear-gradient(180deg, rgba(255,255,255,.13) 0 1px, transparent 1px 3px),
+      radial-gradient(130% 70% at 50% -12%, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 62%);
+    mix-blend-mode:screen;
   }
-  .powerled{
-    position:absolute; left:3px; top:44%; width:6px; height:6px;
-    background:#ff5f9c; z-index:7; animation:blink 2.6s steps(2) infinite;
+  .screen-glass{
+    position:absolute; inset:0; pointer-events:none; z-index:6; border-radius:5px;
+    box-shadow:
+      inset 0 0 0 1.5px rgba(0,0,0,.5),
+      inset 0 7px 12px -9px rgba(0,0,0,.32),
+      inset 0 -6px 12px -10px rgba(0,0,0,.24);
+    background:linear-gradient(128deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,0) 26%, rgba(255,255,255,0) 74%, rgba(255,255,255,.08) 100%);
   }
   @keyframes blink{0%,72%{opacity:1}73%,100%{opacity:.3}}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 
+  /* ── 화면 공통 ─────────────────────────── */
   .scr{position:relative; z-index:2; height:100%; display:flex; flex-direction:column;}
   .scr[hidden]{display:none;}
 
   .tag{
     align-self:flex-start; box-shadow:0 0 0 2px var(--lcd-dk);
-    padding:1px 5px; font-size:8px; letter-spacing:1.6px; background:rgba(255,255,255,.45);
+    padding:2px 7px; font-size:11px; letter-spacing:1.3px; background:rgba(255,255,255,.45);
   }
   .hdr{
-    display:flex; align-items:center; gap:5px; font-size:11px; letter-spacing:.4px;
-    padding-bottom:4px; border-bottom:2px dotted rgba(34,48,26,.5);
+    display:flex; align-items:center; gap:6px; font-size:15px; letter-spacing:.2px;
+    padding-bottom:5px; border-bottom:2px dotted rgba(34,48,26,.5);
   }
-  .hdr .cut{margin-left:auto; font-size:7px; letter-spacing:1.2px; background:var(--lcd-dk); color:var(--lcd); padding:1px 4px;}
+  .hdr .cut{margin-left:auto; font-size:9.5px; letter-spacing:1px; background:var(--lcd-dk); color:var(--lcd); padding:1px 5px;}
 
   /* 타이틀 */
-  #scr-title h1{font-size:17px; line-height:1.5; letter-spacing:-.2px; margin:9px 0 6px; word-break:keep-all;}
-  
-  .sub{font-size:11px; line-height:1.6; color:var(--lcd-mid);}
-  .titleart{display:flex; justify-content:center; align-items:flex-end; gap:3px; margin:14px 0 0; width:100%;}
-  .titleart .sprite{width:36px; height:36px; display:block;}
-  .titleart .sprite:nth-child(2){margin-bottom:5px;}
+  #scr-title h1{font-size:23px; line-height:1.3; letter-spacing:-.3px; margin:8px 0 5px; word-break:keep-all;}
+  .sub{font-size:14.5px; line-height:1.5; color:var(--lcd-mid);}
+  .cap-note{font-size:14px; color:var(--lcd-mid); margin-top:6px;}
+  .titleart{display:flex; justify-content:center; align-items:flex-end; gap:4px; margin:8px 0 0; width:100%;}
+  .titleart .sprite{width:30px; height:30px; display:block;}
+  .titleart .sprite:nth-child(2){margin-bottom:4px;}
   .titleart .sprite:nth-child(3){margin-bottom:1px;}
-  .titleart .sprite:nth-child(4){margin-bottom:6px;}
-  .cap-note{font-size:11px; color:var(--lcd-mid); margin-top:9px;}
-  .titlecap{display:flex; justify-content:center; margin-top:auto; padding-bottom:6px;}
-  .titlecap .capmini{display:block; width:56px; height:56px; position:relative; animation:bob 2.2s steps(4) infinite;}
-  .titlecap .capmini svg{position:absolute; width:56px; height:56px; left:0; top:0;}
+  .titleart .sprite:nth-child(4){margin-bottom:5px;}
+  .titlecap{display:flex; justify-content:center; margin-top:auto; padding-bottom:2px;}
+  .titlecap .capmini{display:block; width:44px; height:44px; position:relative; animation:bob 2.2s steps(4) infinite;}
+  .titlecap .capmini svg{position:absolute; width:44px; height:44px; left:0; top:0;}
   .titlecap .capmini .t{top:0;}
   .titlecap .capmini .bm{bottom:0;}
   .press{
-    margin-top:auto; align-self:center; font-size:12px; letter-spacing:1.5px;
-    padding:3px 8px; box-shadow:0 0 0 2px var(--lcd-dk); background:rgba(255,255,255,.45);
+    margin-top:auto; align-self:center; font-size:16px; letter-spacing:1.4px;
+    padding:4px 11px; box-shadow:0 0 0 2px var(--lcd-dk); background:rgba(255,255,255,.5);
     animation:blink 1.1s steps(2) infinite;
   }
 
   .mid{flex:1; display:flex; flex-direction:column; justify-content:center;}
   .scrfoot{
-    font-size:8px; letter-spacing:.2px; color:#6d7b54; padding-top:6px;
-    border-top:2px dotted rgba(34,48,26,.35); margin-top:6px; text-align:center;
+    font-size:11.5px; letter-spacing:0; color:#6d7b54; padding-top:5px;
+    border-top:2px dotted rgba(34,48,26,.35); margin-top:5px; text-align:center;
   }
 
   /* 선택 */
-  .party{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:7px;}
+  .party{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:8px;}
   .mon{
-    display:flex; align-items:center; gap:5px; text-align:left;
+    display:flex; align-items:center; gap:6px; text-align:left;
     background:rgba(255,255,255,.34); box-shadow:0 0 0 2px rgba(34,48,26,.55);
-    padding:4px 5px; cursor:pointer; min-height:50px; border:0;
+    padding:5px 6px; cursor:pointer; min-height:58px; border:0;
   }
-  .mon .sprite{width:32px; height:32px; display:block; flex:none;}
-  .mon .nm{font-size:11px; letter-spacing:.2px; line-height:1.3;}
-  .mon .en{display:block; font-size:7px; letter-spacing:1.2px; color:var(--lcd-mid);}
-  .mon .cur{display:none; font-size:8px;}
+  .mon .sprite{width:36px; height:36px; display:block; flex:none;}
+  .mon .nm{font-size:16px; letter-spacing:.2px; line-height:1.2;}
+  .mon .en{display:block; font-size:9.5px; letter-spacing:1px; color:var(--lcd-mid);}
+  .mon .cur{display:none; font-size:10px;}
   .mon[aria-pressed="true"]{background:var(--lcd-dk); color:var(--lcd); box-shadow:0 0 0 2px var(--lcd-dk), 3px 3px 0 rgba(34,48,26,.3);}
   .mon[aria-pressed="true"] .en{color:#a8c184;}
   .mon[aria-pressed="true"] .cur{display:inline;color:var(--butter);}
   .mon:focus-visible{outline:2px solid var(--pink-dk); outline-offset:2px;}
 
-  .nameline{display:flex; align-items:center; gap:5px; margin-top:8px;}
-  .nameline .lab{font-size:8px; letter-spacing:1.4px; flex:none;}
+  .nameline{display:flex; align-items:center; gap:6px; margin-top:9px;}
+  .nameline .lab{font-size:11.5px; letter-spacing:1.2px; flex:none;}
   .nameline input{
-    flex:1; min-width:0; font-family:inherit; font-size:11px; color:var(--lcd-dk);
+    flex:1; min-width:0; font-family:inherit; font-size:16px; color:var(--lcd-dk);
     background:rgba(255,255,255,.62); border:0; box-shadow:0 0 0 2px var(--lcd-dk);
-    padding:4px 6px; outline:none; -webkit-appearance:none; appearance:none; border-radius:0;
+    padding:5px 7px; outline:none; -webkit-appearance:none; appearance:none; border-radius:0;
   }
-  .nameline input::placeholder{color:#6c7a52; font-size:10px;}
+  .nameline input::placeholder{color:#6c7a52; font-size:13px;}
   .nameline input:focus{background:#fff;}
-  .hint{font-size:10px; letter-spacing:.2px; color:var(--lcd-mid); margin-top:6px; line-height:1.5;}
+  .hint{font-size:13px; letter-spacing:.2px; color:var(--lcd-mid); margin-top:7px; line-height:1.4;}
   .hint.err{color:var(--pink-dk);}
 
   /* 가챠 */
   #scr-gacha{align-items:center;}
   #scr-gacha .hdr{align-self:stretch;}
-  .gstage{position:relative; width:130px; height:130px; display:flex; align-items:flex-end; justify-content:center;}
-  .cap{position:relative; width:92px; height:92px;}
-  .cap svg{display:block; width:92px; height:92px; position:absolute; left:0;}
+  .gstage{position:relative; width:140px; height:140px; display:flex; align-items:flex-end; justify-content:center;}
+  .cap{position:relative; width:104px; height:104px;}
+  .cap svg{display:block; width:104px; height:104px; position:absolute; left:0;}
   .cap .cap-top{top:0; transform-origin:50% 60%;}
   .cap .cap-bottom{bottom:0; transform-origin:50% 40%;}
   .cap.drop{animation:dropbounce .8s ease-out 1;}
   .cap.shake{animation:wob .16s steps(2) infinite alternate;}
-  .cap.open .cap-top{transform:translate(-22px,-30px) rotate(-26deg); transition:transform .32s steps(4);}
-  .cap.open .cap-bottom{transform:translate(20px,28px) rotate(18deg); transition:transform .32s steps(4);}
+  .cap.open .cap-top{transform:translate(-24px,-32px) rotate(-26deg); transition:transform .32s steps(4);}
+  .cap.open .cap-bottom{transform:translate(22px,30px) rotate(18deg); transition:transform .32s steps(4);}
   @keyframes dropbounce{
-    0%{transform:translateY(-130px)}
+    0%{transform:translateY(-140px)}
     52%{transform:translateY(0)}
-    64%{transform:translateY(-26px)}
+    64%{transform:translateY(-28px)}
     76%{transform:translateY(0)}
-    86%{transform:translateY(-11px)}
+    86%{transform:translateY(-12px)}
     94%,100%{transform:translateY(0)}
   }
   @keyframes wob{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
   .flash{position:absolute; inset:0; background:#fffdf2; opacity:0; pointer-events:none; transition:opacity .12s steps(2);}
   .flash.on{opacity:.95;}
-  .gtxt{margin-top:12px; font-size:9.5px; letter-spacing:1px; color:var(--lcd-mid); text-align:center;}
-  .gdots{display:flex; gap:4px; margin-top:7px;}
-  .gdots i{width:6px; height:6px; background:rgba(34,48,26,.25);}
-  .gdots i.on{background:var(--lcd-dk);}
-  .gdots i{animation:dotpulse 1.05s steps(2) infinite;}
+  .gtxt{margin-top:12px; font-size:15px; letter-spacing:.8px; color:var(--lcd-mid); text-align:center;}
+  .gdots{display:flex; gap:6px; margin-top:9px;}
+  .gdots i{width:8px; height:8px; background:rgba(34,48,26,.25); animation:dotpulse 1.05s steps(2) infinite;}
   .gdots i:nth-child(2){animation-delay:.18s}
   .gdots i:nth-child(3){animation-delay:.36s}
   @keyframes dotpulse{0%,100%{background:rgba(34,48,26,.2)}40%,70%{background:var(--lcd-dk)}}
 
   /* 결과 */
-  .res-top{display:flex; align-items:center; gap:7px; margin-top:8px;}
-  .res-top .sprite{width:34px; height:34px; flex:none;}
-  .pct{font-size:34px; line-height:1; letter-spacing:1px; text-shadow:3px 3px 0 rgba(34,48,26,.22);}
-  
-  .res-word{font-size:9px; letter-spacing:1.2px; color:var(--lcd-mid); margin-top:2px;}
-  .winsub{font-size:9px; color:var(--lcd-mid); margin-top:5px;}
-  .codewrap{display:flex; align-items:center; margin-top:8px; background:rgba(255,255,255,.65); box-shadow:0 0 0 2px var(--lcd-dk); padding:6px 6px;}
-  .code{font-size:14px; letter-spacing:1.6px; color:var(--pink-dk); user-select:all; -webkit-user-select:all; flex:1; text-align:center;}
+  .res-top{display:flex; align-items:center; gap:8px; margin-top:4px;}
+  .res-top .sprite{width:40px; height:40px; flex:none;}
+  .pct{font-size:35px; line-height:1; letter-spacing:0; text-shadow:3px 3px 0 rgba(34,48,26,.22);}
+  .res-word{font-size:12px; letter-spacing:.8px; color:var(--lcd-mid); margin-top:2px;}
+  .winsub{font-size:13px; color:var(--lcd-mid); margin-top:4px;}
+  .codewrap{display:flex; align-items:center; margin-top:6px; background:rgba(255,255,255,.65); box-shadow:0 0 0 2px var(--lcd-dk); padding:5px 7px;}
+  .code{font-size:20px; letter-spacing:1.4px; color:var(--pink-dk); user-select:all; -webkit-user-select:all; flex:1; text-align:center;}
   .lcdbtn{
-    margin-top:7px; width:100%; font-size:10px; letter-spacing:1.2px;
+    margin-top:6px; width:100%; font-size:15px; letter-spacing:1px;
     background:var(--lcd-dk); color:var(--lcd); border:0; box-shadow:3px 3px 0 rgba(34,48,26,.35);
     padding:6px 4px; cursor:pointer;
   }
   .lcdbtn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 rgba(34,48,26,.35);}
-  .starrow{display:flex; justify-content:center; gap:6px; margin-top:10px;}
-  .starrow .ico{width:15px; height:15px; display:block;}
+  .starrow{display:flex; justify-content:center; gap:5px; margin-top:5px;}
+  .starrow .ico{width:14px; height:14px; display:block;}
   .starrow .ico:nth-child(2){margin-top:-4px;}
-  .tiny{font-size:9px; line-height:1.6; color:var(--lcd-mid); margin-top:6px; letter-spacing:.1px;}
-  .tinydim{font-size:8px; color:#6d7b54; margin-top:auto; padding-top:5px; letter-spacing:.2px;}
+  .tiny{font-size:12.5px; line-height:1.45; color:var(--lcd-mid); margin-top:3px; letter-spacing:0;}
   .shoplink{color:var(--lcd-dk); text-decoration:underline; text-underline-offset:2px;}
 
-  /* ── 조작부 ───────────────────────────── */
-  .controls{display:flex; align-items:flex-start; justify-content:space-between; padding:16px 4px 0;}
-
-  .dpad{position:relative; width:80px; height:80px;}
-  .dpad svg.dpadart{width:80px; height:80px; display:block;}
-  .dpad button{
-    position:absolute; width:26px; height:26px; background:transparent; border:0; padding:0;
+  .hit{
+    position:absolute; z-index:4;
+    background:transparent; border:0; padding:0; margin:0;
     cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    -webkit-appearance:none; appearance:none;
   }
-  .dpad button:active{background:rgba(43,27,46,.16);}
-  .dpad .dpu{left:27px; top:0;}
-  .dpad .dpl{left:0; top:27px;}
-  .dpad .dpr{right:0; top:27px;}
-  .dpad .dpd{left:27px; bottom:0;}
+  .hit::after{
+    content:""; position:absolute; inset:-4%; border-radius:50%;
+    background:radial-gradient(circle at 50% 40%, rgba(255,255,255,.9), rgba(255,255,255,0) 62%);
+    opacity:0; transition:opacity .16s ease;
+    pointer-events:none;
+  }
+  .hit:active::after,.hit.is-down::after{opacity:1;}
+  .hit:focus-visible{outline:2px dashed rgba(255,255,255,.9); outline-offset:2px;}
 
-  .ab{position:relative; width:104px; height:82px;}
-  .rbtn{
-    position:absolute; background:none; border:0; padding:0; cursor:pointer;
-    width:38px; height:38px;
-  }
-  .rbtn svg{display:block; width:100%; height:100%;}
-  .rbtn span{
-    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-    font-size:12px; color:var(--ink); pointer-events:none;
-  }
-  .rbtn:active{transform:translateY(2px);}
-  .rbtn.a{width:42px; height:42px; right:0; top:0;}
-  .rbtn.a span{font-size:13px;}
-  .rbtn.b{left:2px; bottom:2px;}
-  .rlabel{position:absolute; font-size:7px; letter-spacing:1px; color:#8a7788;}
-  .rlabel.b{left:12px; bottom:-9px;}
-  .rlabel.a{right:12px; top:-10px;}
+  /* 십자키 (사진의 크로스 위치 · 잘라낸 높이 기준 %) */
+  .hit.dirmark::after{border-radius:9px;}
+  .hit.up{left:16.0%; top:65.8%; width:11.8%; height:7.2%;}
+  .hit.down{left:16.0%; top:73.1%; width:11.8%; height:7.2%;}
+  .hit.left{left:10.1%; top:69.5%; width:5.9%; height:5.7%;}
+  .hit.right{left:27.8%; top:69.5%; width:5.9%; height:5.7%;}
 
-  .bottom{display:flex; align-items:flex-end; justify-content:space-between; padding:14px 6px 0;}
-  .ss{display:flex; gap:8px;}
-  .ss button{
-    width:54px; height:15px; background:#dcc7b4; border:0;
-    box-shadow:0 0 0 2px var(--ink), 0 3px 0 rgba(43,27,46,.22);
-    font-size:6.5px; letter-spacing:.8px; color:#5d4d5c; cursor:pointer; padding:0;
-  }
-  .ss button:active{transform:translateY(2px); box-shadow:0 0 0 2px var(--ink);}
-  .grille svg{width:48px; height:30px; display:block; opacity:.5;}
+  .hit.btn-b{left:51.4%; top:71.0%; width:10.4%; height:6.7%;}
+  .hit.btn-a{left:70.1%; top:70.7%; width:11.0%; height:7.0%;}
+
+  .hit.btn-select{left:36.6%; top:88.5%; width:12.2%; height:4.8%;}
+  .hit.btn-start{left:51.3%; top:88.5%; width:12.2%; height:4.8%;}
+  .hit.btn-select::after,.hit.btn-start::after{border-radius:40%;}
 
   @media (prefers-reduced-motion:reduce){
-    .press,.powerled,.titlecap .capmini,.gdots i{animation:none;}
+    .press,.titlecap .capmini,.gdots i{animation:none;}
     .cap.drop,.cap.shake{animation:none;}
   }
 
-  .brandline{text-align:center; font-size:7.5px; letter-spacing:2px; color:#a1899b; margin-top:10px;}
-
-/* ══════════════════════════════════════════════════════════════
-   AQUA BODY — 사진 게임기 위에 역동적인 수조를 얹는다
-   ══════════════════════════════════════════════════════════════ */
-:root{
-  --brand-pink:#FF2A85;
-  --brand-mint:#38E4AE;
-  --butter:#ffd23f;
-  --cream:#fff6ec;
-}
-
-html,body{height:100%;}
-body{
-  background-color:#f2a3b8;
-  background-image:
-    linear-gradient(90deg, rgba(255,255,255,.22) 2px, transparent 2px),
-    linear-gradient(180deg, rgba(255,255,255,.22) 2px, transparent 2px);
-  background-size:14px 14px;
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:14px;
-  padding:16px 10px calc(18px + env(safe-area-inset-bottom));
-  min-height:100vh; min-height:100dvh;
-}
-
-/* ── 기기 ─────────────────────────────────────────────── */
-.arena{
-  position:relative;
-  width:min(100%, 430px);
-  touch-action:manipulation;
-  -webkit-user-select:none; user-select:none;
-  -webkit-tap-highlight-color:transparent;
-}
-.arena picture{display:block;}
-.arena-img{
-  display:block; width:100%; height:auto;
-  filter:drop-shadow(0 16px 22px rgba(74,10,56,.26)) drop-shadow(0 3px 0 rgba(74,10,56,.12));
-  pointer-events:none;
-}
-
-/* ── 액정 (사진의 검정 화면 영역과 정확히 일치) ──────────── */
-.screen{
-  position:absolute;
-  left:18.37%; top:10.19%; width:64.30%; height:33.77%;
-  overflow:hidden;
-  border-radius:5px;
-  background:#0a0a0a;
-}
-.lcd{
-  position:absolute; left:0; top:0;
-  width:320px; height:288.35px;
-  padding:8px 9px 7px;
-  transform-origin:top left;
-  background:
-    radial-gradient(120% 90% at 50% 0%, #eaf3cf 0%, var(--lcd) 45%, #b9cd8c 100%);
-  color:var(--lcd-dk);
-  overflow:hidden;
-  clip-path:none;
-}
-.lcd::after{
-  content:""; position:absolute; inset:0; pointer-events:none; z-index:5;
-  background:
-    repeating-linear-gradient(180deg, rgba(255,255,255,.13) 0 1px, transparent 1px 3px),
-    radial-gradient(130% 70% at 50% -12%, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 62%);
-  mix-blend-mode:screen;
-}
-.screen-glass{
-  position:absolute; inset:0; pointer-events:none; z-index:6; border-radius:5px;
-  box-shadow:
-    inset 0 0 0 1.5px rgba(0,0,0,.5),
-    inset 0 7px 12px -9px rgba(0,0,0,.32),
-    inset 0 -6px 12px -10px rgba(0,0,0,.24);
-  background:linear-gradient(128deg, rgba(255,255,255,.20) 0%, rgba(255,255,255,0) 26%, rgba(255,255,255,0) 74%, rgba(255,255,255,.08) 100%);
-}
-
-/* ── 물 ───────────────────────────────────────────────── */
-.water{
-  position:absolute;
-  left:3.4%; top:51.4%; width:93.2%; height:47.6%;
-  z-index:3;
-  cursor:grab;
-  touch-action:pan-y;
-}
-.water:active{cursor:grabbing;}
-
-/* ── 히트박스 ─────────────────────────────────────────── */
-.hit{
-  position:absolute; z-index:4;
-  background:transparent; border:0; padding:0; margin:0;
-  cursor:pointer;
-  -webkit-tap-highlight-color:transparent;
-  -webkit-appearance:none; appearance:none;
-}
-.hit::after{
-  content:""; position:absolute; inset:-4%; border-radius:50%;
-  background:radial-gradient(circle at 50% 40%, rgba(255,255,255,.9), rgba(255,255,255,0) 62%);
-  opacity:0; transition:opacity .16s ease;
-  pointer-events:none;
-}
-.hit:active::after,.hit.is-down::after{opacity:1;}
-.hit:focus-visible{outline:2px dashed rgba(255,255,255,.9); outline-offset:2px;}
-
-/* 십자키 (사진의 크로스 위치) */
-.hit.dirmark::after{border-radius:9px;}
-.hit.up{left:16.0%; top:59.9%; width:11.8%; height:6.6%;}
-.hit.down{left:16.0%; top:66.6%; width:11.8%; height:6.6%;}
-.hit.left{left:10.1%; top:63.3%; width:5.9%; height:5.2%;}
-.hit.right{left:27.8%; top:63.3%; width:5.9%; height:5.2%;}
-
-.hit.btn-b{left:51.4%; top:64.7%; width:10.4%; height:6.1%;}
-.hit.btn-a{left:70.1%; top:64.4%; width:11.0%; height:6.4%;}
-
-.hit.btn-select{left:36.6%; top:80.6%; width:12.2%; height:4.4%;}
-.hit.btn-start{left:51.3%; top:80.6%; width:12.2%; height:4.4%;}
-.hit.btn-select::after,.hit.btn-start::after{border-radius:40%;}
-
-/* ── 도크 (SHAKE! / 자이로) ───────────────────────────── */
-.dock{display:flex; flex-direction:column; align-items:center; gap:9px; width:min(100%,412px);}
-.dock-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center;}
-
-.shake-btn{
-  font-family:'ShopPixel',monospace; font-size:13px; letter-spacing:1.6px;
-  padding:9px 18px;
-  color:var(--cream); background:#2b1b2e;
-  border:0; box-shadow:0 0 0 2px #2b1b2e, 3px 3px 0 rgba(74,10,56,.45);
-  clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px);
-  cursor:pointer;
-}
-.shake-btn:active{transform:translate(2px,2px); box-shadow:0 0 0 2px #2b1b2e, 1px 1px 0 rgba(74,10,56,.45);}
-.shake-btn.on{background:var(--brand-pink); color:#fff;}
-
-.gyro-btn{
-  font-family:'ShopPixel',monospace; font-size:10px; letter-spacing:.8px;
-  padding:7px 11px; color:#2b1b2e; background:#ffe6f0;
-  border:0; box-shadow:0 0 0 2px #2b1b2e; cursor:pointer;
-  clip-path:polygon(3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px),0 3px);
-}
-.gyro-btn[hidden]{display:none;}
-.gyro-btn.on{background:var(--brand-mint);}
-
-.dock-hint{
-  font-family:'ShopPixel',monospace; font-size:10px; line-height:1.6;
-  letter-spacing:.3px; color:#8d2f58; text-align:center; max-width:330px;
-  text-shadow:0 1px 0 rgba(255,255,255,.55);
-}
-.dock-hint b{color:#5d1338;}
-
-/* 결과 화면: 원본보다 액정이 낮아 조금 조인다 */
-#scr-result .res-top{margin-top:5px;}
-#scr-result .pct{font-size:30px;}
-#scr-result .res-word{margin-top:1px;}
-#scr-result .winsub{margin-top:4px;}
-#scr-result .codewrap{margin-top:6px;padding:5px 6px;}
-#scr-result .lcdbtn{margin-top:6px;padding:5px 4px;}
-#scr-result .starrow{margin-top:5px;}
-#scr-result .tiny{margin-top:4px;line-height:1.45;}
-#scr-result .scrfoot{padding-top:4px;margin-top:4px;}
-
-@media (min-width:900px) and (min-height:1020px){ .arena{width:min(100%, 470px);} }
-
-@media (max-height:720px){
-  body{gap:10px; padding-top:8px;}
-  .arena{width:min(100%,356px);}
-}
+  @media (min-width:640px){
+    .arena{max-width:430px;}
+  }
 </style>
 </head>
 <body>
@@ -475,7 +256,7 @@ body{
 <div class="arena" id="device">
   <picture>
     <source srcset="welcome/aqua-device.webp" type="image/webp">
-    <img class="arena-img" src="welcome/aqua-device.png" alt="아카보사하우스 아쿠아 게임기" width="675" height="1158">
+    <img class="arena-img" src="welcome/aqua-device.png" alt="아카보사하우스 아쿠아 게임기" width="675" height="1055">
   </picture>
 
   <div class="screen" id="screen">
@@ -554,15 +335,14 @@ body{
   </div>
   <button type="button" class="lcdbtn" id="copy">▶ 코드 복사</button>
   <div class="starrow" aria-hidden="true"><svg class="ico star" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="1" height="1" fill="#110c22"/><rect x="6" y="0" width="1" height="1" fill="#ffd23f"/><rect x="7" y="0" width="1" height="1" fill="#110c22"/><rect x="5" y="1" width="1" height="1" fill="#110c22"/><rect x="6" y="1" width="1" height="1" fill="#ffd23f"/><rect x="7" y="1" width="1" height="1" fill="#110c22"/><rect x="4" y="2" width="1" height="1" fill="#110c22"/><rect x="5" y="2" width="2" height="1" fill="#ffd23f"/><rect x="7" y="2" width="1" height="1" fill="#110c22"/><rect x="0" y="3" width="5" height="1" fill="#110c22"/><rect x="5" y="3" width="3" height="1" fill="#ffd23f"/><rect x="8" y="3" width="4" height="1" fill="#110c22"/><rect x="0" y="4" width="4" height="1" fill="#ffd23f"/><rect x="4" y="4" width="1" height="1" fill="#fff6b2"/><rect x="5" y="4" width="7" height="1" fill="#ffd23f"/><rect x="0" y="5" width="1" height="1" fill="#110c22"/><rect x="1" y="5" width="2" height="1" fill="#ffd23f"/><rect x="3" y="5" width="1" height="1" fill="#fff6b2"/><rect x="4" y="5" width="7" height="1" fill="#ffd23f"/><rect x="11" y="5" width="1" height="1" fill="#110c22"/><rect x="1" y="6" width="1" height="1" fill="#110c22"/><rect x="2" y="6" width="8" height="1" fill="#ffd23f"/><rect x="10" y="6" width="1" height="1" fill="#110c22"/><rect x="2" y="7" width="1" height="1" fill="#110c22"/><rect x="3" y="7" width="6" height="1" fill="#ffd23f"/><rect x="9" y="7" width="1" height="1" fill="#110c22"/><rect x="2" y="8" width="1" height="1" fill="#110c22"/><rect x="3" y="8" width="6" height="1" fill="#ffd23f"/><rect x="9" y="8" width="1" height="1" fill="#110c22"/><rect x="2" y="9" width="1" height="1" fill="#110c22"/><rect x="3" y="9" width="3" height="1" fill="#ffd23f"/><rect x="6" y="9" width="1" height="1" fill="#110c22"/><rect x="7" y="9" width="2" height="1" fill="#ffd23f"/><rect x="9" y="9" width="1" height="1" fill="#110c22"/><rect x="1" y="10" width="1" height="1" fill="#110c22"/><rect x="2" y="10" width="2" height="1" fill="#ffd23f"/><rect x="4" y="10" width="2" height="1" fill="#110c22"/><rect x="7" y="10" width="1" height="1" fill="#110c22"/><rect x="8" y="10" width="2" height="1" fill="#ffd23f"/><rect x="10" y="10" width="1" height="1" fill="#110c22"/><rect x="1" y="11" width="1" height="1" fill="#110c22"/><rect x="2" y="11" width="1" height="1" fill="#ffd23f"/><rect x="3" y="11" width="1" height="1" fill="#110c22"/><rect x="8" y="11" width="1" height="1" fill="#110c22"/><rect x="9" y="11" width="1" height="1" fill="#ffd23f"/><rect x="10" y="11" width="1" height="1" fill="#110c22"/></svg><svg class="ico star" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="1" height="1" fill="#110c22"/><rect x="6" y="0" width="1" height="1" fill="#ffd23f"/><rect x="7" y="0" width="1" height="1" fill="#110c22"/><rect x="5" y="1" width="1" height="1" fill="#110c22"/><rect x="6" y="1" width="1" height="1" fill="#ffd23f"/><rect x="7" y="1" width="1" height="1" fill="#110c22"/><rect x="4" y="2" width="1" height="1" fill="#110c22"/><rect x="5" y="2" width="2" height="1" fill="#ffd23f"/><rect x="7" y="2" width="1" height="1" fill="#110c22"/><rect x="0" y="3" width="5" height="1" fill="#110c22"/><rect x="5" y="3" width="3" height="1" fill="#ffd23f"/><rect x="8" y="3" width="4" height="1" fill="#110c22"/><rect x="0" y="4" width="4" height="1" fill="#ffd23f"/><rect x="4" y="4" width="1" height="1" fill="#fff6b2"/><rect x="5" y="4" width="7" height="1" fill="#ffd23f"/><rect x="0" y="5" width="1" height="1" fill="#110c22"/><rect x="1" y="5" width="2" height="1" fill="#ffd23f"/><rect x="3" y="5" width="1" height="1" fill="#fff6b2"/><rect x="4" y="5" width="7" height="1" fill="#ffd23f"/><rect x="11" y="5" width="1" height="1" fill="#110c22"/><rect x="1" y="6" width="1" height="1" fill="#110c22"/><rect x="2" y="6" width="8" height="1" fill="#ffd23f"/><rect x="10" y="6" width="1" height="1" fill="#110c22"/><rect x="2" y="7" width="1" height="1" fill="#110c22"/><rect x="3" y="7" width="6" height="1" fill="#ffd23f"/><rect x="9" y="7" width="1" height="1" fill="#110c22"/><rect x="2" y="8" width="1" height="1" fill="#110c22"/><rect x="3" y="8" width="6" height="1" fill="#ffd23f"/><rect x="9" y="8" width="1" height="1" fill="#110c22"/><rect x="2" y="9" width="1" height="1" fill="#110c22"/><rect x="3" y="9" width="3" height="1" fill="#ffd23f"/><rect x="6" y="9" width="1" height="1" fill="#110c22"/><rect x="7" y="9" width="2" height="1" fill="#ffd23f"/><rect x="9" y="9" width="1" height="1" fill="#110c22"/><rect x="1" y="10" width="1" height="1" fill="#110c22"/><rect x="2" y="10" width="2" height="1" fill="#ffd23f"/><rect x="4" y="10" width="2" height="1" fill="#110c22"/><rect x="7" y="10" width="1" height="1" fill="#110c22"/><rect x="8" y="10" width="2" height="1" fill="#ffd23f"/><rect x="10" y="10" width="1" height="1" fill="#110c22"/><rect x="1" y="11" width="1" height="1" fill="#110c22"/><rect x="2" y="11" width="1" height="1" fill="#ffd23f"/><rect x="3" y="11" width="1" height="1" fill="#110c22"/><rect x="8" y="11" width="1" height="1" fill="#110c22"/><rect x="9" y="11" width="1" height="1" fill="#ffd23f"/><rect x="10" y="11" width="1" height="1" fill="#110c22"/></svg><svg class="ico star" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="1" height="1" fill="#110c22"/><rect x="6" y="0" width="1" height="1" fill="#ffd23f"/><rect x="7" y="0" width="1" height="1" fill="#110c22"/><rect x="5" y="1" width="1" height="1" fill="#110c22"/><rect x="6" y="1" width="1" height="1" fill="#ffd23f"/><rect x="7" y="1" width="1" height="1" fill="#110c22"/><rect x="4" y="2" width="1" height="1" fill="#110c22"/><rect x="5" y="2" width="2" height="1" fill="#ffd23f"/><rect x="7" y="2" width="1" height="1" fill="#110c22"/><rect x="0" y="3" width="5" height="1" fill="#110c22"/><rect x="5" y="3" width="3" height="1" fill="#ffd23f"/><rect x="8" y="3" width="4" height="1" fill="#110c22"/><rect x="0" y="4" width="4" height="1" fill="#ffd23f"/><rect x="4" y="4" width="1" height="1" fill="#fff6b2"/><rect x="5" y="4" width="7" height="1" fill="#ffd23f"/><rect x="0" y="5" width="1" height="1" fill="#110c22"/><rect x="1" y="5" width="2" height="1" fill="#ffd23f"/><rect x="3" y="5" width="1" height="1" fill="#fff6b2"/><rect x="4" y="5" width="7" height="1" fill="#ffd23f"/><rect x="11" y="5" width="1" height="1" fill="#110c22"/><rect x="1" y="6" width="1" height="1" fill="#110c22"/><rect x="2" y="6" width="8" height="1" fill="#ffd23f"/><rect x="10" y="6" width="1" height="1" fill="#110c22"/><rect x="2" y="7" width="1" height="1" fill="#110c22"/><rect x="3" y="7" width="6" height="1" fill="#ffd23f"/><rect x="9" y="7" width="1" height="1" fill="#110c22"/><rect x="2" y="8" width="1" height="1" fill="#110c22"/><rect x="3" y="8" width="6" height="1" fill="#ffd23f"/><rect x="9" y="8" width="1" height="1" fill="#110c22"/><rect x="2" y="9" width="1" height="1" fill="#110c22"/><rect x="3" y="9" width="3" height="1" fill="#ffd23f"/><rect x="6" y="9" width="1" height="1" fill="#110c22"/><rect x="7" y="9" width="2" height="1" fill="#ffd23f"/><rect x="9" y="9" width="1" height="1" fill="#110c22"/><rect x="1" y="10" width="1" height="1" fill="#110c22"/><rect x="2" y="10" width="2" height="1" fill="#ffd23f"/><rect x="4" y="10" width="2" height="1" fill="#110c22"/><rect x="7" y="10" width="1" height="1" fill="#110c22"/><rect x="8" y="10" width="2" height="1" fill="#ffd23f"/><rect x="10" y="10" width="1" height="1" fill="#110c22"/><rect x="1" y="11" width="1" height="1" fill="#110c22"/><rect x="2" y="11" width="1" height="1" fill="#ffd23f"/><rect x="3" y="11" width="1" height="1" fill="#110c22"/><rect x="8" y="11" width="1" height="1" fill="#110c22"/><rect x="9" y="11" width="1" height="1" fill="#ffd23f"/><rect x="10" y="11" width="1" height="1" fill="#110c22"/></svg></div>
-  <p class="tiny">발급일로부터 30일 · 주문할 때 코드를 입력해 주세요.</p>
+  <p class="tiny">발급일로부터 30일 · 주문 시 코드 입력</p>
   </div>
-  <p class="scrfoot">B 다시 뽑기 · START 처음으로 · <a class="shoplink" href="https://archivebossahouse.com/" target="_blank" rel="noopener">아카보사하우스 둘러보기</a></p>
+  <p class="scrfoot">B 다시 뽑기 · START 처음으로 · <a class="shoplink" href="https://archivebossahouse.com/" target="_blank" rel="noopener">아카보사 둘러보기</a></p>
 </div>
     </div>
     <div class="screen-glass" aria-hidden="true"></div>
   </div>
 
-  <canvas class="water" id="water" aria-hidden="true"></canvas>
 
   <button type="button" class="hit dirmark up"    data-dir="up"    aria-label="십자키 위"></button>
   <button type="button" class="hit dirmark down"  data-dir="down"  aria-label="십자키 아래"></button>
@@ -574,13 +354,7 @@ body{
   <button type="button" class="hit btn-start"  id="btnStart"  aria-label="START 버튼"></button>
 </div>
 
-<div class="dock">
-  <div class="dock-row">
-    <button type="button" class="shake-btn" id="shakeBtn">SHAKE!</button>
-    <button type="button" class="gyro-btn" id="gyroBtn" hidden>흔들기 켜기</button>
-  </div>
-  <p class="dock-hint" id="dockHint">게임기를 <b>드래그</b>하거나 <b>SHAKE!</b> 를 눌러 물을 출렁여 보세요.</p>
-</div>
+
 
 <p id="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p>
 
@@ -603,312 +377,6 @@ body{
   if(window.ResizeObserver){ new ResizeObserver(fit).observe(screenEl); }
   window.addEventListener('resize', fit);
   window.addEventListener('orientationchange', function(){ setTimeout(fit, 120); });
-})();
-
-/* ════════════════════════════════════════════════════════════════
-   2. 물 — 파도(1D 수면장), 기포, 떠다니는 가챠 오브젝트
-   ════════════════════════════════════════════════════════════════ */
-var Aqua = (function(){
-  var cv = document.getElementById('water');
-  var ctx = cv.getContext('2d');
-  var W = 0, H = 0, DPR = 1;
-  var N = 46;                                  // 수면 컬럼 수
-  var h = new Float32Array(N);                 // 수면 변위
-  var v = new Float32Array(N);                 // 수면 속도
-  var SURF = 0;                                // 기준 수면 y
-  var energy = 0;                              // 흔들림 에너지(0~1.4)
-  var t = 0;
-  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ── 오브젝트 정의: kind:'capsule'|'heart'|'star'|'sprite'(PNG 교체용) ── */
-  var OBJECTS = [
-    {kind:'capsule', x:0.16, lift:20, size:26, phase:0.0, tone:['#ff96c4','#fff5e6']},
-    {kind:'heart',   x:0.30, lift:46, size:15, phase:1.7, tone:['#FF2A85','#ff8fc0']},
-    {kind:'star',    x:0.41, lift:17, size:13, phase:3.1, tone:['#ffd23f','#fff3b0']},
-    {kind:'capsule', x:0.55, lift:38, size:20, phase:4.4, tone:['#8ef0d4','#ffffff']},
-    {kind:'star',    x:0.67, lift:19, size:12, phase:0.9, tone:['#38E4AE','#c8fff0']},
-    {kind:'capsule', x:0.79, lift:42, size:22, phase:2.3, tone:['#ffd7ea','#ff7ab8']},
-    {kind:'heart',   x:0.88, lift:16, size:12, phase:5.2, tone:['#ff96c4','#ffd7ea']},
-    {kind:'star',    x:0.60, lift:74, size:10, phase:2.8, tone:['#ffffff','#c8fff0']},
-    {kind:'star',    x:0.22, lift:78, size:9,  phase:4.0, tone:['#ffd23f','#fff6b2']},
-    {kind:'heart',   x:0.47, lift:66, size:10, phase:1.2, tone:['#ffb8d6','#fff0f7']},
-    {kind:'capsule', x:0.36, lift:118, size:16, phase:3.6, tone:['#ffe6a8','#ffd23f']},
-    {kind:'star',    x:0.73, lift:126, size:8, phase:0.4, tone:['#ffffff','#d8fff2']}
-  ];
-
-  /* 미래에 마스코트 PNG로 갈아끼울 때: {kind:'sprite', src:'welcome/mascot.png', x, lift, size} */
-  var SPRITES = {};
-  OBJECTS.forEach(function(o){
-    if(o.kind === 'sprite' && o.src && !SPRITES[o.src]){
-      var im = new Image(); im.src = o.src; SPRITES[o.src] = im;
-    }
-  });
-
-  var BUBBLES = [];
-  function seedBubbles(){
-    BUBBLES = [];
-    var n = reduced ? 8 : 20;
-    for(var i=0;i<n;i++){
-      BUBBLES.push({
-        x: Math.random(),
-        y: Math.random(),
-        r: 1.2 + Math.random()*3.2,
-        spd: 0.035 + Math.random()*0.075,
-        ph: Math.random()*Math.PI*2,
-        wob: 0.4 + Math.random()*1.4
-      });
-    }
-  }
-
-  function resize(){
-    var r = cv.getBoundingClientRect();
-    DPR = Math.min(window.devicePixelRatio || 1, 2.5);
-    W = Math.max(1, r.width); H = Math.max(1, r.height);
-    cv.width = Math.round(W * DPR);
-    cv.height = Math.round(H * DPR);
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    var host = document.getElementById('device').getBoundingClientRect();
-    SURF = Math.max(6, (host.top + host.height * 0.5466) - r.top);
-    seedBubbles();
-  }
-
-  /* 물결 임펄스 — nx: 0~1 가로 위치 */
-  function splash(nx, power){
-    if(!isFinite(power)) power = 0.7;
-    if(!isFinite(nx)) nx = 0.5;
-    nx = Math.max(0, Math.min(1, nx));
-    var c = nx * (N - 1);
-    var width = N * 0.11;
-    for(var i=0;i<N;i++){
-      var d = (i - c) / width;
-      v[i] += power * Math.exp(-d*d);
-    }
-    energy = Math.min(1.4, energy + Math.abs(power) * 0.55);
-  }
-
-  function shakeAll(power){
-    power = power || 0.85;
-    for(var i=0;i<N;i++){
-      v[i] += (Math.random() - 0.5) * power * 1.5;
-    }
-    energy = Math.min(1.4, energy + power);
-    for(var b=0;b<BUBBLES.length;b++){ BUBBLES[b].spd *= 1.0; }
-  }
-
-  var running = true;
-  var last = 0, acc = 0;
-  function step(dt){
-    var k = 0.016, damp = 0.020, spread = 0.055;
-    for(var i=0;i<N;i++){
-      v[i] += -k * h[i];
-      var l = (i - 1 + N) % N, r = (i + 1) % N;
-      v[i] += ((h[l] + h[r]) * 0.5 - h[i]) * spread;
-      v[i] *= (1 - damp);
-      h[i] += v[i];
-      if(h[i] > 26) h[i] = 26;
-      if(h[i] < -26) h[i] = -26;
-    }
-    h[0] *= 0.985; h[N-1] *= 0.985;
-    energy *= 0.985;
-  }
-
-  function surfaceAt(nx){
-    var f = nx * (N - 1);
-    var i = Math.floor(f), fr = f - i;
-    var a = h[Math.max(0,Math.min(N-1,i))], b = h[Math.max(0,Math.min(N-1,i+1))];
-    return SURF + a + (b - a) * fr;
-  }
-
-  function waterPath(){
-    ctx.beginPath();
-    ctx.moveTo(-2, H + 2);
-    for(var i=0;i<N;i++){
-      var x = (i/(N-1)) * W;
-      var y = surfaceAt(i/(N-1));
-      if(i === 0) ctx.lineTo(x, y);
-      else {
-        var px = ((i-1)/(N-1)) * W;
-        var py = surfaceAt((i-1)/(N-1));
-        ctx.quadraticCurveTo((px+x)/2, (py+y)/2, x, y);
-      }
-    }
-    ctx.lineTo(W + 2, H + 2);
-    ctx.closePath();
-  }
-
-  function roundClip(){
-    var r = Math.min(W, H) * 0.10;
-    ctx.beginPath();
-    if(ctx.roundRect){ ctx.roundRect(0, 0, W, H, [r, r, r*1.4, r*1.4]); }
-    else {
-      ctx.moveTo(r,0); ctx.lineTo(W-r,0); ctx.quadraticCurveTo(W,0,W,r);
-      ctx.lineTo(W,H-r); ctx.quadraticCurveTo(W,H,W-r,H);
-      ctx.lineTo(r,H); ctx.quadraticCurveTo(0,H,0,H-r);
-      ctx.lineTo(0,r); ctx.quadraticCurveTo(0,0,r,0); ctx.closePath();
-    }
-  }
-
-  function drawCapsule(cx, cy, s, rot, tone){
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
-    var w = s, ht = s * 1.18, r = w/2;
-    ctx.beginPath();
-    if(ctx.roundRect) ctx.roundRect(-w/2, -ht/2, w, ht, r);
-    else ctx.rect(-w/2, -ht/2, w, ht);
-    ctx.clip();
-    ctx.fillStyle = tone[1]; ctx.fillRect(-w/2, -ht/2, w, ht);
-    ctx.fillStyle = tone[0]; ctx.fillRect(-w/2, -ht/2, w, ht*0.5);
-    ctx.fillStyle = 'rgba(43,27,46,.55)';
-    ctx.fillRect(-w/2, -ht/2 + ht*0.49, w, Math.max(1, s*0.07));
-    ctx.fillStyle = 'rgba(255,255,255,.72)';
-    ctx.beginPath(); ctx.ellipse(-w*0.18, -ht*0.30, w*0.13, ht*0.09, -0.5, 0, 6.3); ctx.fill();
-    ctx.restore();
-    ctx.strokeStyle = 'rgba(43,27,46,.62)'; ctx.lineWidth = Math.max(1, s*0.075);
-    ctx.beginPath();
-    if(ctx.roundRect) ctx.roundRect(cx - w/2, cy - ht/2, w, ht, r);
-    ctx.stroke();
-  }
-
-  function drawHeart(cx, cy, s, rot, tone){
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.scale(s/16, s/16);
-    ctx.beginPath();
-    ctx.moveTo(0, 5);
-    ctx.bezierCurveTo(-9, -2, -6, -11, 0, -6);
-    ctx.bezierCurveTo(6, -11, 9, -2, 0, 5);
-    ctx.closePath();
-    ctx.fillStyle = tone[1]; ctx.fill();
-    ctx.strokeStyle = 'rgba(43,27,46,.55)'; ctx.lineWidth = 1.4; ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(-3.2, -5.4, 1.6, 1.1, -0.5, 0, 6.3);
-    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill();
-    ctx.restore();
-  }
-
-  function drawStar(cx, cy, s, rot, tone){
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.scale(s/16, s/16);
-    ctx.beginPath();
-    for(var i=0;i<10;i++){
-      var rr = i % 2 ? 4.2 : 8.4;
-      var a = -Math.PI/2 + i * Math.PI/5;
-      var x = Math.cos(a)*rr, y = Math.sin(a)*rr;
-      i ? ctx.lineTo(x,y) : ctx.moveTo(x,y);
-    }
-    ctx.closePath();
-    ctx.fillStyle = tone[0]; ctx.fill();
-    ctx.strokeStyle = 'rgba(43,27,46,.5)'; ctx.lineWidth = 1.2; ctx.stroke();
-    ctx.restore();
-  }
-
-  function frame(now){
-    if(!last) last = now;
-    var dt = Math.min(48, now - last); last = now;
-    t += dt / 1000;
-    // 고정 스텝으로 안정화
-    acc += dt;
-    var steps = 0;
-    while(acc > 16 && steps < 3){ step(16); acc -= 16; steps++; }
-
-    ctx.clearRect(0, 0, W, H);
-    ctx.save();
-    roundClip(); ctx.clip();
-
-    /* 물 몸통 */
-    waterPath();
-    var g = ctx.createLinearGradient(0, SURF - 6, 0, H);
-    g.addColorStop(0, 'rgba(120,232,255,.30)');
-    g.addColorStop(0.35, 'rgba(96,214,246,.16)');
-    g.addColorStop(1, 'rgba(72,190,235,.07)');
-    ctx.fillStyle = g; ctx.fill();
-
-    /* 물빛 굴절 밴드 */
-    ctx.save();
-    ctx.clip();
-    for(var b=0;b<3;b++){
-      var by = SURF + H*(0.10 + b*0.14) + Math.sin(t*0.7 + b)*3;
-      ctx.beginPath();
-      for(var i=0;i<=N;i++){
-        var x = (i/N)*W;
-        var y = by + Math.sin(i*0.7 + t*(1.1+b*0.3))*2.6;
-        i ? ctx.lineTo(x,y) : ctx.moveTo(x,y);
-      }
-      ctx.strokeStyle = 'rgba(255,255,255,' + (0.075 - b*0.018) + ')';
-      ctx.lineWidth = 1.4; ctx.stroke();
-    }
-    ctx.restore();
-
-    /* 기포 */
-    for(var k=0;k<BUBBLES.length;k++){
-      var bu = BUBBLES[k];
-      bu.y -= bu.spd * (dt/16) * (1 + energy*1.6);
-      if(bu.y < -0.05){ bu.y = 1.05; bu.x = Math.random(); }
-      var bx = (bu.x + Math.sin(t*bu.wob + bu.ph)*0.012) * W;
-      var byy = SURF + bu.y * (H - SURF);
-      var rr = bu.r * (1 + energy*0.12);
-      ctx.beginPath(); ctx.arc(bx, byy, rr, 0, 6.3);
-      ctx.fillStyle = 'rgba(255,255,255,.42)'; ctx.fill();
-      ctx.beginPath(); ctx.arc(bx - rr*0.3, byy - rr*0.35, rr*0.35, 0, 6.3);
-      ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.fill();
-    }
-
-    /* 떠다니는 가챠 오브젝트 */
-    for(var oi=0;oi<OBJECTS.length;oi++){
-      var o = OBJECTS[oi];
-      var sy = surfaceAt(o.x);
-      var wob = Math.sin(t*1.4 + o.phase) * (4 + energy*10) + (sy - SURF) * 0.55;
-      var ox = (o.x + Math.sin(t*0.55 + o.phase)*0.006 + (energy*0.012)*Math.sin(t*3 + o.phase)) * W;
-      var oy = sy + o.lift + wob;
-      var rot = Math.sin(t*1.1 + o.phase) * 0.22 + energy * Math.sin(t*6 + o.phase) * 0.5;
-      if(o.kind === 'sprite'){
-        var img = SPRITES[o.src];
-        if(img && img.complete && img.naturalWidth){
-          ctx.save(); ctx.translate(ox, oy); ctx.rotate(rot);
-          ctx.drawImage(img, -o.size/2, -o.size/2, o.size, o.size);
-          ctx.restore();
-        }
-      }
-      else if(o.kind === 'capsule') drawCapsule(ox, oy, o.size, rot, o.tone);
-      else if(o.kind === 'heart') drawHeart(ox, oy, o.size, rot, o.tone);
-      else if(o.kind === 'star') drawStar(ox, oy, o.size, rot, o.tone);
-    }
-
-    /* 수면 라인 */
-    ctx.beginPath();
-    for(var s=0;s<N;s++){
-      var sx = (s/(N-1))*W, syy = surfaceAt(s/(N-1));
-      s ? ctx.lineTo(sx, syy) : ctx.moveTo(sx, syy);
-    }
-    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.6; ctx.stroke();
-    ctx.strokeStyle = 'rgba(226,255,250,.42)'; ctx.lineWidth = 4; ctx.stroke();
-
-    /* 수면 반짝임 */
-    for(var q=0;q<6;q++){
-      var px2 = ((t*0.06 + q*0.17) % 1) * W;
-      var py2 = surfaceAt(px2 / W) - 1.5;
-      ctx.beginPath(); ctx.arc(px2, py2, 1.4, 0, 6.3);
-      ctx.fillStyle = 'rgba(255,255,255,' + (0.5 + 0.4*Math.sin(t*3+q)) + ')'; ctx.fill();
-    }
-
-    ctx.restore();
-    if(running) requestAnimationFrame(frame);
-  }
-
-  function burst(n, power){
-    for(var i=0;i<n;i++){
-      setTimeout(function(){ splash(Math.random(), power); }, i*55);
-    }
-  }
-
-  resize();
-  window.addEventListener('resize', function(){ setTimeout(resize, 80); });
-  document.addEventListener('visibilitychange', function(){
-    if(document.hidden){ running = false; }
-    else if(!running){ running = true; last = 0; requestAnimationFrame(frame); }
-  });
-  requestAnimationFrame(frame);
-
-  return {
-    splash: splash, shakeAll: shakeAll, burst: burst,
-    power: function(p){ energy = Math.min(1.4, energy + p); },
-    resize: resize
-  };
 })();
 
 /* ════════════════════════════════════════════════════════════════
@@ -949,7 +417,7 @@ var Gacha = (function(){
     say(charName+' 선택');
   }
 
-  mons.forEach(function(el,n){ el.addEventListener('click',function(){ selectIndex(n); Aqua.splash(Math.random(), .5); }); });
+  mons.forEach(function(el,n){ el.addEventListener('click',function(){ selectIndex(n);}); });
 
   function pick(){
     var r=Math.random()*100, cum=0;
@@ -965,7 +433,7 @@ var Gacha = (function(){
       hint.className='hint err';
       nickInput.focus();
       say('닉네임을 입력해 주세요');
-      Aqua.shakeAll(.5);
+
       return;
     }
     nick=v;
@@ -975,7 +443,7 @@ var Gacha = (function(){
     spinning=true;
     var seg=pick();
     show('gacha');
-    Aqua.shakeAll(1.1);
+
 
     var cap=document.getElementById('cap');
     var flash=document.getElementById('flash');
@@ -987,18 +455,18 @@ var Gacha = (function(){
     setTimeout(function(){
       cap.className='cap shake';
       txt.textContent='캡슐을 여는 중';
-      Aqua.splash(0.5, 1.4);
+
     },820);
     setTimeout(function(){
       cap.className='cap open';
       flash.classList.add('on');
       txt.textContent='두근';
-      Aqua.shakeAll(1.1);
+
     },1620);
     setTimeout(function(){
       flash.classList.remove('on');
       renderResult(seg);
-      Aqua.burst(4, 1.5);
+
     },1860);
   }
 
@@ -1049,13 +517,13 @@ var Gacha = (function(){
   }
 
   function pressA(){
-    Aqua.splash(0.5, 1.2);
+
     if(stage==='title'){ show('select'); say('파트너를 고르고 닉네임을 입력하세요'); }
     else if(stage==='select'){ startGacha(); }
     else if(stage==='result'){ copyCode(); }
   }
   function pressB(){
-    Aqua.splash(0.5, .9);
+
     if(stage==='select'){ show('title'); say('타이틀'); }
     else if(stage==='result'){ show('select'); say('다시 뽑을 준비'); }
   }
@@ -1065,19 +533,19 @@ var Gacha = (function(){
   document.getElementById('copy').addEventListener('click',copyCode);
 
   document.getElementById('btnStart').addEventListener('click',function(){
-    Aqua.splash(0.62, .9);
+
     if(spinning) return;
     show('title'); say('처음으로');
   });
   document.getElementById('btnSelect').addEventListener('click',function(){
-    Aqua.splash(0.45, .9);
+
     if(spinning) return;
     show(stage==='title'?'select':'title');
   });
 
   Array.prototype.forEach.call(document.querySelectorAll('.dirmark'),function(btn){
     btn.addEventListener('click',function(){
-      Aqua.splash(this.classList.contains('left')?0.15:(this.classList.contains('right')?0.30:0.22), .7);
+
       if(stage!=='select') return;
       if(document.activeElement===nickInput) nickInput.blur();
       var d=btn.getAttribute('data-dir');
@@ -1105,119 +573,6 @@ var Gacha = (function(){
   return { stage:function(){ return stage; } };
 })();
 
-/* ════════════════════════════════════════════════════════════════
-   4. 상호작용 — 드래그 / 흔들기 / 자이로
-   ════════════════════════════════════════════════════════════════ */
-(function(){
-  var device = document.getElementById('device');
-  var water = document.getElementById('water');
-  var shakeBtn = document.getElementById('shakeBtn');
-  var gyroBtn = document.getElementById('gyroBtn');
-  var dockHint = document.getElementById('dockHint');
-
-  /* 누르고 있으면 계속 물결이 퍼진다 */
-  var dragging = false, lastSplash = 0;
-  function nxFromEvent(e){
-    var r = water.getBoundingClientRect();
-    return (e.clientX - r.left) / Math.max(1, r.width);
-  }
-  function pointerSplash(e, power){
-    var now = performance.now();
-    if(now - lastSplash < 70) return;
-    lastSplash = now;
-    Aqua.splash(Math.max(0, Math.min(1, nxFromEvent(e))), power);
-  }
-
-  water.addEventListener('pointerdown', function(e){
-    dragging = true;
-    try{ water.setPointerCapture(e.pointerId); }catch(err){}
-    pointerSplash(e, 1.15);
-  });
-  water.addEventListener('pointermove', function(e){
-    if(!dragging) return;
-    pointerSplash(e, 0.45 + Math.abs(e.movementX || 0) * 0.012);
-  });
-  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
-    water.addEventListener(ev, function(){ dragging = false; });
-  });
-
-  /* 게임기 어디를 눌러도 살짝 출렁 */
-  device.addEventListener('pointerdown', function(e){
-    if(e.target.closest('.hit')) return;
-    var r = water.getBoundingClientRect();
-    var nx = (e.clientX - r.left) / Math.max(1, r.width);
-    if(nx >= 0 && nx <= 1) Aqua.splash(nx, 0.8);
-  }, true);
-
-  /* SHAKE! 버튼 */
-  shakeBtn.addEventListener('click', function(){
-    Aqua.shakeAll(1.25);
-    Aqua.burst(3, 1.1);
-    shakeBtn.classList.add('on');
-    setTimeout(function(){ shakeBtn.classList.remove('on'); }, 260);
-    if(navigator.vibrate){ try{ navigator.vibrate(28); }catch(e){} }
-  });
-
-  /* 자이로/가속도 — 폰을 흔들면 물이 찰랑 */
-  var motionOn = false, lastMag = null, lastShake = 0;
-  function onMotion(e){
-    var a = e.accelerationIncludingGravity;
-    if(!a) return;
-    var mag = Math.sqrt((a.x||0)*(a.x||0) + (a.y||0)*(a.y||0) + (a.z||0)*(a.z||0));
-    if(lastMag === null){ lastMag = mag; return; }
-    var d = Math.abs(mag - lastMag);
-    lastMag = mag;
-    if(d > 1.2){
-      var now = performance.now();
-      if(now - lastShake > 90){
-        lastShake = now;
-        var p = Math.min(1.5, 0.28 + d * 0.13);
-        Aqua.shakeAll(p);
-        Aqua.splash(0.5 + (a.x||0) * 0.06, p * 0.7);
-      }
-    }
-  }
-  function enableMotion(){
-    startMotion();
-    gyroBtn.textContent = '흔들기 ON';
-    gyroBtn.classList.add('on');
-    dockHint.innerHTML = '<b>폰을 흔들어</b> 물을 출렁여 보세요 · 화면의 버튼도 그대로 동작해요.';
-    setTimeout(function(){ gyroBtn.hidden = true; }, 1400);
-  }
-
-  var DM = window.DeviceMotionEvent;
-  var isTouch = (navigator.maxTouchPoints || 0) > 0;
-  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-              (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
-
-  function startMotion(){
-    if(motionOn) return;
-    motionOn = true;
-    window.addEventListener('devicemotion', onMotion);
-  }
-
-  if(DM && typeof DM.requestPermission === 'function' && isIOS){
-    /* iOS 13+ : 사용자의 손짓 안에서만 센서 권한을 물을 수 있다 */
-    gyroBtn.hidden = false;
-    gyroBtn.addEventListener('click', function(){
-      DM.requestPermission().then(function(res){
-        if(res === 'granted'){ enableMotion(); }
-        else { gyroBtn.textContent = '흔들기 꺼짐'; }
-      }).catch(function(){ gyroBtn.textContent = '흔들기 꺼짐'; });
-    });
-  } else if(DM){
-    startMotion();
-    gyroBtn.hidden = true;
-    if(isTouch){ dockHint.innerHTML = '<b>폰을 흔들면</b> 물이 출렁여요 · 게임기를 드래그해도 돼요.'; }
-  } else {
-    gyroBtn.hidden = true;
-  }
-
-  /* 스페이스/엔터로도 한 번 더 흔들기 */
-  window.addEventListener('keydown', function(e){
-    if(e.key === 's' || e.key === 'S'){ shakeBtn.click(); }
-  });
-})();
 </script>
 </body>
 </html>
