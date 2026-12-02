@@ -778,15 +778,14 @@ function BOX(x, y, w, h, c, sw){
    2. 크리스마스 소품 8종 (방 좌표에 직접 그림)
    ══════════════════════════════════════════════════════════════ */
 var ITEMS = [
-  {id:'star',   name:'별빛 스파클',  short:'별빛',    where:'트리 별 주변', bbox:[117,68,34,28],  art:starArt},
-  {id:'lights', name:'반짝이 전구',  short:'전구',    where:'침대 머리맡', bbox:[54,77,52,12],   art:lightsArt},
-  {id:'gift',   name:'선물 상자',    short:'선물',    where:'트리 아래',   bbox:[108,142,22,16], art:giftArt},
-  {id:'snow',   name:'스노우볼',     short:'스노우볼', where:'창턱 위',     bbox:[90,59,16,17],   art:snowArt},
-  {id:'ribbon', name:'빅 리본',      short:'리본',    where:'베개 위',     bbox:[76,98,17,15],   art:ribbonArt},
-  {id:'candy',  name:'캔디 케인',    short:'캔디',    where:'트리 옆',     bbox:[110,103,14,40], art:candyArt},
-  {id:'wreath', name:'크리스마스 리스', short:'리스', where:'트리 위 벽',  bbox:[124,26,24,24],  art:wreathArt},
-  {id:'lashes', name:'인조속눈썹',    short:'속눈썹',  where:'캐릭터 눈',   kind:'char',        art:function(){ return ''; }}
-
+  {id:'star',   name:'별 탑퍼',        short:'별탑퍼',  where:'트리 꼭대기', bbox:[127,73,18,17],  art:starArt},
+  {id:'lights', name:'반짝이 전구',    short:'전구',    where:'트리 둘레',   bbox:[116,90,42,40],  art:lightsArt},
+  {id:'ornr',   name:'빨강 방울',      short:'빨강방울', where:'트리 가지',   bbox:[118,92,40,48],  art:ornRedArt},
+  {id:'ornp',   name:'핑크 방울',      short:'핑크방울', where:'트리 가지',   bbox:[116,92,38,46],  art:ornPinkArt},
+  {id:'ribbon', name:'빅 리본',        short:'리본',    where:'트리 화분',   bbox:[120,137,32,18], art:ribbonArt},
+  {id:'candy',  name:'캔디 케인',      short:'캔디',    where:'트리 옆',     bbox:[106,102,16,42], art:candyArt},
+  {id:'gift',   name:'선물 상자',      short:'선물',    where:'트리 아래',   bbox:[104,143,24,18], art:giftArt},
+  {id:'lashes', name:'인조속눈썹',     short:'속눈썹',  where:'캐릭터 눈',   kind:'char',         art:function(){ return ''; }}
 ];
 /* 캐릭터별 눈 위치 (x, y, 눈 너비) — 인조속눈썹을 붙일 자리 */
 var EYES = {
@@ -832,107 +831,116 @@ ITEMS.forEach(function(it){ ITEM_BY_ID[it.id] = it; });
 
 /* ── 크리스마스 소품 아트 ─────────────────────────────────── */
 
+/* 트리 꼭대기 별 탑퍼 */
 function starArt(){
   var s = '';
-  function sp(x, y, r, c){
-    return R(x - r, y, r * 2, 0.9, c) + R(x, y - r, 0.9, r * 2, c) +
-           R(x - r * 0.45, y - r * 0.45, r * 0.9, r * 0.9, '#FFFFFF');
-  }
-  s += sp(126, 80, 2.4, '#FFD34E');
-  s += sp(148, 85, 2, '#FFF1B8');
-  s += sp(129, 94, 1.5, '#FFD34E');
-  s += sp(145, 72, 1.5, '#FFE9A0');
-  s += sp(137, 69, 1.3, '#FFF6C0');
-  s += sp(119, 74, 1.2, '#FFF6C0');
+  s += treeStar(136, 77);
+  s += R(126.2, 79.4, 2.6, .8, '#FFF6C0');
+  s += R(127.2, 78.4, .8, 2.6, '#FFF6C0');
+  s += R(145.2, 83.2, 2.2, .8, '#FFF6C0');
+  s += R(145.9, 82.5, .8, 2.2, '#FFF6C0');
+  s += R(138.4, 71.2, 1.8, .7, '#FFF6C0', .9);
+  s += R(138.95, 70.65, .7, 1.8, '#FFF6C0', .9);
   return '<g class="it" id="it-star">' + s + '</g>';
 }
+
+/* 트리 둘레 반짝이 전구 */
+function lightBulb(x, y, c){
+  return R(x - 2, y - .7, 4, .5, c, .2) +
+         R(x - 2, y + 1.6, 4, .5, c, .2) +
+         R(x - 1.1, y, 2.2, 2.2, c) +
+         R(x - 1.1, y, 2.2, .7, '#FFFFFF', .78);
+}
+function lightArc(x0, x1, y0, sag){
+  var s = '', n = Math.max(4, Math.round((x1 - x0) / 1.6));
+  var cols = ['#FF6FB4', '#FFD34E', '#9AEFD6', '#8FD8FF'];
+  var px = x0, py = y0;
+  for(var i = 1; i <= n; i++){
+    var t = i / n, x = x0 + (x1 - x0) * t, y = y0 + sag * Math.sin(Math.PI * t);
+    s += LN(px, py, x, y, '#6E9070', .4);
+    px = x; py = y;
+  }
+  var b = 0;
+  for(var k = 1; k < n; k += 2){
+    var tt = k / n, bx = x0 + (x1 - x0) * tt, by = y0 + sag * Math.sin(Math.PI * tt);
+    s += lightBulb(bx, by, cols[b % cols.length]);
+    b++;
+  }
+  return s;
+}
 function lightsArt(){
-  var s = '', pts = [];
-  for(var x = 56; x <= 104; x += 2){
-    var t = (x - 56) / 48;
-    pts.push([x, 79 + Math.sin(t * Math.PI) * 5]);
-  }
-  for(var i = 1; i < pts.length; i++){
-    s += LN(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], '#8CA79A', .5);
-  }
-  var cols = ['#FF6FB4', '#5FD8E8', '#FFD34E', '#A9EFCB'];
-  for(var j = 0; j < pts.length; j += 5){
-    var p = pts[j], c = cols[(j / 5) % cols.length];
-    s += R(p[0] - 2.4, p[1] + 0.8, 4.8, 2.8, c, .14);
-    s += R(p[0] - 1.1, p[1], 2.2, 2.2, c);
-    s += R(p[0] - 1.1, p[1], 2.2, 0.7, '#FFFFFF', .7);
-  }
+  var s = '';
+  s += lightArc(130, 143, 93, 2.2);
+  s += lightArc(125, 148, 101, 3);
+  s += lightArc(121, 152, 111, 3.4);
+  s += lightArc(117, 156, 123, 3.8);
   return '<g class="it" id="it-lights">' + s + '</g>';
 }
+
+/* 빨강 · 핑크 방울 오너먼트 */
+function ornPink(x, y){
+  return R(x - 1.7, y - 1.7, 3.4, 3.4, '#B0216B') +
+         R(x - 1.2, y - 1.2, 2.4, 2.4, '#FF6FB4') +
+         R(x - 1.2, y - 1.2, .9, .9, '#FFD9E8');
+}
+function ornRedArt(){
+  var p = [[131, 96], [147, 103], [122, 110], [140, 117], [155, 128], [126, 136]], s = '';
+  for(var i = 0; i < p.length; i++) s += ornRed(p[i][0], p[i][1]);
+  return '<g class="it" id="it-ornr">' + s + '</g>';
+}
+function ornPinkArt(){
+  var p = [[141, 96], [127, 103], [151, 109], [119, 122], [135, 124], [149, 134]], s = '';
+  for(var i = 0; i < p.length; i++) s += ornPink(p[i][0], p[i][1]);
+  return '<g class="it" id="it-ornp">' + s + '</g>';
+}
+
+/* 트리 밑 선물 상자 */
 function giftArt(){
   function box(x, y, w, h, c, lid, rib){
     var s = '';
     s += R(x, y, w, h, c);
     s += BOX(x, y, w, h, '#8C4A2A', 0.45);
-    s += R(x, y, w, 2.4, lid);
-    s += BOX(x, y, w, 2.4, '#8C4A2A', 0.35);
+    s += R(x, y, w, 2.2, lid);
+    s += BOX(x, y, w, 2.2, '#8C4A2A', 0.35);
     s += R(x + w / 2 - 1.1, y, 2.2, h, rib);
     s += R(x + w / 2 - 3, y - 1.8, 2.2, 2, rib);
     s += R(x + w / 2 + 0.8, y - 1.8, 2.2, 2, rib);
     return s;
   }
   var s = '';
-  s += R(108, 156, 22, 1.6, '#D9BFA9', .7);
-  s += box(110, 145, 10, 11, '#FF8FBE', '#FFB3CE', '#FFFFFF');
-  s += box(118, 149, 8, 7, '#8CEBD0', '#B6F3E2', '#FF2A85');
-  s += R(112, 152, 2, 2, '#FFFFFF', .45);
+  s += R(104, 158.4, 24, 1.6, '#D9BFA9', .6);
+  s += box(106, 148, 12, 11, '#FF8FBE', '#FFB3CE', '#FFFFFF');
+  s += box(116, 152, 9, 7, '#8CEBD0', '#B6F3E2', '#FF2A85');
+  s += R(108, 151, 2, 2, '#FFFFFF', .45);
   return '<g class="it" id="it-gift">' + s + '</g>';
 }
-function snowArt(){
-  var s = '';
-  /* 받침 (창턱 위) */
-  s += R(91, 71.2, 14, 3.8, '#FF8FBE');
-  s += BOX(91, 71.2, 14, 3.8, '#A3164F', .5);
-  s += R(91, 71.2, 14, 1, '#FFD9E8');
-  /* 유리 구 */
-  s += '<rect x="91.2" y="59.2" width="13.6" height="12.6" rx="6.6" ry="6.6" fill="#EAFBFF" stroke="#2FA9C4" stroke-width="0.7"/>';
-  s += R(93, 61.4, 2, 3, '#FFFFFF', .85);
-  /* 안쪽 미니 트리 */
-  s += R(97.4, 63.4, 1.2, 5, '#3ABFA0');
-  s += R(95.6, 65.6, 4.8, 1.4, '#2F8E6B');
-  s += R(96.4, 63.8, 3.2, 2, '#37A67C');
-  s += R(97.2, 62, 1.6, 1.8, '#2F8E6B');
-  s += R(97.6, 60.8, 0.8, 0.8, '#FFD34E');
-  /* 눈 */
-  s += R(93.4, 68.2, 1, 1, '#FFFFFF');
-  s += R(102, 67.2, 1, 1, '#FFFFFF');
-  s += R(100, 62.6, 1, 1, '#FFFFFF', .9);
-  return '<g class="it" id="it-snow">' + s + '</g>';
-}
+
+/* 트리 화분 앞 빅 리본 */
 function ribbonArt(){
-  var s = '';
-  /* 베개 위 리본 */
-  var left = [[11,3],[9,6],[7,8],[6,9],[7,8],[9,6]];
-  var right = [[16,3],[15,6],[15,8],[15,9],[15,8],[15,6]];
-  for(var i = 0; i < left.length; i++){
-    var y = 100 + i;
-    s += R(72 + left[i][0], y, left[i][1], 1, '#FF6FB4');
-    s += R(72 + right[i][0], y, right[i][1], 1, '#FF6FB4');
-    s += R(72 + left[i][0], y, 0.8, 1, '#C30C63');
-    s += R(72 + right[i][0] + right[i][1] - 0.8, y, 0.8, 1, '#C30C63');
-    if(i === 3){
-      s += R(72 + left[i][0], y, left[i][1], 0.9, '#C30C63');
-      s += R(72 + right[i][0], y, right[i][1], 0.9, '#C30C63');
-    }
-    if(i < 3){
-      s += R(72 + left[i][0] + 1, y, Math.max(1, left[i][1] - 2), 0.7, '#FFC3D8');
-      s += R(72 + right[i][0] + 1, y, Math.max(1, right[i][1] - 2), 0.7, '#FFC3D8');
+  var s = '', cx = 136, cy = 143;
+  var lw = [4, 6, 7, 7, 6, 4];
+  for(var i = 0; i < lw.length; i++){
+    var w = lw[i];
+    s += R(cx - 6 - w, cy - 3 + i, w, 1, i < 2 ? '#FF7A9E' : '#F0345F');
+    s += R(cx + 6, cy - 3 + i, w, 1, i < 2 ? '#FF7A9E' : '#F0345F');
+    if(i === lw.length - 1){
+      s += R(cx - 6 - w, cy - 3 + i, w, .8, '#C2184A');
+      s += R(cx + 6, cy - 3 + i, w, .8, '#C2184A');
     }
   }
-  s += R(82, 100, 4, 6, '#FF2A85');
-  s += R(82, 100, 4, 1, '#FF9EC4');
-  s += BOX(82, 100, 4, 6, '#A3164F', .45);
-  s += R(80, 106, 3, 6, '#FF6FB4');
-  s += R(85, 106, 3, 6, '#FF6FB4');
-  s += R(80, 106, 0.7, 6, '#C30C63');
-  s += R(87.3, 106, 0.7, 6, '#C30C63');
+  /* 꼬리 */
+  s += R(cx - 7, cy + 3, 4, 9, '#F0345F');
+  s += R(cx - 7, cy + 3, 1, 9, '#C2184A');
+  s += R(cx + 3, cy + 3, 4, 9, '#F0345F');
+  s += R(cx + 6, cy + 3, 1, 9, '#C2184A');
+  /* 매듭 */
+  s += R(cx - 3.6, cy - 3.4, 7.2, 8, '#E02A5E');
+  s += R(cx - 3.6, cy - 3.4, 7.2, 1, '#FF9FB6');
+  s += R(cx - 1.6, cy - 1.2, 3.2, 2, '#FFC3D8');
   return '<g class="it" id="it-ribbon">' + s + '</g>';
 }
+
+/* 트리 옆 캔디 케인 */
 function candyArt(){
   var s = '';
   for(var i = 0; i < 30; i++){
@@ -947,27 +955,6 @@ function candyArt(){
   s += R(112, 138, 2.6, 3, '#FF2A85');
   return '<g class="it" id="it-candy">' + s + '</g>';
 }
-function wreathArt(){
-  var s = '', cx = 136, cy = 38, r = 11;
-  for(var y = -r; y <= r; y++){
-    var hw = Math.round(Math.sqrt(Math.max(0, r * r - y * y)));
-    if(hw <= 0) continue;
-    s += R(cx - hw, cy + y, 1.8, 1, '#2F8E6B');
-    s += R(cx + hw - 1.8, cy + y, 1.8, 1, '#2F8E6B');
-    if(hw > 3) s += R(cx - hw + 1.8, cy + y, hw * 2 - 3.6, 1, '#4CC0A8');
-    if(hw > 5) s += R(cx - hw + 3.4, cy + y, 2, 1, '#A9EFCB', .8);
-  }
-  s += R(cx - 8, cy - 5, 1.8, 1.8, '#FF2A85');
-  s += R(cx + 6, cy - 6, 1.8, 1.8, '#FF6FB4');
-  s += R(cx + 7.4, cy + 2, 1.8, 1.8, '#FF2A85');
-  s += R(cx - 9, cy + 3.4, 1.8, 1.8, '#FFD34E');
-  s += R(cx - 2, cy + 9, 4.4, 3, '#FF2A85');
-  s += R(cx - 5.4, cy + 8.4, 3.4, 3, '#FF6FB4');
-  s += R(cx + 2, cy + 8.4, 3.4, 3, '#FF6FB4');
-  s += R(cx - 1, cy - 1, 2, 2, '#FFD34E');
-  return '<g class="it" id="it-wreath">' + s + '</g>';
-}
-
 /* ══════════════════════════════════════════════════════════════
    3. 방 씬  (viewBox 0 6 160 166) — 정면 대칭 침실
    ══════════════════════════════════════════════════════════════ */
@@ -976,30 +963,6 @@ function heartMotif(x, y, s){
   return R(x, y, 1, 1, s) + R(x + 3, y, 1, 1, s) +
          R(x - 1, y + 1, 2, 1, s) + R(x + 2, y + 1, 2, 1, s) +
          R(x - 1, y + 2, 5, 1, s) + R(x, y + 3, 3, 1, s) + R(x + 1, y + 4, 1, 1, s);
-}
-
-/* 폭신한 러그 */
-function rugArt(cx, cy, rx, ry){
-  var s = '';
-  for(var i = -ry; i <= ry; i++){
-    var hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - (i * i) / (ry * ry))));
-    if(hw <= 0) continue;
-    var a = Math.abs(i);
-    var c = (a >= ry - 1.5) ? '#FF9EC4' : (a >= ry - 4 ? '#FFC3D8' : (a >= ry - 6.5 ? '#FFE3EE' : '#FFF4F9'));
-    s += R(cx - hw, cy + i, hw * 2, 1, c);
-  }
-  for(var x = -rx; x < rx; x += 8){
-    var dy = Math.round(ry * Math.sqrt(Math.max(0, 1 - (x * x) / (rx * rx))));
-    s += R(cx + x, cy + dy - 0.6, 5, 2, '#FF9EC4');
-    s += R(cx + x, cy - dy - 1.4, 5, 2, '#FF9EC4');
-  }
-  for(var k = -ry + 3; k <= ry - 3; k++){
-    var hw2 = Math.round((rx - 4) * Math.sqrt(Math.max(0, 1 - (k * k) / (ry * ry))));
-    for(var xx = -hw2; xx < hw2; xx += 5){
-      if((Math.abs(xx) + Math.abs(k)) % 10 < 5) s += R(cx + xx, cy + k, 2.4, 1, '#FFFFFF', .9);
-    }
-  }
-  return s;
 }
 
 /* 창문 — 방 가운데 */
@@ -1033,12 +996,6 @@ function windowFrame(){
   /* 커튼 끈 */
   s += R(44.6, 43, 9.8, 2.6, '#FF2A85');
   s += R(105.6, 43, 9.8, 2.6, '#FF2A85');
-  /* 창턱 화분 (왼쪽) */
-  s += R(56.6, 69.4, 5.4, 5.6, '#C98B5E');
-  s += R(56.6, 69.4, 5.4, 1, '#D9A96A');
-  s += R(57.4, 65.4, 2.6, 4, '#3ABFA0');
-  s += R(56, 66.6, 2, 2, '#2F8E6B');
-  s += R(59.4, 66, 2, 2.2, '#2F8E6B');
   return s;
 }
 
@@ -1216,106 +1173,100 @@ function wallShelfArt(){
   return s;
 }
 
-/* 왼쪽 바닥 화분 */
-function floorPlantArt(){
+/* 가운데 창문 아래 — 작은 라임 소파 (쿠션 3개)
+   창가 벽에 등을 기대고 놓인 푹신한 연두 소파. 앞을 비워 캐릭터가 지나다닌다. */
+function cushPix(x, y, w, h, base, edge, hi){
   var s = '';
-  function leaf(cx, cy, r, c1, c2){
-    var o = '';
-    for(var i = -r; i <= r; i++){
-      var w = Math.round(r * Math.sqrt(Math.max(0, 1 - (i * i) / (r * r))));
-      if(w <= 0) continue;
-      o += R(cx - w, cy + i, w * 2, 1, c1);
-    }
-    o += R(cx - 0.8, cy - r + 1, 1.6, r * 2 - 2, c2, .55);
-    return o;
-  }
-  s += R(12, 141, 22, 2, '#E7C8AE', .5);
-  s += R(16, 104, 1.4, 26, '#3ABFA0');
-  s += R(22, 100, 1.4, 30, '#3ABFA0');
-  s += R(19.4, 110, 1.4, 20, '#2F8E6B');
-  s += leaf(14, 110, 6.4, '#4CC0A8', '#8CE0C4');
-  s += leaf(26, 104, 6.8, '#4CC0A8', '#8CE0C4');
-  s += leaf(20, 116, 5.6, '#3ABFA0', '#7FD8BC');
-  /* 화분 */
-  s += R(13, 129, 18, 3, '#D9A96A');
-  s += BOX(13, 129, 18, 3, '#8C5A2A', .45);
-  for(var p = 0; p < 11; p++){
-    var pw = 17 - p * 0.7;
-    s += R(22 - pw / 2, 132 + p, pw, 1, p % 2 ? '#C08A4E' : '#B57F46');
-    s += R(22 - pw / 2, 132 + p, 0.8, 1, '#8C5A2A');
-    s += R(22 + pw / 2 - 0.8, 132 + p, 0.8, 1, '#8C5A2A');
-  }
+  s += R(x + 2, y, w - 4, 1, edge);
+  s += R(x + 1, y + 1, w - 2, 1, edge);
+  s += R(x, y + 2, 1, h - 4, edge);
+  s += R(x + w - 1, y + 2, 1, h - 4, edge);
+  s += R(x + 1, y + h - 2, w - 2, 1, edge);
+  s += R(x + 2, y + h - 1, w - 4, 1, edge);
+  s += R(x + 2, y + 1, w - 4, h - 2, base);
+  s += R(x + 1, y + 2, w - 2, h - 4, base);
+  s += R(x + 2.6, y + 1.2, Math.max(0, w - 5.6), .9, hi, .85);
   return s;
 }
-
-/* 가운데 침대 (정면 뷰) */
-function bedArt(){
+function sofaArt(){
   var s = '', CX = 80;
-  s += R(44, 156, 72, 3.4, '#E7C8AE', .4);
-  /* 머리판 (둥근 아치) */
-  var hb = [[78,30],[79,36],[80,42],[81,48],[82,54]];
-  for(var i = 0; i < hb.length; i++){
-    var w = hb[i][1], x = CX - w / 2, y = hb[i][0];
-    s += R(x, y, w, 1, '#FFC3D8');
-    s += R(x, y, 0.9, 1, '#A3164F');
-    s += R(x + w - 0.9, y, 0.9, 1, '#A3164F');
+  var DK = '#7CB82C', MD = '#A2DE45', LT = '#C7F180', HL = '#E8FFBC', ST = '#8CC63A';
+  /* 바닥 그림자 */
+  s += R(48, 150.4, 66, 2.2, '#E3C6AB', .45);
+  s += R(54, 152.6, 54, 1.2, '#E3C6AB', .3);
+
+  /* 등받이 (위 모서리 둥글게) */
+  var bp = [[100, 30], [101, 36], [102, 41], [103, 45], [104, 48], [105, 52]];
+  for(var i = 0; i < bp.length; i++){
+    var y0 = bp[i][0], w = bp[i][1], x0 = CX - w / 2;
+    s += R(x0, y0, w, 1, MD);
+    s += R(x0, y0, 1, 1, DK);
+    s += R(x0 + w - 1, y0, 1, 1, DK);
   }
-  s += R(52, 82, 56, 14, '#FFC3D8');
-  s += BOX(52, 82, 56, 14, '#A3164F', .5);
-  s += R(55, 85, 50, 8.6, '#FFD9E8');
-  s += BOX(55, 85, 50, 8.6, '#E884B4', .3);
-  s += heartMotif(76, 87, '#FF6FA8');
-  /* 옆 기둥 */
-  s += R(46, 90, 6, 56, '#FFB3CE');
-  s += R(108, 90, 6, 56, '#FFB3CE');
-  s += BOX(46, 90, 6, 56, '#A3164F', .5);
-  s += BOX(108, 90, 6, 56, '#A3164F', .5);
-  s += R(47.2, 92, 2, 52, '#FFD9E8');
-  s += R(110.8, 92, 2, 52, '#FFD9E8');
-  /* 베개 */
-  s += R(57, 92, 46, 13, '#FFFFFF');
-  s += BOX(57, 92, 46, 13, '#FFB3CE', .7);
-  s += R(58.4, 93.4, 43.2, 10.2, '#FFFFFF');
-  s += R(58.4, 93.4, 43.2, 1, '#FFF7FB');
-  s += R(62, 97, 8, 1, '#F3E2EB', .85);
-  s += R(90, 98, 8, 1, '#F3E2EB', .85);
-  s += heartMotif(77, 96, '#FFC3D8');
-  /* 시트 단 */
-  s += R(54, 104, 52, 4, '#FFFFFF');
-  s += R(54, 104, 52, 1.2, '#F2FAFF');
-  s += R(54, 107, 52, 1, '#E7DCE4', .9);
-  /* 이불 */
-  s += R(48, 107, 64, 39, '#FF8FBE');
-  s += R(48, 107, 64, 5, '#FFD9E8');
-  s += R(48, 107, 64, 1, '#FFF0F6');
-  s += BOX(48, 107, 64, 39, '#C30C63', .45);
-  s += R(56, 118, 48, 22, '#FFB3CE');
-  s += R(56, 118, 48, 1.2, '#FFD9E8');
-  s += R(56, 139, 48, 1, '#FF6FA8', .35);
-  /* 이불 주름 */
-  s += R(64, 118, 0.9, 20, '#FF8FBE', .55);
-  s += R(80, 118, 0.9, 20, '#FF8FBE', .45);
-  s += R(96, 118, 0.9, 20, '#FF8FBE', .55);
-  for(var qy = 121; qy < 139; qy += 6.5){
-    for(var qx = 59; qx < 103; qx += 8){
-      s += R(qx, qy, 1.4, 1.4, '#FFFFFF', .7);
-      s += R(qx + 3, qy + 3, 1.4, 1.4, '#FFFFFF', .35);
-    }
+  s += R(54, 105, 52, 20, MD);
+  s += R(54, 105, 1.4, 20, DK);
+  s += R(104.6, 105, 1.4, 20, DK);
+  /* 푹신한 세 봉우리 */
+  s += R(58, 101.6, 9, .8, HL, .7);
+  s += R(74, 100.6, 12, .8, HL, .9);
+  s += R(93, 101.6, 9, .8, HL, .7);
+  s += R(57, 106.4, 6, .7, '#BCEF74', .8);
+  s += R(73, 105.4, 14, .7, '#BCEF74', .9);
+  s += R(95, 106.4, 6, .7, '#BCEF74', .8);
+
+  /* 좌방석 */
+  s += R(56, 121, 48, 12, LT);
+  s += R(56, 121, 48, 1.2, HL);
+  s += R(56, 127, 48, 1, '#B2E66E', .6);
+  s += R(54, 133, 52, 3, MD);
+  s += R(54, 133, 52, 1, '#B6E96E', .9);
+  s += R(55, 136, 50, 1.4, DK);
+
+  /* 앞면 · 밑단 */
+  s += R(50, 137, 60, 13, MD);
+  s += R(50, 137, 60, 1, DK);
+  s += R(50, 137, 1.4, 13, DK);
+  s += R(108.6, 137, 1.4, 13, DK);
+  s += R(50, 148.4, 60, 1.6, DK);
+  s += R(54, 142.6, 52, .7, ST, .85);
+
+  /* 왼쪽 팔걸이 */
+  var ap = [[112, 4], [113, 6], [114, 8], [115, 10]];
+  for(var k = 0; k < ap.length; k++){
+    var aw = ap[k][1], ax = 51 - aw / 2;
+    s += R(ax, ap[k][0], aw, 1, MD);
   }
-  /* 발판 */
-  s += R(46, 146, 68, 3.4, '#FF6FA8');
-  s += R(46, 149.4, 68, 6.6, '#FF4D9A');
-  s += BOX(46, 146, 68, 10, '#A3164F', .5);
-  s += R(48.4, 147.4, 63, 1.2, '#FFB3CE', .75);
-  s += R(46, 146, 4.6, 12, '#FF4D9A');
-  s += R(109.4, 146, 4.6, 12, '#FF4D9A');
-  s += BOX(46, 146, 4.6, 12, '#A3164F', .45);
-  s += BOX(109.4, 146, 4.6, 12, '#A3164F', .45);
-  s += R(50, 158, 6, 4, '#B57F4E');
-  s += R(104, 158, 6, 4, '#B57F4E');
+  s += R(46, 115, 10, 34, MD);
+  s += R(46.4, 115, 2, 34, LT, .85);
+  s += R(54.2, 115, 1.8, 34, DK);
+  s += R(47, 112.6, 3.4, .9, HL, .9);
+
+  /* 오른쪽 팔걸이 */
+  for(var m = 0; m < ap.length; m++){
+    var bw = ap[m][1], bx = 109 - bw / 2;
+    s += R(bx, ap[m][0], bw, 1, MD);
+  }
+  s += R(104, 115, 10, 34, MD);
+  s += R(104.4, 115, 2, 34, LT, .85);
+  s += R(112.2, 115, 1.8, 34, DK);
+  s += R(105, 112.6, 3.4, .9, HL, .9);
+
+  /* 쿠션 3개 — 노랑 점박이 · 분홍 하트 · 흰 연두 점박이 */
+  s += cushPix(57, 108, 13, 17, '#FFD34E', '#E0A612', '#FFF3BF');
+  s += cushPix(69.5, 105, 21, 19, '#FFC3D8', '#E884B4', '#FFF0F6');
+  s += cushPix(90.5, 108, 13, 17, '#FFFDF2', '#D6E4CC', '#FFFFFF');
+  /* 노랑 쿠션 — 크림 점박이 */
+  s += R(60.2, 112.4, 1.9, 1.9, '#FFF8DC');
+  s += R(64.6, 117.6, 1.9, 1.9, '#FFF8DC');
+  s += R(60.2, 120.6, 1.9, 1.9, '#FFF8DC');
+  /* 분홍 쿠션 — 하트 */
+  s += heartMotif(77, 111, '#FF4D7A');
+  /* 흰 쿠션 — 연두 점박이 */
+  s += R(93.6, 112.4, 1.9, 1.9, '#9BDD3C');
+  s += R(97.8, 117.6, 1.9, 1.9, '#9BDD3C');
+  s += R(93.6, 120.6, 1.9, 1.9, '#9BDD3C');
   return s;
 }
-
 /* 크리스마스 양말 (1개) — 탭하면 색이 바뀐다 */
 var SOCK_COLORS = [
   {id:'red',    name:'클래식 레드',     base:'#D6392E', dk:'#9E241E', lt:'#F17E6C'},
@@ -1354,15 +1305,13 @@ function sockArt(){
   s += BOX(3.4, 24, 6, 5.4, '#C9B08A', .35);
   /* 발끝 털 */
   s += R(20.4, 24.2, 3, 4.8, '#F3E4C8', .6);
-  return '<g transform="translate(84,112)">' + s + '</g>';
+  return '<g transform="translate(120,26)">' + s + '</g>';
 }
 
-/* 오른쪽 크리스마스 트리 */
+/* 오른쪽 민트 크리스마스 트리 — 기본은 아무 장식 없는 맨 트리.
+   별 탑퍼·전구·방울·리본·캔디·선물은 출석 아이템으로 따로 얹힌다. */
 function ornRed(x, y){
   return R(x - 1.6, y - 1.6, 3.2, 3.2, '#9C1F19') + R(x - 1.2, y - 1.2, 2.4, 2.4, '#E03A2F') + R(x - 1.2, y - 1.2, 1, 1, '#FF9A88');
-}
-function ornGold(x, y){
-  return R(x - 1.5, y - 1.5, 3, 3, '#C98600') + R(x - 1.1, y - 1.1, 2.2, 2.2, '#FFC93C') + R(x - 1.1, y - 1.1, 0.9, 0.9, '#FFF3BF');
 }
 function dilateRows(rows){
   var h = rows.length, w = rows[0].length, out = [];
@@ -1408,7 +1357,7 @@ function treeStar(cx, y0){
 }
 function treeArt(){
   var s = '', CX = 136;
-  var DK = '#1C6E3E', MD = '#2F9C55', LT = '#5FC97C', HL = '#B4EDA6', SH = '#17572F';
+  var DK = '#2E8F76', MD = '#55C4A4', LT = '#93E6CC', HL = '#CBF7E9', SH = '#1F7361';
   s += R(116, 155, 40, 2, '#E7C8AE', .65);
   /* 줄기 */
   s += R(CX - 2, 140, 4, 8, '#8C5A2A');
@@ -1443,17 +1392,9 @@ function treeArt(){
   s += tier(92, 106, 4, 11);
   s += tier(86, 96, 2, 6);
 
-  s += ornGold(CX, 90);
-  s += ornRed(CX - 5, 97); s += ornGold(CX + 5, 98);
-  s += ornGold(CX - 9, 105); s += ornRed(CX, 107); s += ornRed(CX + 9, 104);
-  s += ornRed(CX - 12, 114); s += ornGold(CX - 3, 113); s += ornRed(CX + 7, 115);
-  s += ornGold(CX - 16, 126); s += ornRed(CX - 7, 124); s += ornGold(CX + 2, 127);
-  s += ornRed(CX + 11, 123); s += ornRed(CX - 10, 133); s += ornGold(CX + 7, 134);
-  s += ornGold(CX - 3, 143); s += ornRed(CX + 14, 141);
-
-  var gl = [[CX - 3, 93], [CX + 3, 102], [CX - 7, 109], [CX + 6, 111], [CX - 13, 120],
-            [CX + 4, 118], [CX - 4, 130], [CX + 12, 129], [CX - 15, 131], [CX + 15, 135]];
-  for(var g = 0; g < gl.length; g++) s += R(gl[g][0], gl[g][1], 1.1, 1.1, HL, .9);
+  /* 잎결 하이라이트 */
+  var gl = [[CX - 8, 113], [CX + 6, 112], [CX - 12, 126], [CX + 4, 124], [CX + 13, 131], [CX - 4, 137]];
+  for(var g = 0; g < gl.length; g++) s += R(gl[g][0], gl[g][1], 1.1, 1.1, HL, .75);
 
   /* 바구니 화분 */
   s += R(CX - 9, 143.4, 18, 2.6, '#D9A96A');
@@ -1466,11 +1407,8 @@ function treeArt(){
     if(p % 3 === 1) s += R(CX - pw / 2 + 1, 146 + p, pw - 2, 0.6, '#D9A96A', .5);
   }
   s += R(CX - 6.5, 154.4, 13, 0.8, '#8C5A2A');
-
-  s += treeStar(CX, 78);
   return s;
 }
-
 function buildScene(){
   var s = '';
   /* 벽 */
@@ -1493,15 +1431,15 @@ function buildScene(){
     var off = (Math.round((by - 140.6) / 7) % 2 === 0) ? 34 : 70;
     for(var bx = off; bx < 160; bx += 72) s += LN(bx, by, bx, by + 7, '#F0D2B6', .5);
   }
-  /* 러그 */
-  s += rugArt(80, 165, 50, 12);
-  /* 왼쪽 · 오른쪽 · 가운데 */
+  /* 왼쪽 벽 · 창문 · 창문 아래 소파 · 오른쪽 트리 */
   s += calWallArt();
   s += wallShelfArt();
-  s += floorPlantArt();
   s += windowFrame();
-  s += bedArt();
+  s += sofaArt();
   s += treeArt();
+  /* 양말 고리 (트리 옆 벽) */
+  s += R(129.4, 22, 1.2, 5.4, '#C99322');
+  s += R(128.6, 21.4, 2.8, 1.2, '#D9A96A');
   return s;
 }
 
@@ -1895,27 +1833,70 @@ function buildRoom(){
   startWalk();
 }
 
-/* ── 창밖 날씨 ─────────────────────────────────────────── */
+/* ── 창밖 날씨 ───────────────────────────────────────────
+   페이지를 열면 Open-Meteo(무료·키 없음)에서 서울 현재 기온과 날씨를
+   받아와 창밖 풍경과 배지에 그대로 반영한다. 실패하면 기본값으로 두고,
+   창문이나 배지를 누르면 눈 → 맑음 → 비 → 밤 순서로 직접 바꿔볼 수 있다. */
 var WEATHER = {
-  snow:  {name:'눈',   chip:'DEC 02 · 눈 -3°',   msg:'창밖에 눈이 와요'},
-  sunny: {name:'화창', chip:'DEC 02 · 맑음 2°',  msg:'창밖이 화창해요'},
-  rain:  {name:'비',   chip:'DEC 02 · 비 6°',    msg:'창밖에 비가 와요'},
-  night: {name:'밤',   chip:'DEC 02 · 밤 -6°',   msg:'밤하늘에 별이 빛나요'}
+  snow:  {name:'눈',   temp:-3, msg:'창밖에 눈이 와요'},
+  sunny: {name:'맑음', temp:2,  msg:'창밖이 화창해요'},
+  rain:  {name:'비',   temp:6,  msg:'창밖에 비가 와요'},
+  night: {name:'밤',   temp:-6, msg:'밤하늘에 별이 빛나요'}
 };
 var WORDER = ['snow', 'sunny', 'rain', 'night'];
+var WXLIVE = {temp:null};     /* 실제 관측 기온 */
+var WXTOUCHED = false;        /* 직접 순환했으면 자동 반영을 멈춘다 */
+function monDay(){
+  var M = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  var d = new Date();
+  return M[d.getMonth()] + ' ' + ('0' + d.getDate()).slice(-2);
+}
+function chipText(){
+  var w = WEATHER[S.weather] || WEATHER.snow;
+  var t = (WXLIVE.temp != null) ? WXLIVE.temp : w.temp;
+  return monDay() + ' · ' + w.name + ' ' + t + '°';
+}
 function updateSky(){
   var g = el('skyG');
   if(g) g.innerHTML = skyArt(S.weather);
   var w = WEATHER[S.weather] || WEATHER.snow;
   var chip = el('wchip');
   if(chip){
-    chip.textContent = w.chip;
+    chip.textContent = chipText();
     chip.setAttribute('aria-label', '날씨 ' + w.name + ' · 눌러서 바꾸기');
   }
+}
+function codeToKind(code, isDay){
+  if(isDay === 0) return 'night';
+  if([71, 73, 75, 77, 85, 86].indexOf(code) >= 0) return 'snow';
+  if([51, 53, 55, 56, 57, 61, 63, 64, 65, 66, 67, 80, 81, 82, 95, 96, 99].indexOf(code) >= 0) return 'rain';
+  return 'sunny';
+}
+function fetchWeather(){
+  if(WXTOUCHED || !window.fetch) return;
+  var url = 'https://api.open-meteo.com/v1/forecast?latitude=37.638&longitude=127.025' +
+            '&current=temperature_2m,weather_code,is_day&timezone=Asia%2FSeoul';
+  fetch(url, {cache:'no-store'}).then(function(r){
+    if(!r.ok) throw new Error('http ' + r.status);
+    return r.json();
+  }).then(function(d){
+    var c = d && d.current;
+    if(!c || typeof c.temperature_2m !== 'number' || typeof c.weather_code !== 'number') return;
+    if(WXTOUCHED) return;
+    var kind = codeToKind(c.weather_code, c.is_day);
+    WXLIVE.temp = Math.round(c.temperature_2m);
+    S.weather = kind;
+    saveState();
+    updateSky();
+    say('서울 실제 날씨 · ' + WEATHER[kind].name + ' ' + WXLIVE.temp + '°');
+  }).catch(function(){
+    /* 실패하면 기본 날씨 그대로 (기본값 폴백) */
+  });
 }
 function cycleWeather(){
   var i = WORDER.indexOf(S.weather);
   if(i < 0) i = 0;
+  WXTOUCHED = true;
   S.weather = WORDER[(i + 1) % WORDER.length];
   saveState();
   updateSky();
@@ -2594,6 +2575,7 @@ function giftBoxArt(){
 }
 function boot(){
   buildRoom();
+  fetchWeather();
   renderStatus();
   renderMute();
   startBubbles();
