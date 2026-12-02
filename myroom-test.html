@@ -396,6 +396,122 @@
   }
   .toast.on{opacity:1; transform:translateX(-50%) translateY(0);}
 
+  /* ── 날씨 칩 · 탭 요소 ───────────────────────────────── */
+  .room button.badgeR{pointer-events:auto; cursor:pointer;}
+  .room button.badgeR:active{transform:translateY(1px);}
+  .room svg .tap{cursor:pointer;}
+
+  /* ── 창밖 날씨 애니메이션 ─────────────────────────────── */
+  @keyframes snfall{0%{transform:translate(0,-8px)}100%{transform:translate(-4px,58px)}}
+  @keyframes rainfall{0%{transform:translate(2px,-10px)}100%{transform:translate(-5px,58px)}}
+  @keyframes twinkle{0%,100%{opacity:.2}50%{opacity:1}}
+  @keyframes sockswing{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+  #skyG .sn{animation:snfall linear infinite;}
+  #skyG .rn{animation:rainfall linear infinite;}
+  #skyG .st{animation:twinkle 3.4s steps(2) infinite;}
+  #sockG{transform-box:fill-box; transform-origin:50% 4%; animation:sockswing 5.4s ease-in-out infinite;}
+  @media (prefers-reduced-motion: reduce){
+    #skyG .sn, #skyG .rn, #skyG .st, #sockG{animation:none;}
+  }
+
+  /* ── 12월 달력 모달 ──────────────────────────────────── */
+  .calcard{
+    position:relative; background:#FFFDF4; border:1px solid var(--hot-dk);
+    box-shadow:3px 3px 0 rgba(255,42,133,.18); padding:9px 9px 8px;
+  }
+  .calhead{
+    display:flex; align-items:center; gap:7px;
+    padding-bottom:6px; margin-bottom:6px;
+    border-bottom:1px solid rgba(195,12,99,.28);
+  }
+  .calhead .ctree{width:24px; height:30px; flex:none;}
+  .calhead .yr{font-size:7.5px; letter-spacing:1.4px; color:var(--mint-dk); line-height:1.3;}
+  .calhead .mo{font-size:20px; letter-spacing:1px; color:var(--hot-dk); line-height:1.1;}
+  .calhead .dday{
+    margin-left:auto; text-align:right; font-size:7.5px; letter-spacing:.2px;
+    color:#7A8F76; line-height:1.35;
+  }
+  .calhead .dday b{
+    display:block; margin-top:3px; font-size:12px; letter-spacing:.4px;
+    color:#fff; background:var(--hot); border:1px solid var(--hot-dk);
+    padding:3px 6px 2px;
+  }
+  .calgrid{display:grid; grid-template-columns:repeat(7,1fr); gap:3px;}
+  .calgrid .wd{
+    font-size:8px; color:#7A8F76; text-align:center; letter-spacing:.4px;
+    padding:1px 0 3px;
+  }
+  .calgrid .wd.sun{color:var(--hot-dk);}
+  .calgrid .wd.sat{color:#3E8FD6;}
+  .calgrid .d{
+    position:relative; aspect-ratio:1/1; display:flex; align-items:center; justify-content:center;
+    font-size:11px; line-height:1; color:var(--ink);
+    border:1px solid rgba(66,184,150,.35); background:#fff;
+  }
+  .calgrid .d.out{color:#D5E3DC; background:#FAFDFB; border-color:rgba(66,184,150,.16);}
+  .calgrid .d.sun{color:#D9548B;}
+  .calgrid .d.sat{color:#5A8FC4;}
+  .calgrid .d.today{border-color:var(--mint-dk); box-shadow:inset 0 0 0 2px var(--mint); color:var(--ink2);}
+  .calgrid .d.today::after{
+    content:"오늘"; position:absolute; left:0; right:0; bottom:1px;
+    font-size:6px; line-height:1; color:var(--mint-dk); text-align:center;
+  }
+  .calgrid .d.eve{background:#FFF6DF; border-color:#E8B84A;}
+  .calgrid .d.xmas{
+    background:var(--hot); border-color:var(--hot-dk); color:#fff;
+    box-shadow:inset 0 0 0 2px var(--gold);
+  }
+  .calgrid .d .star{
+    position:absolute; top:-6px; right:-3px; font-size:11px; color:#FFD34E; line-height:1;
+  }
+  .calnote{
+    margin-top:8px; padding-top:6px; border-top:1px dashed rgba(44,74,46,.25);
+    font-size:8.5px; line-height:1.6; color:#5C7358; text-align:center; letter-spacing:.1px;
+  }
+  .calnote b{color:var(--hot-dk);}
+
+  /* ── 어드벤트 출석 ───────────────────────────────────── */
+  .calgrid button.d{font-family:inherit; padding:0; cursor:pointer;}
+  .calgrid button.d:active{transform:translateY(1px);}
+  .calgrid .d.adv{background:#FFF6E4; border-color:#E8B84A; color:#C98600;}
+  .calgrid .d.adv.xmas{background:#FFF0F6; border-color:var(--hot-dk); color:var(--hot-dk);}
+  .calgrid .d.adv.done{
+    background:var(--hot); border-color:var(--hot-dk); color:#fff;
+    box-shadow:inset 0 0 0 2px var(--gold);
+  }
+  .calgrid .d .stamp{position:absolute; right:1px; bottom:1px; font-size:9px; color:#FFD34E; line-height:1;}
+  .calgrid .d.adv.done .stamp{color:#FFD34E;}
+  .advwrap{margin-top:10px;}
+  .advhead{display:flex; align-items:center; gap:5px; font-size:9.5px; letter-spacing:.2px; color:var(--ink2);}
+  .advhead b{color:var(--hot-dk); letter-spacing:.4px;}
+  .advhead span{margin-left:auto; font-size:7.5px; color:#7A8F76;}
+  .advgrid{display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-top:6px;}
+  .advc{
+    position:relative; border:1px solid var(--hot-dk); background:#FFF6FA;
+    padding:6px 2px 4px; display:flex; flex-direction:column; align-items:center; gap:1px;
+    font-size:11px; letter-spacing:.2px; color:var(--hot-dk); line-height:1.15;
+    font-family:inherit; cursor:pointer;
+  }
+  .advc .box{font-style:normal; font-size:13px; line-height:1; height:15px;}
+  .advc b{font-weight:400; font-size:12px;}
+  .advc span{font-size:7px; color:#B06A8C; letter-spacing:.4px;}
+  .advc em{
+    position:absolute; top:2px; right:3px; font-style:normal; font-size:6px;
+    color:#fff; background:var(--mint-dk); padding:1px 2px; letter-spacing:.2px;
+  }
+  .advc.done{background:#FFE9F2; border-color:#C30C63; box-shadow:inset 0 0 0 2px #FFC3D8;}
+  .advc.done .box{color:#FF2A85; animation:stampin .3s steps(3);}
+  .advc:active{transform:translateY(1px);}
+  @keyframes stampin{0%{transform:scale(1.7); opacity:0}100%{transform:scale(1); opacity:1}}
+  .advnote{margin-top:6px; font-size:7.5px; color:#7A8F76; letter-spacing:.1px; text-align:center;}
+  .advres{
+    display:none; margin-top:8px; border:1px dashed var(--hot-dk); background:#FFF2F8;
+    padding:7px 8px; font-size:9px; line-height:1.55; color:var(--ink);
+  }
+  .advres.show{display:block; animation:pop .2s steps(3);}
+  .advres b{display:block; font-size:10.5px; color:var(--hot-dk); margin-bottom:2px;}
+  .advres span{display:block; letter-spacing:.1px;}
+
   @media (max-height:780px){
     .portrait{width:80px; height:80px;}
     .status{padding:5px;}
@@ -406,11 +522,11 @@
 <body>
 <div class="phone" id="phone">
 
-  <p class="soundhint">🔊 <b>볼륨을 켜주세요!</b> 8비트 징글벨 캐롤이 흘러나와요</p>
+  <p class="soundhint">🔊 <b>볼륨을 켜주세요!</b> 마이룸 브금이 흘러나와요</p>
 
   <header class="topbar">
     <div class="brand">ARCHIVE <b>BOSSA</b> HOUSE</div>
-    <div class="xmas">🎄 X-MAS EVENT <b>~12/25</b></div>
+    <button type="button" class="xmas" id="adventtop">🎄 D-7 출석체크 <b>12/18~25</b></button>
     <button type="button" class="mute" id="mute" aria-label="소리 끄기" aria-pressed="false">🔊</button>
   </header>
 
@@ -455,7 +571,7 @@
   <section class="room" id="room" aria-label="마이룸">
     <svg id="scene" viewBox="0 6 160 166" preserveAspectRatio="xMidYMid meet" shape-rendering="crispEdges" aria-hidden="true"></svg>
     <span class="badgeL">MY ROOM</span>
-    <span class="badgeR">DEC 02 · -3°</span>
+    <button type="button" class="badgeR" id="wchip" aria-label="날씨 바꾸기">DEC 02 · 눈 -3°</button>
     <div class="bubble" id="bubble">안녕! 오늘 코디 골라줄까?</div>
   </section>
 
@@ -467,16 +583,16 @@
   </nav>
 
   <button type="button" class="gacha" id="gachabtn">
-    <div class="big">🎁 크리스마스 뽑기</div>
-    <div class="small">할인 쿠폰 or 트리·방 꾸미기 소품</div>
+    <div class="big">📅 크리스마스 D-7 출석체크</div>
+    <div class="small">12/18 ~ 12/25 · 매일 아이템 + 깜짝 쿠폰</div>
   </button>
 
   <div class="tiny">
-    <button type="button" id="again">다시 뽑기</button>
+    <button type="button" id="again">출석체크</button>
     <button type="button" id="reset">리셋</button>
     <button type="button" id="oldmember">기존 회원 체험</button>
     <span class="sp"></span>
-    <span class="cnt" id="pulls">뽑은 횟수 0</span>
+    <span class="cnt" id="pulls">출석 0 / 8</span>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -523,6 +639,14 @@
         <div class="listrow"><div class="thumb">👢</div><div class="tx"><div class="t1">첼시 부츠 (브라운) 240</div><div class="t2">52,000원 · 품절</div></div><span class="st hot">품절</span></div>
         <p class="note">테스트 화면용 샘플 데이터입니다.</p>
       </div>
+    </div>
+  </div>
+
+  <!-- 12월 달력 -->
+  <div class="sheet" id="sh-cal" role="dialog" aria-modal="true" aria-label="12월 달력">
+    <div class="sheet-in">
+      <div class="sheet-head"><h2>🎄 2026년 12월</h2><button type="button" class="x" data-close aria-label="닫기">✕</button></div>
+      <div class="sheet-body" id="calbody"></div>
     </div>
   </div>
 
@@ -654,15 +778,15 @@ function BOX(x, y, w, h, c, sw){
    2. 크리스마스 소품 8종 (방 좌표에 직접 그림)
    ══════════════════════════════════════════════════════════════ */
 var ITEMS = [
-  {id:'star',   name:'별 탑퍼',      short:'별탑퍼',  where:'트리 꼭대기', bbox:[130,76,16,14],  art:starArt},
-  {id:'lights', name:'반짝이 전구',  short:'전구',    where:'벽 위',       bbox:[3,11,86,14],    art:lightsArt},
-  {id:'gift',   name:'선물 상자',    short:'선물',    where:'트리 아래',   bbox:[122,144,26,18], art:giftArt},
-  {id:'snow',   name:'스노우볼',     short:'스노우볼', where:'협탁 위',     bbox:[76,113,20,19],  art:snowArt},
-  {id:'socks',  name:'크리스마스 양말', short:'양말', where:'벽에 걸어둠', bbox:[16,70,34,23],   art:socksArt},
-  {id:'ribbon', name:'빅 리본',      short:'리본',    where:'침대 머리맡', bbox:[3,77,19,17],    art:ribbonArt},
-  {id:'candy',  name:'캔디 케인',    short:'캔디',    where:'트리 옆',     bbox:[118,104,13,28], art:candyArt},
-  {id:'wreath', name:'크리스마스 리스', short:'리스', where:'벽 가운데',   bbox:[60,46,24,24],   art:wreathArt},
+  {id:'star',   name:'별빛 스파클',  short:'별빛',    where:'트리 별 주변', bbox:[117,68,34,28],  art:starArt},
+  {id:'lights', name:'반짝이 전구',  short:'전구',    where:'침대 머리맡', bbox:[54,77,52,12],   art:lightsArt},
+  {id:'gift',   name:'선물 상자',    short:'선물',    where:'트리 아래',   bbox:[108,142,22,16], art:giftArt},
+  {id:'snow',   name:'스노우볼',     short:'스노우볼', where:'창턱 위',     bbox:[90,59,16,17],   art:snowArt},
+  {id:'ribbon', name:'빅 리본',      short:'리본',    where:'베개 위',     bbox:[76,98,17,15],   art:ribbonArt},
+  {id:'candy',  name:'캔디 케인',    short:'캔디',    where:'트리 옆',     bbox:[110,103,14,40], art:candyArt},
+  {id:'wreath', name:'크리스마스 리스', short:'리스', where:'트리 위 벽',  bbox:[124,26,24,24],  art:wreathArt},
   {id:'lashes', name:'인조속눈썹',    short:'속눈썹',  where:'캐릭터 눈',   kind:'char',        art:function(){ return ''; }}
+
 ];
 /* 캐릭터별 눈 위치 (x, y, 눈 너비) — 인조속눈썹을 붙일 자리 */
 var EYES = {
@@ -706,34 +830,37 @@ function charArtWithDeco(id){
 var ITEM_BY_ID = {};
 ITEMS.forEach(function(it){ ITEM_BY_ID[it.id] = it; });
 
+/* ── 크리스마스 소품 아트 ─────────────────────────────────── */
+
 function starArt(){
-  var s = '', g1 = '#FFD34E', g2 = '#FFF1B8', g3 = '#C99322';
-  var rows = [[5,1],[4,3],[4,3],[1,9],[1,9],[3,5],[3,5],[2,7],[1,2],[8,2],[0,2],[9,2]];
-  var top = 76, left = 130;
-  for(var i = 0; i < rows.length; i++){
-    var x0 = left + rows[i][0], w = rows[i][1];
-    s += R(x0, top + i, w, 1, g1);
-    s += R(x0, top + i, 0.7, 1, g3);
-    s += R(x0 + w - 0.7, top + i, 0.7, 1, g3);
+  var s = '';
+  function sp(x, y, r, c){
+    return R(x - r, y, r * 2, 0.9, c) + R(x, y - r, 0.9, r * 2, c) +
+           R(x - r * 0.45, y - r * 0.45, r * 0.9, r * 0.9, '#FFFFFF');
   }
-  s += R(136, 76, 2, 2, g2);
+  s += sp(126, 80, 2.4, '#FFD34E');
+  s += sp(148, 85, 2, '#FFF1B8');
+  s += sp(129, 94, 1.5, '#FFD34E');
+  s += sp(145, 72, 1.5, '#FFE9A0');
+  s += sp(137, 69, 1.3, '#FFF6C0');
+  s += sp(119, 74, 1.2, '#FFF6C0');
   return '<g class="it" id="it-star">' + s + '</g>';
 }
 function lightsArt(){
   var s = '', pts = [];
-  for(var x = 4; x <= 86; x += 2){
-    var t = (x - 4) / 82;
-    pts.push([x, 13 + Math.sin(t * Math.PI * 2) * 2.6 + 2.6]);
+  for(var x = 56; x <= 104; x += 2){
+    var t = (x - 56) / 48;
+    pts.push([x, 79 + Math.sin(t * Math.PI) * 5]);
   }
   for(var i = 1; i < pts.length; i++){
-    s += LN(pts[i-1][0], pts[i-1][1], pts[i][0], pts[i][1], '#8CA79A', 0.5);
+    s += LN(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], '#8CA79A', .5);
   }
   var cols = ['#FF6FB4', '#5FD8E8', '#FFD34E', '#A9EFCB'];
-  for(var j = 0; j < pts.length; j += 4){
-    var p = pts[j], c = cols[(j / 4) % cols.length];
-    s += R(p[0] - 2.6, p[1] + 0.8, 5.2, 3, c, .13);
-    s += R(p[0] - 1.2, p[1], 2.4, 2.4, c);
-    s += R(p[0] - 1.2, p[1], 2.4, 0.7, '#FFFFFF', .7);
+  for(var j = 0; j < pts.length; j += 5){
+    var p = pts[j], c = cols[(j / 5) % cols.length];
+    s += R(p[0] - 2.4, p[1] + 0.8, 4.8, 2.8, c, .14);
+    s += R(p[0] - 1.1, p[1], 2.2, 2.2, c);
+    s += R(p[0] - 1.1, p[1], 2.2, 0.7, '#FFFFFF', .7);
   }
   return '<g class="it" id="it-lights">' + s + '</g>';
 }
@@ -741,110 +868,87 @@ function giftArt(){
   function box(x, y, w, h, c, lid, rib){
     var s = '';
     s += R(x, y, w, h, c);
-    s += BOX(x, y, w, h, '#8C4A2A', 0.5);
-    s += R(x, y, w, 2.6, lid);
-    s += BOX(x, y, w, 2.6, '#8C4A2A', 0.4);
-    s += R(x + w / 2 - 1.2, y, 2.4, h, rib);
-    s += R(x + w / 2 - 3.2, y - 2, 2.4, 2.2, rib);
-    s += R(x + w / 2 + 0.8, y - 2, 2.4, 2.2, rib);
-    s += BOX(x + w / 2 - 3.2, y - 2, 6.4, 2.2, '#A3164F', .35);
+    s += BOX(x, y, w, h, '#8C4A2A', 0.45);
+    s += R(x, y, w, 2.4, lid);
+    s += BOX(x, y, w, 2.4, '#8C4A2A', 0.35);
+    s += R(x + w / 2 - 1.1, y, 2.2, h, rib);
+    s += R(x + w / 2 - 3, y - 1.8, 2.2, 2, rib);
+    s += R(x + w / 2 + 0.8, y - 1.8, 2.2, 2, rib);
     return s;
   }
   var s = '';
-  s += R(122, 158, 26, 1.6, '#D9BFA9', .7);
-  s += box(122, 146, 13, 12, '#FF8FBE', '#FFB3CE', '#FFFFFF');
-  s += box(134, 150, 10, 8, '#8CEBD0', '#B6F3E2', '#FF2A85');
+  s += R(108, 156, 22, 1.6, '#D9BFA9', .7);
+  s += box(110, 145, 10, 11, '#FF8FBE', '#FFB3CE', '#FFFFFF');
+  s += box(118, 149, 8, 7, '#8CEBD0', '#B6F3E2', '#FF2A85');
+  s += R(112, 152, 2, 2, '#FFFFFF', .45);
   return '<g class="it" id="it-gift">' + s + '</g>';
 }
 function snowArt(){
   var s = '';
-  s += R(78, 128, 16, 3.4, '#FF8FBE');
-  s += BOX(78, 128, 16, 3.4, '#A3164F', .5);
-  var rows = [6, 10, 13, 15, 15, 15, 15, 13, 10, 6];
-  for(var i = 0; i < rows.length; i++){
-    var w = rows[i], x = 86 - w / 2, y = 117 + i;
-    s += R(x, y, w, 1, '#EAFBFF');
-    s += R(x, y, 0.6, 1, '#2FA9C4');
-    s += R(x + w - 0.6, y, 0.6, 1, '#2FA9C4');
-    s += R(x + 0.6, y, 1, 1, '#FFFFFF', .8);
-  }
-  s += R(79, 122, 14, 5, '#FFFFFF');
-  s += R(82, 118, 4, 5, '#3ABFA0');
-  s += R(81, 120, 1.6, 1.6, '#2F8E6B');
-  s += R(82.4, 115.6, 2, 1.6, '#FFD34E');
-  s += R(80, 125, 1.2, 1.2, '#FFFFFF');
-  s += R(90, 124, 1.2, 1.2, '#FFFFFF');
-  s += R(83, 126, 1, 1, '#FFFFFF', .8);
+  /* 받침 (창턱 위) */
+  s += R(91, 71.2, 14, 3.8, '#FF8FBE');
+  s += BOX(91, 71.2, 14, 3.8, '#A3164F', .5);
+  s += R(91, 71.2, 14, 1, '#FFD9E8');
+  /* 유리 구 */
+  s += '<rect x="91.2" y="59.2" width="13.6" height="12.6" rx="6.6" ry="6.6" fill="#EAFBFF" stroke="#2FA9C4" stroke-width="0.7"/>';
+  s += R(93, 61.4, 2, 3, '#FFFFFF', .85);
+  /* 안쪽 미니 트리 */
+  s += R(97.4, 63.4, 1.2, 5, '#3ABFA0');
+  s += R(95.6, 65.6, 4.8, 1.4, '#2F8E6B');
+  s += R(96.4, 63.8, 3.2, 2, '#37A67C');
+  s += R(97.2, 62, 1.6, 1.8, '#2F8E6B');
+  s += R(97.6, 60.8, 0.8, 0.8, '#FFD34E');
+  /* 눈 */
+  s += R(93.4, 68.2, 1, 1, '#FFFFFF');
+  s += R(102, 67.2, 1, 1, '#FFFFFF');
+  s += R(100, 62.6, 1, 1, '#FFFFFF', .9);
   return '<g class="it" id="it-snow">' + s + '</g>';
-}
-function socksArt(){
-  var s = '';
-  s += LN(16, 72, 50, 72, '#C7A98B', 0.8);
-  s += R(15, 71.4, 2, 2, '#C7A98B');
-  s += R(49, 71.4, 2, 2, '#C7A98B');
-  function sock(x, body){
-    var a = '';
-    a += R(x, 74, 7, 8, body);
-    a += R(x, 82, 8, 5, body);
-    a += R(x - 3, 87, 11, 4, body);
-    a += R(x, 74, 7, 2.4, '#FFFFFF');
-    a += BOX(x, 74, 7, 8, '#A3164F', .35);
-    a += BOX(x, 82, 8, 5, '#A3164F', .35);
-    a += BOX(x - 3, 87, 11, 4, '#A3164F', .35);
-    a += R(x + 1, 77, 1.4, 1.4, '#FFFFFF', .85);
-    a += R(x - 2, 88, 9, 1, '#FFFFFF', .5);
-    return a;
-  }
-  s += sock(22, '#FF2A85');
-  s += sock(37, '#2FA9C4');
-  return '<g class="it" id="it-socks">' + s + '</g>';
 }
 function ribbonArt(){
   var s = '';
-  /* 리본 나비: 좌우 삼각 고리 + 매듭 + 꼬리 */
-  var left = [[10,3],[8,6],[6,8],[5,9],[6,8],[8,6]];
-  var right = [[15,3],[14,6],[14,8],[14,9],[14,8],[14,6]];
+  /* 베개 위 리본 */
+  var left = [[11,3],[9,6],[7,8],[6,9],[7,8],[9,6]];
+  var right = [[16,3],[15,6],[15,8],[15,9],[15,8],[15,6]];
   for(var i = 0; i < left.length; i++){
-    var y = 82 + i;
-    s += R(left[i][0], y, left[i][1], 1, '#FF6FB4');
-    s += R(right[i][0], y, right[i][1], 1, '#FF6FB4');
-    s += R(left[i][0], y, 0.8, 1, '#C30C63');
-    s += R(right[i][0] + right[i][1] - 0.8, y, 0.8, 1, '#C30C63');
+    var y = 100 + i;
+    s += R(72 + left[i][0], y, left[i][1], 1, '#FF6FB4');
+    s += R(72 + right[i][0], y, right[i][1], 1, '#FF6FB4');
+    s += R(72 + left[i][0], y, 0.8, 1, '#C30C63');
+    s += R(72 + right[i][0] + right[i][1] - 0.8, y, 0.8, 1, '#C30C63');
     if(i === 3){
-      s += R(left[i][0], y, left[i][1], 0.9, '#C30C63');
-      s += R(right[i][0], y, right[i][1], 0.9, '#C30C63');
+      s += R(72 + left[i][0], y, left[i][1], 0.9, '#C30C63');
+      s += R(72 + right[i][0], y, right[i][1], 0.9, '#C30C63');
     }
     if(i < 3){
-      s += R(left[i][0] + 1, y, Math.max(1, left[i][1] - 2), 0.7, '#FFC3D8');
-      s += R(right[i][0] + 1, y, Math.max(1, right[i][1] - 2), 0.7, '#FFC3D8');
+      s += R(72 + left[i][0] + 1, y, Math.max(1, left[i][1] - 2), 0.7, '#FFC3D8');
+      s += R(72 + right[i][0] + 1, y, Math.max(1, right[i][1] - 2), 0.7, '#FFC3D8');
     }
   }
-  s += R(11, 82, 4, 6, '#FF2A85');
-  s += R(11, 82, 4, 1, '#FF9EC4');
-  s += BOX(11, 82, 4, 6, '#A3164F', .45);
-  s += R(9, 88, 3, 8, '#FF6FB4');
-  s += R(14, 88, 3, 8, '#FF6FB4');
-  s += R(9, 88, 0.7, 8, '#C30C63');
-  s += R(16.3, 88, 0.7, 8, '#C30C63');
-  s += R(9, 94, 3, 1.6, '#C30C63');
-  s += R(14, 94, 3, 1.6, '#C30C63');
+  s += R(82, 100, 4, 6, '#FF2A85');
+  s += R(82, 100, 4, 1, '#FF9EC4');
+  s += BOX(82, 100, 4, 6, '#A3164F', .45);
+  s += R(80, 106, 3, 6, '#FF6FB4');
+  s += R(85, 106, 3, 6, '#FF6FB4');
+  s += R(80, 106, 0.7, 6, '#C30C63');
+  s += R(87.3, 106, 0.7, 6, '#C30C63');
   return '<g class="it" id="it-ribbon">' + s + '</g>';
 }
 function candyArt(){
   var s = '';
-  for(var i = 0; i < 18; i++){
+  for(var i = 0; i < 30; i++){
     var c = (i % 3 === 0) ? '#FF2A85' : '#FFFFFF';
-    s += R(121, 114 + i, 2.6, 1, c);
+    s += R(112, 112 + i, 2.6, 1, c);
   }
-  s += R(121, 112, 4, 2.4, '#FF2A85');
-  s += R(123, 109.6, 3.6, 2.4, '#FFFFFF');
-  s += R(124.6, 107.6, 3.4, 2, '#FF2A85');
-  s += R(124.6, 106, 3.4, 1.6, '#FFFFFF');
-  s += BOX(121, 110, 6.6, 4, '#C30C63', .4);
+  s += R(112, 110, 5, 2.4, '#FF2A85');
+  s += R(115.4, 107.4, 3.6, 3, '#FFFFFF');
+  s += R(117.4, 105.4, 3.4, 2.4, '#FF2A85');
+  s += R(117.4, 104, 3.4, 1.6, '#FFFFFF');
+  s += BOX(112, 108, 6.4, 3, '#C30C63', .4);
+  s += R(112, 138, 2.6, 3, '#FF2A85');
   return '<g class="it" id="it-candy">' + s + '</g>';
 }
 function wreathArt(){
-  var s = '', cx = 72, cy = 57, r = 11;
+  var s = '', cx = 136, cy = 38, r = 11;
   for(var y = -r; y <= r; y++){
     var hw = Math.round(Math.sqrt(Math.max(0, r * r - y * y)));
     if(hw <= 0) continue;
@@ -860,248 +964,547 @@ function wreathArt(){
   s += R(cx - 2, cy + 9, 4.4, 3, '#FF2A85');
   s += R(cx - 5.4, cy + 8.4, 3.4, 3, '#FF6FB4');
   s += R(cx + 2, cy + 8.4, 3.4, 3, '#FF6FB4');
+  s += R(cx - 1, cy - 1, 2, 2, '#FFD34E');
   return '<g class="it" id="it-wreath">' + s + '</g>';
 }
 
 /* ══════════════════════════════════════════════════════════════
-   3. 방 씬  (viewBox 0 6 160 166)
+   3. 방 씬  (viewBox 0 6 160 166) — 정면 대칭 침실
    ══════════════════════════════════════════════════════════════ */
-var WALL = '#E9FBF5';
+var WALL = '#EAFBF6';
 function heartMotif(x, y, s){
   return R(x, y, 1, 1, s) + R(x + 3, y, 1, 1, s) +
          R(x - 1, y + 1, 2, 1, s) + R(x + 2, y + 1, 2, 1, s) +
          R(x - 1, y + 2, 5, 1, s) + R(x, y + 3, 3, 1, s) + R(x + 1, y + 4, 1, 1, s);
 }
-function buildScene(){
+
+/* 폭신한 러그 */
+function rugArt(cx, cy, rx, ry){
   var s = '';
-  /* 벽 */
-  s += R(0, 0, 160, 142, WALL);
-  for(var x = 4; x < 160; x += 8) s += R(x, 0, 1.6, 142, '#F6FFFC');
-  /* 걸레받이 */
-  s += R(0, 140, 160, 6, '#FFE1EC');
-  s += LN(0, 140, 160, 140, '#C98AA8', .5);
-  s += LN(0, 145.4, 160, 145.4, '#FFB3CE', .5);
-  /* 벽지 점 */
-  var dots = [[24,64],[58,18],[10,110],[45,96],[72,104]];
-  for(var d = 0; d < dots.length; d++) s += R(dots[d][0], dots[d][1], 1.2, 1.2, '#D8F2E9');
-
-  /* 바닥 */
-  s += R(0, 146, 160, 26, '#FBE7D0');
-  for(var y = 153; y < 172; y += 7) s += LN(0, y, 160, y, '#F0D2B6', .5);
-  for(var by = 146; by < 172; by += 7){
-    var off = ((by - 146) / 7) % 2 === 0 ? 34 : 70;
-    for(var bx = off; bx < 160; bx += 72) s += LN(bx, by, bx, by + 7, '#F0D2B6', .5);
+  for(var i = -ry; i <= ry; i++){
+    var hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - (i * i) / (ry * ry))));
+    if(hw <= 0) continue;
+    var a = Math.abs(i);
+    var c = (a >= ry - 1.5) ? '#FF9EC4' : (a >= ry - 4 ? '#FFC3D8' : (a >= ry - 6.5 ? '#FFE3EE' : '#FFF4F9'));
+    s += R(cx - hw, cy + i, hw * 2, 1, c);
   }
-
-  /* ── 벽 그림 (포스터) ── */
-  s += R(10, 26, 26, 22, '#FFF3F8');
-  s += BOX(10, 26, 26, 22, '#FF2A85', .7);
-  s += R(12, 28, 22, 18, '#FFFDF4');
-  /* 포스터 속 미니 트리 */
-  s += R(22, 31, 2, 2, '#C99322');
-  for(var pt = 0; pt < 3; pt++){
-    var pty = 33 + pt * 3, pthw = 2 + pt * 2;
-    s += R(23 - pthw, pty, pthw * 2, 3, '#5FC9AE');
-    s += R(23 - pthw, pty, 0.7, 3, '#2F8E6B');
-    s += R(23 + pthw - 0.7, pty, 0.7, 3, '#2F8E6B');
+  for(var x = -rx; x < rx; x += 8){
+    var dy = Math.round(ry * Math.sqrt(Math.max(0, 1 - (x * x) / (rx * rx))));
+    s += R(cx + x, cy + dy - 0.6, 5, 2, '#FF9EC4');
+    s += R(cx + x, cy - dy - 1.4, 5, 2, '#FF9EC4');
   }
-  s += R(23, 30, 1, 1.6, '#FFD34E');
-  s += R(14, 41, 18, 1, '#FFC3D8');
-  s += R(14, 43, 11, 1, '#FFC3D8');
+  for(var k = -ry + 3; k <= ry - 3; k++){
+    var hw2 = Math.round((rx - 4) * Math.sqrt(Math.max(0, 1 - (k * k) / (ry * ry))));
+    for(var xx = -hw2; xx < hw2; xx += 5){
+      if((Math.abs(xx) + Math.abs(k)) % 10 < 5) s += R(cx + xx, cy + k, 2.4, 1, '#FFFFFF', .9);
+    }
+  }
+  return s;
+}
 
-  /* ── 벽시계 ── */
-  s += R(46, 26, 14, 14, '#FFF7E6');
-  s += BOX(46, 26, 14, 14, '#12A97A', .6);
-  s += R(47.4, 27.4, 11.2, 11.2, '#FFE1EC');
-  s += R(52, 28.6, 1.2, 5, '#2C4A2E');
-  s += R(52.6, 33, 4, 1.2, '#2C4A2E');
-  s += R(51.4, 32.6, 2, 2, '#FF2A85');
-  s += R(51, 25.4, 1, 1.6, '#12A97A');
-  s += R(54, 25.4, 1, 1.6, '#12A97A');
+/* 창문 — 방 가운데 */
+function windowFrame(){
+  var s = '';
+  /* 창틀 판 */
+  s += R(52, 14, 56, 63, '#FFF3F8');
+  s += R(55, 17, 50, 56, '#DCF7FF');
+  s += '<g id="skyG"></g>';
+  /* 창틀 살 */
+  s += R(79.3, 17, 1.4, 56, '#FFF3F8');
+  s += R(55, 44.4, 50, 1.4, '#FFF3F8');
+  s += BOX(52, 14, 56, 63, '#2C4A2E', .55);
+  s += BOX(55, 17, 50, 56, '#A9D6E0', .4);
+  s += R(55, 17, 50, 1, '#FFFFFF', .45);
+  /* 창턱 */
+  s += R(50, 75, 60, 3.6, '#FFF3F8');
+  s += R(50, 75, 60, 1, '#FFFFFF', .9);
+  s += BOX(50, 75, 60, 3.6, '#C98AA8', .5);
+  /* 커튼 봉 */
+  s += R(44, 11, 72, 1.4, '#C99322');
+  s += R(43, 9.4, 2, 4.4, '#D9A96A');
+  s += R(115, 9.4, 2, 4.4, '#D9A96A');
+  /* 커튼 */
+  s += R(45, 13, 9, 64, '#FFB3CE');
+  s += R(45, 13, 2.4, 64, '#FFD9E8');
+  s += R(51.6, 13, 2.4, 64, '#FF8FBE');
+  s += R(106, 13, 9, 64, '#FFB3CE');
+  s += R(106, 13, 2.4, 64, '#FFD9E8');
+  s += R(112.6, 13, 2.4, 64, '#FF8FBE');
+  /* 커튼 끈 */
+  s += R(44.6, 43, 9.8, 2.6, '#FF2A85');
+  s += R(105.6, 43, 9.8, 2.6, '#FF2A85');
+  /* 창턱 화분 (왼쪽) */
+  s += R(56.6, 69.4, 5.4, 5.6, '#C98B5E');
+  s += R(56.6, 69.4, 5.4, 1, '#D9A96A');
+  s += R(57.4, 65.4, 2.6, 4, '#3ABFA0');
+  s += R(56, 66.6, 2, 2, '#2F8E6B');
+  s += R(59.4, 66, 2, 2.2, '#2F8E6B');
+  return s;
+}
 
-  /* ── 벽 선반 ── */
-  s += R(8, 60, 38, 2.6, '#E8B98C');
-  s += LN(8, 60, 46, 60, '#B57F4E', .5);
-  s += R(11, 62.6, 2, 3.4, '#C99322');
-  s += R(41, 62.6, 2, 3.4, '#C99322');
-  s += R(10, 52, 3, 8, '#FF6FB4');
-  s += R(13, 53, 2.4, 7, '#5FD8E8');
-  s += R(15.4, 51, 2.8, 9, '#FFD34E');
-  s += R(10, 52, 3, 1, '#FFFFFF', .5);
-  s += R(30, 54, 5, 6, '#C98B5E');
-  s += R(31.4, 48, 2, 6, '#3ABFA0');
-  s += R(29.4, 50, 2.2, 2.2, '#2F8E6B');
-  s += R(33, 49, 2.2, 2.2, '#2F8E6B');
-  s += R(21, 55, 4, 5, '#FFF7E6');
-  s += R(25, 56, 1.6, 2.6, '#FFF7E6');
-  s += BOX(21, 55, 4, 5, '#C98AA8', .4);
-  s += R(22, 55.4, 2, 1, '#FF9EC4', .8);
+function glassHill(cx, base, hw, h, c){
+  var o = '';
+  for(var i = 0; i < h; i++){
+    var t = (i + 1) / h;
+    var w = Math.round(hw * Math.sqrt(Math.max(0, 1 - (1 - t) * (1 - t))));
+    if(w <= 0) w = 1;
+    o += R(cx - w, base - h + i, w * 2, 1, c);
+  }
+  return o;
+}
+function glassCloud(cx, cy, w, c){
+  c = c || '#FFFFFF';
+  var s = '';
+  s += R(cx - w, cy, w * 2, 2.6, c);
+  s += R(cx - w * 0.62, cy - 2.2, w * 1.24, 2.8, c);
+  s += R(cx - w * 0.3, cy - 3.8, w * 0.62, 2.2, c);
+  s += R(cx - w, cy + 1.8, w * 2, 0.9, '#DCEBF7', .8);
+  return s;
+}
 
-  /* ── 창문 ── */
-  s += R(86, 16, 64, 70, '#FFF3F8');
-  s += R(89, 19, 58, 64, '#DCF7FF');
-  s += R(89, 19, 58, 30, '#EAFBFF');
-  /* 창밖 눈 언덕 */
-  s += R(89, 70, 58, 13, '#FFFFFF');
-  s += R(89, 70, 20, 3, '#F4FEFF');
-  s += R(118, 73, 29, 3, '#F4FEFF');
-  /* 창밖 소나무 */
-  function pine(x, base, h){
-    var o = R(x - 1, base - 3, 2, 3, '#C0A98F'), t;
-    for(t = 0; t < 3; t++){
-      var w = 3 + t * 2;
-      o += R(x - w, base - 3 - (t + 1) * (h / 3), w * 2, h / 3, '#CFEFE4');
-      o += R(x - w, base - 3 - (t + 1) * (h / 3), w * 2, 0.6, '#B5E2D3');
+/* 창문 유리(55,17 ~ 105,73) 안쪽 날씨 그림 */
+function skyArt(k){
+  var GX = 55, GY = 17, GW = 50, GH = 56;
+  var s = '';
+  if(k === 'sunny'){
+    s += R(GX, GY, GW, 20, '#A8E4FF');
+    s += R(GX, GY + 20, GW, 14, '#C6EEFF');
+    s += R(GX, GY + 34, GW, 10, '#E4F7FF');
+    s += R(GX, GY + 44, GW, 6, '#FFF6DC');
+    s += R(85, 17, 20, 20, '#FFF0B8', .3);
+    var sr = [4, 8, 11, 11, 11, 11, 9, 5];
+    for(var i = 0; i < sr.length; i++) s += R(95 - sr[i] / 2, 23 + i, sr[i], 1, '#FFD34E');
+    s += R(92.4, 25, 3.2, 3.2, '#FFF8D0');
+    s += glassCloud(66, 39, 8);
+    s += glassCloud(98, 51, 6);
+    s += glassCloud(65, 55, 4.6);
+    s += glassHill(69, 66, 14, 6, '#F1FFF8');
+    s += glassHill(98, 66, 17, 8, '#E5FAF1');
+    s += R(GX, 64.5, GW, 8.5, '#FFFFFF');
+    s += R(GX, 64.5, GW, 1.2, '#FFFBEC');
+    s += glassHill(60, 71, 10, 3, '#F8FFFC');
+  } else if(k === 'rain'){
+    s += R(GX, GY, GW, 18, '#6E8496');
+    s += R(GX, GY + 18, GW, 16, '#8298AA');
+    s += R(GX, GY + 34, GW, 14, '#9BB0C1');
+    s += R(56, 21, 22, 6, '#5E7385');
+    s += R(60, 18, 13, 4, '#5E7385');
+    s += R(86, 25, 20, 5, '#66798B');
+    s += R(91, 22, 10, 4, '#66798B');
+    s += glassHill(68, 66, 14, 6, '#7D93A4');
+    s += glassHill(100, 66, 17, 7, '#748B9C');
+    s += R(GX, 64, GW, 9, '#8CA3B3');
+    s += R(GX, 64, GW, 1.2, '#B4C9D6');
+    s += R(60, 69, 12, 1.6, '#C3D8E4', .9);
+    s += R(84, 71, 9, 1.3, '#C3D8E4', .8);
+    s += R(96, 67.4, 8, 1.1, '#C3D8E4', .7);
+    var rl = [[59,21,1.0,-0.1],[64,30,1.2,-0.7],[68,24,0.9,-1.3],[73,34,1.1,-0.4],[77,22,1.0,-1.6],
+              [82,30,1.2,-0.9],[86,20,0.95,-0.2],[91,33,1.1,-1.1],[95,24,1.0,-1.8],[99,38,1.2,-0.5],
+              [61,40,1.05,-1.4],[70,45,1.1,-0.6],[86,44,0.95,-1.9],[97,50,1.0,-1.0],[75,54,1.1,-1.5],[92,57,1.0,-0.3]];
+    for(var r = 0; r < rl.length; r++){
+      s += '<line class="rn" x1="' + rl[r][0] + '" y1="' + rl[r][1] + '" x2="' + (rl[r][0] - 1.4) + '" y2="' + (rl[r][1] + 5) + '" stroke="#D5E6F0" stroke-width="0.7" style="animation-duration:' + rl[r][2] + 's;animation-delay:' + rl[r][3] + 's"/>';
+    }
+  } else if(k === 'night'){
+    s += R(GX, GY, GW, 20, '#141A3E');
+    s += R(GX, GY + 20, GW, 15, '#1B2350');
+    s += R(GX, GY + 35, GW, 13, '#243060');
+    var stars = [[59,24],[65,30],[70,22],[76,28],[82,23],[88,32],[94,25],[100,29],[103,21],
+                 [62,38],[70,41],[86,43],[97,39],[101,46],[74,49],[90,52]];
+    for(var t = 0; t < stars.length; t++){
+      s += '<rect class="st" x="' + stars[t][0] + '" y="' + stars[t][1] + '" width="1.2" height="1.2" fill="#FFF9D6" style="animation-duration:' + (2.6 + (t % 5) * 0.7).toFixed(1) + 's;animation-delay:' + (-(t % 7) * 0.5).toFixed(1) + 's"/>';
+    }
+    s += R(84, 21, 20, 18, '#FFF7D6', .13);
+    var mr = [3, 6, 8, 9, 9, 8, 6, 3];
+    for(var m = 0; m < mr.length; m++) s += R(95 - mr[m] / 2, 24 + m, mr[m], 1, '#FFF7D6');
+    s += R(93, 26, 2, 2, '#F2E6B8');
+    s += R(96, 29, 1.6, 1.6, '#F2E6B8');
+    s += glassHill(68, 66, 15, 8, '#A6B6E0');
+    s += glassHill(100, 66, 18, 10, '#8FA2D6');
+    s += R(GX, 64.5, GW, 8.5, '#CBD9F6');
+    s += R(GX, 64.5, GW, 1.2, '#DFE8FF');
+  } else {
+    s += R(GX, GY, GW, 20, '#CBE6F8');
+    s += R(GX, GY + 20, GW, 15, '#B9DCF4');
+    s += R(GX, GY + 35, GW, 13, '#A8D0EE');
+    s += glassHill(69, 66, 13, 6, '#EFFAFE');
+    s += glassHill(99, 66, 15, 8, '#E6F5FD');
+    s += R(GX, 64.5, GW, 8.5, '#FFFFFF');
+    s += R(GX, 64.5, GW, 1.2, '#E7F5FE');
+    s += glassHill(61, 71, 9, 3, '#F6FDFF');
+    var fl = [[59,22,4.2,-0.4],[65,29,5.2,-1.6],[70,21,4.8,-2.2],[76,27,5.6,-0.8],[82,22,4.4,-2.8],
+              [88,30,5.0,-1.2],[94,24,4.6,-2.0],[100,31,4.7,-1.0],[61,37,5.4,-2.4],[71,40,4.9,-0.6],
+              [80,47,5.1,-1.8],[90,44,5.3,-2.6],[98,50,5.2,-1.4],[66,52,4.5,-2.2],[85,57,5.0,-1.5],[96,58,4.6,-2.7]];
+    for(var f = 0; f < fl.length; f++){
+      s += '<rect class="sn" x="' + fl[f][0] + '" y="' + fl[f][1] + '" width="1.3" height="1.3" fill="#FFFFFF" style="animation-duration:' + fl[f][2] + 's;animation-delay:' + fl[f][3] + 's"/>';
+    }
+  }
+  return '<g clip-path="url(#glassclip)">' + s + '</g>';
+}
+
+/* 벽에 건 미니 달력 (12월) */
+function calWallArt(){
+  var s = '', x = 8, y = 20, w = 30, h = 26;
+  /* 못 */
+  s += R(x + 14, y - 3.4, 1.2, 3.4, '#C99322');
+  s += R(x + 13.1, y - 4.2, 3, 1.4, '#D9A96A');
+  /* 종이 */
+  s += R(x + 1.2, y + 1.6, w, h, '#D8F2E9', .55);
+  s += R(x, y, w, h, '#FFFDF4');
+  s += R(x, y, w, 7, '#FF4D9A');
+  s += R(x, y, w, 1.4, '#FF8FBE');
+  s += BOX(x, y, w, h, '#C30C63', .7);
+  s += '<text x="' + (x + w / 2) + '" y="' + (y + 5.1) + '" text-anchor="middle" font-family="ShopPixel,monospace" font-size="4.6" letter-spacing="0.2" fill="#FFFFFF">12월</text>';
+  var first = new Date(2026, 11, 1).getDay();
+  for(var d = 1; d <= 31; d++){
+    var idx = first + d - 1, cc = idx % 7, rr = Math.floor(idx / 7);
+    var dx = x + 2.3 + cc * 3.7, dy = y + 9.4 + rr * 3.2;
+    if(d === 25){
+      s += R(dx - 0.7, dy - 0.5, 2.6, 2.2, '#FFD34E');
+      s += R(dx - 0.2, dy - 1.2, 1.4, 0.7, '#FFD34E');
+      s += R(dx - 0.2, dy + 1.5, 1.4, 0.7, '#FFD34E');
+    }else if(d === 24){
+      s += R(dx, dy, 1.6, 1.6, '#42B896');
+    }else if(cc === 0){
+      s += R(dx, dy, 1.3, 1.3, '#FF8FBE');
+    }else if(cc === 6){
+      s += R(dx, dy, 1.3, 1.3, '#8FC8E8');
+    }else{
+      s += R(dx, dy, 1.3, 1.3, '#BFE6DA');
+    }
+  }
+  return s;
+}
+
+/* 왼쪽 벽 선반 (책 · 곰인형 · 컵) */
+function wallShelfArt(){
+  var s = '';
+  s += R(8, 69, 2, 4, '#C99322');
+  s += R(40, 69, 2, 4, '#C99322');
+  s += R(2, 66, 44, 3, '#E8B98C');
+  s += LN(2, 66, 46, 66, '#B57F4E', .6);
+  s += LN(2, 69, 46, 69, '#B57F4E', .5);
+  /* 책 */
+  s += R(4, 56, 3, 10, '#FF6FB4'); s += R(4, 56, 3, 1.2, '#FFB3CE');
+  s += R(7.4, 57, 2.8, 9, '#5FD8E8'); s += R(7.4, 57, 2.8, 1, '#A9EFF8');
+  s += R(10.6, 55.4, 3, 10.6, '#FFD34E'); s += R(10.6, 55.4, 3, 1, '#FFF1B8');
+  s += R(14, 57.6, 2.6, 8.4, '#9AEFD6'); s += R(14, 57.6, 2.6, 1, '#D8FFF4');
+  /* 곰인형 */
+  s += R(18.6, 50.6, 2.6, 2.6, '#C9A9F0');
+  s += R(25.4, 50.6, 2.6, 2.6, '#C9A9F0');
+  s += R(19.4, 52.2, 9, 8, '#DCC4F5');
+  s += R(19.4, 52.2, 9, 1.2, '#EBDDFB');
+  s += R(21, 54.6, 1.1, 1.1, '#4A3A2E');
+  s += R(25.6, 54.6, 1.1, 1.1, '#4A3A2E');
+  s += R(22.6, 56.6, 2.6, 1.8, '#F3E8FF');
+  s += R(22.6, 56.6, 0.8, 0.8, '#C9A9F0');
+  s += R(20.6, 59.8, 7, 6, '#DCC4F5');
+  s += R(19.4, 60.6, 2, 3, '#DCC4F5');
+  s += R(26.6, 60.6, 2, 3, '#DCC4F5');
+  s += R(21.4, 64.6, 2, 1.4, '#C9A9F0');
+  s += R(24.6, 64.6, 2, 1.4, '#C9A9F0');
+  /* 컵 */
+  s += R(33, 59.6, 4.6, 6.4, '#FFF7E6');
+  s += BOX(33, 59.6, 4.6, 6.4, '#C98AA8', .4);
+  s += R(37.6, 61.4, 1.6, 2.6, '#FFF7E6');
+  s += BOX(37.6, 61.4, 1.6, 2.6, '#C98AA8', .35);
+  s += R(34, 60.4, 3, 1, '#FF9EC4');
+  /* 작은 화분 */
+  s += R(41, 61.6, 4, 4.4, '#C98B5E');
+  s += R(41.6, 58.6, 1.6, 3, '#3ABFA0');
+  s += R(40.8, 59.6, 1.6, 1.6, '#2F8E6B');
+  s += R(43.4, 59.4, 1.6, 1.6, '#2F8E6B');
+  return s;
+}
+
+/* 왼쪽 바닥 화분 */
+function floorPlantArt(){
+  var s = '';
+  function leaf(cx, cy, r, c1, c2){
+    var o = '';
+    for(var i = -r; i <= r; i++){
+      var w = Math.round(r * Math.sqrt(Math.max(0, 1 - (i * i) / (r * r))));
+      if(w <= 0) continue;
+      o += R(cx - w, cy + i, w * 2, 1, c1);
+    }
+    o += R(cx - 0.8, cy - r + 1, 1.6, r * 2 - 2, c2, .55);
+    return o;
+  }
+  s += R(12, 141, 22, 2, '#E7C8AE', .5);
+  s += R(16, 104, 1.4, 26, '#3ABFA0');
+  s += R(22, 100, 1.4, 30, '#3ABFA0');
+  s += R(19.4, 110, 1.4, 20, '#2F8E6B');
+  s += leaf(14, 110, 6.4, '#4CC0A8', '#8CE0C4');
+  s += leaf(26, 104, 6.8, '#4CC0A8', '#8CE0C4');
+  s += leaf(20, 116, 5.6, '#3ABFA0', '#7FD8BC');
+  /* 화분 */
+  s += R(13, 129, 18, 3, '#D9A96A');
+  s += BOX(13, 129, 18, 3, '#8C5A2A', .45);
+  for(var p = 0; p < 11; p++){
+    var pw = 17 - p * 0.7;
+    s += R(22 - pw / 2, 132 + p, pw, 1, p % 2 ? '#C08A4E' : '#B57F46');
+    s += R(22 - pw / 2, 132 + p, 0.8, 1, '#8C5A2A');
+    s += R(22 + pw / 2 - 0.8, 132 + p, 0.8, 1, '#8C5A2A');
+  }
+  return s;
+}
+
+/* 가운데 침대 (정면 뷰) */
+function bedArt(){
+  var s = '', CX = 80;
+  s += R(44, 156, 72, 3.4, '#E7C8AE', .4);
+  /* 머리판 (둥근 아치) */
+  var hb = [[78,30],[79,36],[80,42],[81,48],[82,54]];
+  for(var i = 0; i < hb.length; i++){
+    var w = hb[i][1], x = CX - w / 2, y = hb[i][0];
+    s += R(x, y, w, 1, '#FFC3D8');
+    s += R(x, y, 0.9, 1, '#A3164F');
+    s += R(x + w - 0.9, y, 0.9, 1, '#A3164F');
+  }
+  s += R(52, 82, 56, 14, '#FFC3D8');
+  s += BOX(52, 82, 56, 14, '#A3164F', .5);
+  s += R(55, 85, 50, 8.6, '#FFD9E8');
+  s += BOX(55, 85, 50, 8.6, '#E884B4', .3);
+  s += heartMotif(76, 87, '#FF6FA8');
+  /* 옆 기둥 */
+  s += R(46, 90, 6, 56, '#FFB3CE');
+  s += R(108, 90, 6, 56, '#FFB3CE');
+  s += BOX(46, 90, 6, 56, '#A3164F', .5);
+  s += BOX(108, 90, 6, 56, '#A3164F', .5);
+  s += R(47.2, 92, 2, 52, '#FFD9E8');
+  s += R(110.8, 92, 2, 52, '#FFD9E8');
+  /* 베개 */
+  s += R(57, 92, 46, 13, '#FFFFFF');
+  s += BOX(57, 92, 46, 13, '#FFB3CE', .7);
+  s += R(58.4, 93.4, 43.2, 10.2, '#FFFFFF');
+  s += R(58.4, 93.4, 43.2, 1, '#FFF7FB');
+  s += R(62, 97, 8, 1, '#F3E2EB', .85);
+  s += R(90, 98, 8, 1, '#F3E2EB', .85);
+  s += heartMotif(77, 96, '#FFC3D8');
+  /* 시트 단 */
+  s += R(54, 104, 52, 4, '#FFFFFF');
+  s += R(54, 104, 52, 1.2, '#F2FAFF');
+  s += R(54, 107, 52, 1, '#E7DCE4', .9);
+  /* 이불 */
+  s += R(48, 107, 64, 39, '#FF8FBE');
+  s += R(48, 107, 64, 5, '#FFD9E8');
+  s += R(48, 107, 64, 1, '#FFF0F6');
+  s += BOX(48, 107, 64, 39, '#C30C63', .45);
+  s += R(56, 118, 48, 22, '#FFB3CE');
+  s += R(56, 118, 48, 1.2, '#FFD9E8');
+  s += R(56, 139, 48, 1, '#FF6FA8', .35);
+  /* 이불 주름 */
+  s += R(64, 118, 0.9, 20, '#FF8FBE', .55);
+  s += R(80, 118, 0.9, 20, '#FF8FBE', .45);
+  s += R(96, 118, 0.9, 20, '#FF8FBE', .55);
+  for(var qy = 121; qy < 139; qy += 6.5){
+    for(var qx = 59; qx < 103; qx += 8){
+      s += R(qx, qy, 1.4, 1.4, '#FFFFFF', .7);
+      s += R(qx + 3, qy + 3, 1.4, 1.4, '#FFFFFF', .35);
+    }
+  }
+  /* 발판 */
+  s += R(46, 146, 68, 3.4, '#FF6FA8');
+  s += R(46, 149.4, 68, 6.6, '#FF4D9A');
+  s += BOX(46, 146, 68, 10, '#A3164F', .5);
+  s += R(48.4, 147.4, 63, 1.2, '#FFB3CE', .75);
+  s += R(46, 146, 4.6, 12, '#FF4D9A');
+  s += R(109.4, 146, 4.6, 12, '#FF4D9A');
+  s += BOX(46, 146, 4.6, 12, '#A3164F', .45);
+  s += BOX(109.4, 146, 4.6, 12, '#A3164F', .45);
+  s += R(50, 158, 6, 4, '#B57F4E');
+  s += R(104, 158, 6, 4, '#B57F4E');
+  return s;
+}
+
+/* 크리스마스 양말 (1개) — 탭하면 색이 바뀐다 */
+var SOCK_COLORS = [
+  {id:'red',    name:'클래식 레드',     base:'#D6392E', dk:'#9E241E', lt:'#F17E6C'},
+  {id:'pink',   name:'아카보사 핫핑크', base:'#FF4D9A', dk:'#C30C63', lt:'#FFA6CF'},
+  {id:'mint',   name:'파스텔 민트',     base:'#7FE0C4', dk:'#3AA88A', lt:'#C6F7E8'},
+  {id:'blue',   name:'베이비 블루',     base:'#9FD4F2', dk:'#5C9FC8', lt:'#D8F0FF'},
+  {id:'yellow', name:'옐로우',          base:'#FFD34E', dk:'#CF9A16', lt:'#FFF0B0'},
+  {id:'lav',    name:'라벤더',          base:'#C9A9F0', dk:'#8F63C8', lt:'#EADCFB'}
+];
+function sockArt(){
+  var c = SOCK_COLORS[S.sock % SOCK_COLORS.length] || SOCK_COLORS[0];
+  var OL = '#4A3A2E', s = '';
+  /* 실루엣 */
+  s += '<path d="M0 2.5 L19 2.5 L19 8.5 L17 8.5 L17 24 L24 24 L24 29 L23 30 L2 30 L2 8.5 L0 8.5 Z" fill="' + c.base + '" stroke="' + OL + '" stroke-width="0.7" stroke-linejoin="miter"/>';
+  /* 접힌 흰 털 커프 */
+  s += R(0.5, 3, 18, 5.4, '#F3E4C8');
+  s += R(0.5, 3, 18, 1.2, '#FFFCF2');
+  s += R(0.5, 7.2, 18, 1.2, '#DCC6A2');
+  for(var i = 0; i < 5; i++) s += R(2 + i * 3.4, 4.4, 1.4, 2.2, '#FFFCF2', .9);
+  /* 커프 아래 스캘럽 */
+  for(var k = 0; k < 5; k++) s += R(1.4 + k * 3.6, 8.4, 2.8, 0.9, '#F3E4C8');
+  /* 몸통 하이라이트 · 그늘 */
+  s += R(2.4, 9, 3, 14.4, c.lt, .9);
+  s += R(14, 9, 2.6, 14.4, c.dk, .65);
+  /* 도트 무늬 */
+  s += R(8.2, 12.6, 1.4, 1.4, '#FFFFFF', .9);
+  s += R(11.2, 15, 1.4, 1.4, '#FFFFFF', .85);
+  s += R(7.4, 17.4, 1.4, 1.4, '#FFFFFF', .8);
+  s += R(10, 20.4, 1.4, 1.4, '#FFFFFF', .75);
+  /* 발 그늘 */
+  s += R(15.4, 24.4, 8.2, 1.8, c.dk, .55);
+  s += R(2.4, 27.6, 21, 1.4, c.dk, .4);
+  /* 뒤꿈치 크림 패치 */
+  s += R(3.4, 24, 6, 5.4, '#F3E4C8');
+  s += R(3.4, 24, 6, 0.9, '#FFFCF2');
+  s += BOX(3.4, 24, 6, 5.4, '#C9B08A', .35);
+  /* 발끝 털 */
+  s += R(20.4, 24.2, 3, 4.8, '#F3E4C8', .6);
+  return '<g transform="translate(84,112)">' + s + '</g>';
+}
+
+/* 오른쪽 크리스마스 트리 */
+function ornRed(x, y){
+  return R(x - 1.6, y - 1.6, 3.2, 3.2, '#9C1F19') + R(x - 1.2, y - 1.2, 2.4, 2.4, '#E03A2F') + R(x - 1.2, y - 1.2, 1, 1, '#FF9A88');
+}
+function ornGold(x, y){
+  return R(x - 1.5, y - 1.5, 3, 3, '#C98600') + R(x - 1.1, y - 1.1, 2.2, 2.2, '#FFC93C') + R(x - 1.1, y - 1.1, 0.9, 0.9, '#FFF3BF');
+}
+function dilateRows(rows){
+  var h = rows.length, w = rows[0].length, out = [];
+  for(var y = -1; y <= h; y++){
+    var line = '';
+    for(var x = -1; x <= w; x++){
+      var on = false;
+      for(var dy = -1; dy <= 1 && !on; dy++){
+        for(var dx = -1; dx <= 1 && !on; dx++){
+          var yy = y + dy, xx = x + dx;
+          if(yy >= 0 && yy < h && xx >= 0 && xx < w && rows[yy].charAt(xx) === 'o') on = true;
+        }
+      }
+      line += on ? 'o' : '.';
+    }
+    out.push(line);
+  }
+  return out;
+}
+var STAR_ROWS = [
+  '......o......',
+  '.....ooo.....',
+  '.....ooo.....',
+  '....ooooo....',
+  'ooooooooooooo',
+  'ooooooooooooo',
+  '..ooooooooo..',
+  '...ooooooo...',
+  '...oo...oo...',
+  '..oo.....oo..',
+  '..oo.....oo..'
+];
+function treeStar(cx, y0){
+  var s = '';
+  s += '<g transform="translate(' + (cx - 6.5) + ',' + (y0 - 1) + ')">';
+  s += art(dilateRows(STAR_ROWS), {o: '#E08A20'}, 1);
+  s += '<g transform="translate(1,1)">' + art(STAR_ROWS, {o: '#FFD34E'}, 1) + '</g>';
+  s += '</g>';
+  s += R(cx - 1.6, y0 + 1.2, 2, 1.8, '#FFF3BF');
+  s += R(cx - 2.6, y0 + 4, 1.6, 1.4, '#FFF3BF', .85);
+  s += R(cx + 2, y0 + 4, 1.4, 1.4, '#FFF3BF', .6);
+  return s;
+}
+function treeArt(){
+  var s = '', CX = 136;
+  var DK = '#1C6E3E', MD = '#2F9C55', LT = '#5FC97C', HL = '#B4EDA6', SH = '#17572F';
+  s += R(116, 155, 40, 2, '#E7C8AE', .65);
+  /* 줄기 */
+  s += R(CX - 2, 140, 4, 8, '#8C5A2A');
+  s += R(CX - 2, 140, 1, 8, '#A8783E');
+
+  function tier(yTop, yBot, hw0, hw1){
+    var o = '', h = yBot - yTop;
+    for(var i = 0; i < h; i++){
+      var t = i / Math.max(1, h - 1);
+      var hw = Math.round((hw0 + (hw1 - hw0) * t) * 2) / 2;
+      var x0 = CX - hw;
+      o += R(x0, yTop + i, hw * 2, 1, MD);
+      o += R(x0, yTop + i, 0.9, 1, DK);
+      o += R(CX + hw - 0.9, yTop + i, 0.9, 1, DK);
+      if(i > 1 && i < h - 4 && hw > 2.5){
+        o += R(x0 + 1.3, yTop + i, Math.min(2.6, hw * 0.8), 0.8, LT, .55);
+      }
+    }
+    o += R(CX - hw1, yBot - 1.6, hw1 * 2, 1.4, SH, .45);
+    o += R(CX - hw1 * 0.86, yBot - 4, hw1 * 1.72, 0.8, LT, .4);
+    for(var x = CX - hw1 + 0.8; x <= CX + hw1 - 3.2; x += 3.8){
+      o += R(x, yBot - 0.4, 3, 1.1, MD);
+      o += R(x + 0.6, yBot + 0.7, 1.8, 1, MD);
+      o += R(x, yBot - 0.4, 1.1, 0.9, LT, .5);
     }
     return o;
   }
-  s += pine(98, 70, 13);
-  s += pine(136, 71, 16);
-  /* 창밖 눈사람 */
-  s += R(112, 62, 8, 6, '#FFFFFF');
-  s += R(113, 57, 6, 5, '#FFFFFF');
-  s += BOX(112, 62, 8, 6, '#BFD8E6', .4);
-  s += BOX(113, 57, 6, 5, '#BFD8E6', .4);
-  s += R(114.4, 58.6, 1, 1, '#5C7C8A');
-  s += R(116.6, 58.6, 1, 1, '#5C7C8A');
-  s += R(111, 60.4, 9, 1.4, '#FF2A85');
-  s += R(108, 62.4, 4, 2, '#FF6FB4');
-  /* 눈송이 */
-  var flakes = [[95,26],[104,34],[113,24],[123,31],[132,40],[98,44],[118,47],[137,28],[107,52],[93,55]];
-  for(var f = 0; f < flakes.length; f++) s += R(flakes[f][0], flakes[f][1], 1.4, 1.4, '#FFFFFF');
-  /* 창틀 */
-  s += R(117, 19, 1.4, 64, '#FFF3F8');
-  s += R(89, 46, 58, 1.4, '#FFF3F8');
-  s += BOX(86, 16, 64, 70, '#2C4A2E', .6);
-  s += BOX(89, 19, 58, 64, '#A9D6E0', .4);
-  /* 커튼 */
-  s += R(79, 14, 7, 70, '#FFB3CE');
-  s += R(79, 14, 2, 70, '#FFD9E8');
-  s += R(84, 14, 2, 70, '#FF8FBE');
-  s += R(150, 14, 7, 70, '#FFB3CE');
-  s += R(150, 14, 2, 70, '#FFD9E8');
-  s += R(155, 14, 2, 70, '#FF8FBE');
-  /* 커튼 끈 */
-  s += R(78.4, 48, 8.2, 2.4, '#FF2A85');
-  s += R(149.4, 48, 8.2, 2.4, '#FF2A85');
-  /* 커튼 상단 (스캘럽) */
-  s += R(76, 8, 84, 5, '#FF9EC4');
-  s += R(76, 8, 84, 1.6, '#FFC3D8');
-  for(var cv = 76; cv < 160; cv += 6){
-    s += R(cv, 13, 6, 2, '#FF9EC4');
-    s += R(cv + 1.6, 15, 2.8, 1, '#FF9EC4');
-  }
-  /* 창턱 */
-  s += R(84, 86, 68, 3, '#FFF3F8');
-  s += BOX(84, 86, 68, 3, '#C98AA8', .5);
-  /* 창턱 화분 */
-  s += R(90, 80, 5, 6, '#C98B5E');
-  s += R(91.2, 76, 2.4, 4, '#3ABFA0');
-  s += R(89.6, 77.4, 1.8, 2, '#2F8E6B');
-  s += R(93, 77, 1.8, 2, '#2F8E6B');
 
-  /* ── 침대 ── */
-  s += R(16, 148, 70, 1.6, '#D9BFA9', .45);
-  /* 머리판 */
-  var arch = [[7, 8], [10, 12], [13, 16], [15, 20], [15, 20], [15, 20]];
-  for(var ay = 0; ay < arch.length; ay++){
-    var aw = arch[ay][1], ax = 11.5 - aw / 2;
-    s += R(ax, 92 + ay, aw, 1, '#FFB3CE');
-    s += R(ax, 92 + ay, 0.8, 1, '#A3164F');
-    s += R(ax + aw - 0.8, 92 + ay, 0.8, 1, '#A3164F');
-  }
-  s += R(4, 98, 15, 50, '#FFC3D8');
-  s += BOX(4, 98, 15, 50, '#A3164F', .55);
-  s += R(6.5, 105, 10, 38, '#FFD9E8');
-  s += BOX(6.5, 105, 10, 38, '#D46A9B', .3);
-  s += heartMotif(8, 114, '#FF4D9A');
-  /* 매트리스 */
-  s += R(18, 124, 66, 16, '#FFFFFF');
-  s += R(18, 124, 66, 2.6, '#EEF6FF');
-  s += BOX(18, 124, 66, 16, '#C7A9BC', .45);
-  /* 침대 프레임 */
-  s += R(18, 140, 68, 6, '#D9A96A');
-  s += R(18, 140, 68, 1.4, '#EFC388');
-  s += BOX(18, 140, 68, 6, '#A8783E', .45);
-  s += R(20, 146, 3, 4, '#B57F4E');
-  s += R(81, 146, 3, 4, '#B57F4E');
-  /* 베개 (이불에 살짝 덮이도록 먼저) */
-  var pil = [];
-  var pilRows = [[24, 12], [21, 18], [20, 20], [20, 20], [20, 20], [20, 20], [20, 20], [20, 20], [20, 20], [20, 20], [20, 20], [22, 16]];
-  for(var py = 0; py < pilRows.length; py++){
-    var pw = pilRows[py][1], pxc = 22 + (20 - pw) / 2;
-    s += R(pxc, 112 + py, pw, 1, '#FFFFFF');
-    s += R(pxc, 112 + py, 0.9, 1, '#FFB3CE');
-    s += R(pxc + pw - 0.9, 112 + py, 0.9, 1, '#FFB3CE');
-    if(py === 0) s += R(pxc + 1.4, 112 + py, pw - 2.8, 0.7, '#FFB3CE');
-    if(py === pilRows.length - 1) s += R(pxc + 1.4, 112 + py + 0.3, pw - 2.8, 0.7, '#FFB3CE');
-  }
-  s += R(27, 116, 10, 1, '#F3E2EB', .95);
-  s += R(28, 120, 8, 1, '#F3E2EB', .8);
-  s += R(31, 113.4, 1.6, 1.6, '#FFD9E8');
-  /* 이불 */
-  s += R(38, 114, 46, 22, '#FF8FBE');
-  s += R(38, 114, 46, 4, '#FFD9E8');
-  s += BOX(38, 114, 46, 22, '#C30C63', .45);
-  s += LN(38, 121, 84, 121, '#FF6FA8', .3);
-  s += R(46, 126, 2, 2, '#FFFFFF', .8);
-  s += R(58, 123, 2, 2, '#FFFFFF', .8);
-  s += R(70, 127, 2, 2, '#FFFFFF', .8);
-  s += R(76, 123, 2, 2, '#FFFFFF', .8);
-  s += R(84, 114, 2.4, 22, '#FF6FA8');
-  s += R(84, 114, 2.4, 2, '#FFD9E8');
+  s += tier(120, 144, 14, 21);
+  s += tier(109, 130, 11, 18);
+  s += tier(100, 118, 7, 15);
+  s += tier(92, 106, 4, 11);
+  s += tier(86, 96, 2, 6);
 
-  /* ── 협탁 ── */
-  s += R(76, 130, 18, 3.4, '#FFD9E8');
-  s += BOX(76, 130, 18, 3.4, '#C98AA8', .5);
-  s += R(77, 133.4, 16, 13, '#FFF7E6');
-  s += BOX(77, 133.4, 16, 13, '#C98AA8', .45);
-  s += R(80, 136, 10, 6, '#FFE1EC');
-  s += BOX(80, 136, 10, 6, '#C98AA8', .4);
-  s += R(84, 138.6, 2, 2, '#C30C63');
-  s += R(78, 146.4, 3, 4, '#B57F4E');
-  s += R(89, 146.4, 3, 4, '#B57F4E');
+  s += ornGold(CX, 90);
+  s += ornRed(CX - 5, 97); s += ornGold(CX + 5, 98);
+  s += ornGold(CX - 9, 105); s += ornRed(CX, 107); s += ornRed(CX + 9, 104);
+  s += ornRed(CX - 12, 114); s += ornGold(CX - 3, 113); s += ornRed(CX + 7, 115);
+  s += ornGold(CX - 16, 126); s += ornRed(CX - 7, 124); s += ornGold(CX + 2, 127);
+  s += ornRed(CX + 11, 123); s += ornRed(CX - 10, 133); s += ornGold(CX + 7, 134);
+  s += ornGold(CX - 3, 143); s += ornRed(CX + 14, 141);
 
-  /* ── 러그 ── */
-  var rx = 42, ry = 10, cy = 161;
-  for(var ry2 = -ry; ry2 <= ry; ry2++){
-    var hw2 = Math.round(rx * Math.sqrt(Math.max(0, 1 - (ry2 * ry2) / (ry * ry))));
-    if(hw2 <= 0) continue;
-    var col = (ry2 <= -ry + 2 || ry2 >= ry - 2) ? '#FF9EC4' : '#FFD9E8';
-    s += R(92 - hw2, cy + ry2, hw2 * 2, 1, col);
-  }
-  for(var ry3 = -6; ry3 <= 6; ry3++){
-    var hw3 = Math.round(33 * Math.sqrt(Math.max(0, 1 - (ry3 * ry3) / 49)));
-    if(hw3 <= 0) continue;
-    s += R(92 - hw3, cy + ry3, 1.4, 1, '#FFFFFF', .7);
-    s += R(92 + hw3 - 1.4, cy + ry3, 1.4, 1, '#FFFFFF', .7);
-  }
+  var gl = [[CX - 3, 93], [CX + 3, 102], [CX - 7, 109], [CX + 6, 111], [CX - 13, 120],
+            [CX + 4, 118], [CX - 4, 130], [CX + 12, 129], [CX - 15, 131], [CX + 15, 135]];
+  for(var g = 0; g < gl.length; g++) s += R(gl[g][0], gl[g][1], 1.1, 1.1, HL, .9);
 
-  /* ── 트리 ── */
-  s += R(120, 158, 40, 2, '#E7C8AE', .8);
-  s += R(128, 148, 20, 10, '#FF8FBE');
-  s += R(126, 145, 24, 3.4, '#FFB3CE');
-  s += BOX(126, 145, 24, 3.4, '#A3164F', .5);
-  s += BOX(128, 148, 20, 10, '#A3164F', .5);
-  s += R(130, 151, 16, 1, '#FFD9E8', .9);
-  s += R(136, 140, 4, 6, '#B5763E');
-  var tiers = [{y:86, h:18, hw:8}, {y:100, h:20, hw:15}, {y:116, h:26, hw:21}];
-  for(var ti = 0; ti < tiers.length; ti++){
-    var tr = tiers[ti];
-    for(var yy = 0; yy < tr.h; yy++){
-      var hwT = Math.max(1, Math.round(tr.hw * (yy / (tr.h - 1))));
-      var px = 138 - hwT;
-      s += R(px, tr.y + yy, hwT * 2, 1, '#5FC9AE');
-      s += R(px, tr.y + yy, 0.9, 1, '#2F8E6B');
-      s += R(px + hwT * 2 - 0.9, tr.y + yy, 0.9, 1, '#2F8E6B');
-      if(yy % 4 === 1 && hwT > 3) s += R(px + 2, tr.y + yy, 2.4, 1, '#A9EFCB', .85);
-    }
+  /* 바구니 화분 */
+  s += R(CX - 9, 143.4, 18, 2.6, '#D9A96A');
+  s += BOX(CX - 9, 143.4, 18, 2.6, '#8C5A2A', .45);
+  for(var p = 0; p < 10; p++){
+    var pw = 18 - p;
+    s += R(CX - pw / 2, 146 + p, pw, 1, p % 2 ? '#C08A4E' : '#B57F46');
+    s += R(CX - pw / 2, 146 + p, 0.8, 1, '#8C5A2A');
+    s += R(CX + pw / 2 - 0.8, 146 + p, 0.8, 1, '#8C5A2A');
+    if(p % 3 === 1) s += R(CX - pw / 2 + 1, 146 + p, pw - 2, 0.6, '#D9A96A', .5);
   }
-  var orn = [[134,94],[142,92],[130,112],[138,106],[146,114],[124,128],[140,132],[132,138],[148,134]];
-  var ocol = ['#FF2A85','#FFD34E','#FFFFFF','#FF6FB4','#5FD8E8'];
-  for(var o = 0; o < orn.length; o++) s += R(orn[o][0], orn[o][1], 1.8, 1.8, ocol[o % ocol.length]);
+  s += R(CX - 6.5, 154.4, 13, 0.8, '#8C5A2A');
+
+  s += treeStar(CX, 78);
   return s;
 }
+
+function buildScene(){
+  var s = '';
+  /* 벽 */
+  s += R(0, 0, 160, 140, WALL);
+  for(var vx = 0; vx <= 160; vx += 20) s += R(vx, 0, 0.9, 140, '#DBF2E8');
+  for(var vy = 0; vy <= 140; vy += 20) s += R(0, vy, 160, 0.9, '#DBF2E8');
+  var sp = [[14,32],[34,16],[10,90],[26,122],[44,78],[150,50],[124,64],[152,96],[6,52],[46,120]];
+  for(var i = 0; i < sp.length; i++){
+    s += R(sp[i][0] - 1.4, sp[i][1], 3.4, 0.9, '#FFFFFF', .95);
+    s += R(sp[i][0], sp[i][1] - 1.4, 0.9, 3.4, '#FFFFFF', .95);
+  }
+  /* 걸레받이 */
+  s += R(0, 136, 160, 4.6, '#FFE1EC');
+  s += LN(0, 136, 160, 136, '#C98AA8', .6);
+  s += LN(0, 140, 160, 140, '#FFB3CE', .6);
+  /* 바닥 */
+  s += R(0, 140.6, 160, 32, '#FBE7D0');
+  for(var fy = 147; fy < 172; fy += 7) s += LN(0, fy, 160, fy, '#F0D2B6', .5);
+  for(var by = 140.6; by < 172; by += 7){
+    var off = (Math.round((by - 140.6) / 7) % 2 === 0) ? 34 : 70;
+    for(var bx = off; bx < 160; bx += 72) s += LN(bx, by, bx, by + 7, '#F0D2B6', .5);
+  }
+  /* 러그 */
+  s += rugArt(80, 165, 50, 12);
+  /* 왼쪽 · 오른쪽 · 가운데 */
+  s += calWallArt();
+  s += wallShelfArt();
+  s += floorPlantArt();
+  s += windowFrame();
+  s += bedArt();
+  s += treeArt();
+  return s;
+}
+
 
 /* ══════════════════════════════════════════════════════════════
    4. 8비트 사운드
@@ -1110,7 +1513,7 @@ var Sound = (function(){
   var AC = window.AudioContext || window.webkitAudioContext;
   var ctx = null, master = null, muted = false, playing = false;
   var timer = null, step = 0, nextTime = 0;
-  var BPM = 150, STEP = 60 / BPM / 4, LEN = 256;   /* 16분음표 그리드 · 징글벨 16마디 루프 */
+  var BPM = 116, STEP = 60 / BPM / 4, LEN = 128;   /* 16분음표 그리드 · 8마디 루프 */
 
   try{ muted = localStorage.getItem('akabossa_myroom_mute') === '1'; }catch(e){}
 
@@ -1123,41 +1526,60 @@ var Sound = (function(){
   function hz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
 
   /* ═══════════════════════════════════════════════════════════
-     징글벨(Jingle Bells) 후렴 — C장조 4/4, 한 마디 = 16분음표 16칸
-     "Jingle bells, jingle bells, jingle all the way / Oh what fun…"
+     마이룸 테마 — C장조 8마디 · 116 BPM
+     Cmaj7 | Am7 | Fmaj7 | G7 | Cmaj7 | Am7 | Dm7 | G7
+     벨/마림바 멜로디 + 조용한 아르페지오 + 워킹 베이스 + 가벼운 햇
      ═══════════════════════════════════════════════════════════ */
   var MEL = [
-    ['E4',4],['E4',4],['E4',8],            /*  1  Jin-gle bells,          */
-    ['E4',4],['E4',4],['E4',8],            /*  2  jin-gle bells,          */
-    ['E4',4],['G4',4],['C5',4],['D5',4],   /*  3  jin-gle all the way     */
-    ['E5',16],                             /*  4  (way ───)               */
-    ['F5',4],['F5',4],['F5',4],['F5',4],   /*  5  Oh what fun it          */
-    ['F5',4],['E5',4],['E5',4],['E5',4],   /*  6  is to ride in a         */
-    ['E5',4],['D5',4],['D5',4],['E5',4],   /*  7  one-horse o-pen sleigh  */
-    ['D5',8],['G4',8],                     /*  8  (sleigh, hey!)          */
-    ['E4',4],['E4',4],['E4',8],            /*  9  Jin-gle bells,          */
-    ['E4',4],['E4',4],['E4',8],            /* 10  jin-gle bells,          */
-    ['E4',4],['G4',4],['C5',4],['D5',4],   /* 11  jin-gle all the way     */
-    ['E5',16],                             /* 12  (way ───)               */
-    ['F5',4],['F5',4],['F5',4],['F5',4],   /* 13  Oh what fun it          */
-    ['F5',4],['E5',4],['E5',4],['E5',4],   /* 14  is to ride in a         */
-    ['E5',4],['D5',4],['D5',4],['E5',4],   /* 15  one-horse o-pen sleigh  */
-    ['D5',8],['G4',8]                      /* 16  (sleigh, hey!)          */
+    ['E5',2],['E5',2],['G5',4],['E5',4],['D5',4],              /* 1 */
+    ['C5',2],['C5',2],['E5',4],['A5',4],['G5',4],              /* 2 */
+    ['F5',2],['E5',2],['F5',4],['A5',4],['G5',4],              /* 3 */
+    ['D5',4],['B4',4],['D5',2],['E5',2],['G5',4],              /* 4 */
+    ['E5',2],['E5',2],['G5',4],['C6',4],['B5',4],              /* 5 */
+    ['A5',4],['G5',2],['E5',2],['C5',4],['E5',4],              /* 6 */
+    ['D5',2],['F5',2],['A5',4],['G5',4],['F5',4],              /* 7 */
+    ['E5',4],['D5',4],['B4',4],['G4',4]                        /* 8 */
   ];
-  /* 마디별 베이스 근음 — C C C C | F F C G7 | C C C C | F F C G7 */
-  var BAR_ROOT = [48,48,48,48, 53,53,48,55, 48,48,48,48, 53,53,48,55];
+  var CHORDS = [
+    [60, 64, 67, 71],   /* Cmaj7 */
+    [57, 60, 64, 67],   /* Am7   */
+    [53, 57, 60, 64],   /* Fmaj7 */
+    [55, 59, 62, 65],   /* G7    */
+    [60, 64, 67, 71],
+    [57, 60, 64, 67],
+    [50, 53, 57, 60],   /* Dm7   */
+    [55, 59, 62, 65]
+  ];
+  /* 워킹 베이스 (한 마디 4분음표 4개) */
+  var WALK = [
+    [48, 55, 52, 50],
+    [45, 52, 48, 47],
+    [41, 48, 45, 43],
+    [43, 50, 47, 46],
+    [48, 55, 52, 50],
+    [45, 52, 48, 47],
+    [38, 45, 41, 43],
+    [43, 50, 47, 46]
+  ];
 
-  function score(pairs){
+  var MELODY = (function(){
     var a = new Array(LEN).fill(null), i = 0;
-    for(var k = 0; k < pairs.length; k++){ a[i] = {n: pairs[k][0], d: pairs[k][1]}; i += pairs[k][1]; }
+    for(var k = 0; k < MEL.length; k++){ a[i] = {n: MEL[k][0], d: MEL[k][1]}; i += MEL[k][1]; }
     return a;
-  }
-  var MELODY = score(MEL);
-  /* 통통 튀는 트라이앵글 베이스: 8분음표로 근음-5도-옥타브 */
+  })();
+  var ARP = (function(){
+    var a = new Array(LEN).fill(null), pat = [0, 1, 2, 3, 2, 1, 2, 3];
+    for(var b = 0; b < 8; b++){
+      for(var e = 0; e < 8; e++){
+        a[b * 16 + e * 2] = { n: CHORDS[b][pat[e]], d: 2 };
+      }
+    }
+    return a;
+  })();
   var BASS = (function(){
-    var a = new Array(LEN).fill(null), pat = [0,0,7,0,12,0,7,7];
-    for(var b = 0; b < 16; b++){
-      for(var e = 0; e < 8; e++){ a[b * 16 + e * 2] = { n: BAR_ROOT[b] + pat[e], d: 2 }; }
+    var a = new Array(LEN).fill(null);
+    for(var b = 0; b < 8; b++){
+      for(var q = 0; q < 4; q++) a[b * 16 + q * 4] = { n: WALK[b][q], d: 4 };
     }
     return a;
   })();
@@ -1167,9 +1589,22 @@ var Sound = (function(){
     if(!AC) return null;
     try{ ctx = new AC(); }catch(e){ return null; }
     master = ctx.createGain();
-    master.gain.value = muted ? 0 : 0.8;
+    master.gain.value = muted ? 0 : 0.75;
     master.connect(ctx.destination);
     return ctx;
+  }
+  /* 부드러운 어택 + 짧은 디케이의 단음 */
+  function voice(freq, dur, type, vol, t, atk, partial){
+    if(!ctx) return;
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + (atk || 0.008));
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0001, vol * (partial || 0.28)), t + dur * 0.45);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.04);
   }
   function tone(freq, dur, type, vol, when, slideTo){
     if(!ctx) return;
@@ -1201,35 +1636,21 @@ var Sound = (function(){
     s.connect(f); f.connect(g); g.connect(master);
     s.start(t); s.stop(t + dur + 0.03);
   }
-  /* 스퀘어 리드: 살짝 디케이 + 비브라토 + 옥타브 위 종소리 배음 */
-  function lead(n, d, t){
-    if(!ctx) return;
-    var f = hz(midi(n)), gate = d * STEP * 0.94;
-    var o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'square';
-    o.frequency.setValueAtTime(f, t);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.075, t + 0.006);
-    g.gain.exponentialRampToValueAtTime(0.055, t + 0.1);
-    g.gain.setValueAtTime(0.055, t + gate - 0.05);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + gate);
-    o.connect(g); g.connect(master);
-    o.start(t); o.stop(t + gate + 0.02);
-    var lfo = ctx.createOscillator(), lg = ctx.createGain();
-    lfo.frequency.value = 5.4;
-    lg.gain.value = f * 0.007;
-    lfo.connect(lg); lg.connect(o.frequency);
-    lfo.start(t + 0.1); lfo.stop(t + gate);
-    tone(f * 2, gate * 0.5, 'sine', 0.016, t + 0.008);   /* 글로켄슈필 반짝임 */
+  /* 벨 · 마림바 — sine 기음 + 짧은 배음, 통통 튀는 디케이 */
+  function bell(n, d, t){
+    var f = hz(midi(n)), gate = Math.max(0.2, d * STEP * 1.35);
+    voice(f, gate, 'sine', 0.085, t, 0.006, 0.3);
+    voice(f * 2, gate * 0.5, 'sine', 0.026, t + 0.002, 0.003, 0.15);
+    voice(f * 3.02, gate * 0.28, 'triangle', 0.011, t + 0.003, 0.003, 0.1);
   }
   function playStep(s, t){
     var i = s % LEN, beat = i % 16;
-    var m = MELODY[i], bs = BASS[i];
-    if(m) lead(m.n, m.d, t);
-    if(bs) tone(hz(bs.n), bs.d * STEP * 0.9, 'triangle', 0.105, t);
-    if(beat % 2 === 0) noise(0.04, beat % 8 === 0 ? 0.03 : 0.014, t, 8000);  /* 썰매 종소리 */
-    if(beat === 0 || beat === 8) tone(140, 0.1, 'sine', 0.12, t, 46);
-    if(beat === 4 || beat === 12) noise(0.055, 0.038, t, 1800);
+    var m = MELODY[i], ar = ARP[i], bs = BASS[i];
+    if(m) bell(m.n, m.d, t);
+    if(ar) voice(hz(ar.n), 0.28, 'triangle', 0.028, t, 0.004, 0.2);
+    if(bs) voice(hz(bs.n), STEP * 3.6, 'sine', 0.052, t, 0.012, 0.42);
+    if(beat % 2 === 0) noise(beat % 8 === 0 ? 0.032 : 0.018, beat % 8 === 0 ? 0.014 : 0.009, t, 9200);
+    if(beat === 4 || beat === 12) noise(0.07, 0.017, t, 3400);
   }
   function pump(){
     while(nextTime < ctx.currentTime + 0.22){
@@ -1284,7 +1705,7 @@ var Sound = (function(){
   function setMuted(v){
     muted = !!v;
     try{ localStorage.setItem('akabossa_myroom_mute', muted ? '1' : '0'); }catch(e){}
-    if(master && ctx){ master.gain.setTargetAtTime(muted ? 0 : 0.8, ctx.currentTime, 0.02); }
+    if(master && ctx){ master.gain.setTargetAtTime(muted ? 0 : 0.75, ctx.currentTime, 0.02); }
     if(!muted) unlock();
   }
   return {
@@ -1294,11 +1715,12 @@ var Sound = (function(){
   };
 })();
 
+
 /* ══════════════════════════════════════════════════════════════
    5. 저장
    ══════════════════════════════════════════════════════════════ */
 var KEY = 'akabossa_myroom_v1';
-var DEFAULT_STATE = {char:'aka', nick:'지연', aff:38, pulls:0, items:{}, on:{}, coupons:[], lastWelcome:null, charChosen:false};
+var DEFAULT_STATE = {char:'aka', nick:'지연', aff:38, pulls:0, items:{}, on:{}, coupons:[], lastWelcome:null, charChosen:false, weather:'snow', sock:0, attended:[]};
 var WELCOME_LABEL = {'10':'10% 할인 쿠폰', '20':'20% 할인 쿠폰', '30':'30% 할인 쿠폰', '40':'40% 할인 쿠폰'};
 var S = null;
 function loadState(){
@@ -1317,6 +1739,9 @@ function loadState(){
         st.coupons = Array.isArray(p.coupons) ? p.coupons : [];
         st.lastWelcome = p.lastWelcome || null;
         st.charChosen = !!p.charChosen;
+        st.weather = (p.weather === 'sunny' || p.weather === 'rain' || p.weather === 'night' || p.weather === 'snow') ? p.weather : 'snow';
+        st.sock = (typeof p.sock === 'number') ? ((p.sock % 6) + 6) % 6 : 0;
+        st.attended = Array.isArray(p.attended) ? p.attended.filter(function(v){ return typeof v === 'number' && v >= 18 && v <= 25; }) : [];
       }
     }
   }catch(e){}
@@ -1414,11 +1839,11 @@ function renderStatus(){
   if(pb) pb.classList.toggle('show', !S.charChosen);
   el('nick').textContent = S.nick;
   el('coupn').textContent = S.coupons.length;
-  el('pulls').textContent = '뽑은 횟수 ' + S.pulls;
+  el('pulls').textContent = '출석 ' + ((S.attended || []).length) + ' / 8';
 }
 
 /* ── 방 ── */
-var charG, charFlip, charArtG, charX = 46, charTarget = 92, charDir = 1, charPause = 0, bobT = 0;
+var charG, charFlip, charArtG, charX = 60, charTarget = 96, charDir = 1, charPause = 0, bobT = 0;
 var CHAR_SCALE = 1.4, FLOOR_Y = 168;
 
 function renderRoomItems(){
@@ -1441,10 +1866,16 @@ function setCharacter(){
 }
 function buildRoom(){
   el('scene').innerHTML =
+    '<defs><clipPath id="glassclip"><rect x="55" y="17" width="50" height="56"/></clipPath></defs>' +
     '<g>' + buildScene() + '</g>' +
     '<g id="itemlayer"></g>' +
-    '<ellipse id="cshadow" cx="46" cy="167" rx="11" ry="2.2" fill="#C98AA8" opacity="0.3"/>' +
-    '<g id="charG" transform="translate(46,140)">' +
+    '<g id="sockG"></g>' +
+    '<g id="hits">' +
+      '<rect id="winhit" class="tap" x="52" y="14" width="56" height="63" fill="transparent"/>' +
+      '<rect id="calhit" class="tap" x="6" y="16" width="34" height="32" fill="transparent"/>' +
+    '</g>' +
+    '<ellipse id="cshadow" cx="80" cy="167" rx="11" ry="2.2" fill="#C98AA8" opacity="0.3"/>' +
+    '<g id="charG" transform="translate(80,140)">' +
       '<g id="charFlip" transform="scale(1.4,1.4)"><g id="charArt"></g></g>' +
       '<rect x="-3" y="-3" width="34" height="34" fill="transparent" style="cursor:pointer" id="charhit"/>' +
     '</g>';
@@ -1453,9 +1884,193 @@ function buildRoom(){
   charArtG = el('charArt');
   setCharacter();
   renderRoomItems();
+  updateSky();
+  renderSock();
+  el('winhit').addEventListener('click', cycleWeather);
+  var wc = el('wchip');
+  if(wc) wc.addEventListener('click', cycleWeather);
+  el('calhit').addEventListener('click', openCal);
+  el('sockG').addEventListener('click', cycleSock);
   el('charhit').addEventListener('click', pet);
   startWalk();
 }
+
+/* ── 창밖 날씨 ─────────────────────────────────────────── */
+var WEATHER = {
+  snow:  {name:'눈',   chip:'DEC 02 · 눈 -3°',   msg:'창밖에 눈이 와요'},
+  sunny: {name:'화창', chip:'DEC 02 · 맑음 2°',  msg:'창밖이 화창해요'},
+  rain:  {name:'비',   chip:'DEC 02 · 비 6°',    msg:'창밖에 비가 와요'},
+  night: {name:'밤',   chip:'DEC 02 · 밤 -6°',   msg:'밤하늘에 별이 빛나요'}
+};
+var WORDER = ['snow', 'sunny', 'rain', 'night'];
+function updateSky(){
+  var g = el('skyG');
+  if(g) g.innerHTML = skyArt(S.weather);
+  var w = WEATHER[S.weather] || WEATHER.snow;
+  var chip = el('wchip');
+  if(chip){
+    chip.textContent = w.chip;
+    chip.setAttribute('aria-label', '날씨 ' + w.name + ' · 눌러서 바꾸기');
+  }
+}
+function cycleWeather(){
+  var i = WORDER.indexOf(S.weather);
+  if(i < 0) i = 0;
+  S.weather = WORDER[(i + 1) % WORDER.length];
+  saveState();
+  updateSky();
+  Sound.unlock();
+  Sound.sfx('pop');
+  var w = WEATHER[S.weather];
+  toast(w.name + ' 날씨로 바꿨어요');
+  say(w.msg);
+}
+
+/* ── 양말 색 ───────────────────────────────────────────── */
+function renderSock(){
+  var g = el('sockG');
+  if(g) g.innerHTML = sockArt();
+}
+function cycleSock(){
+  S.sock = ((S.sock || 0) + 1) % SOCK_COLORS.length;
+  saveState();
+  renderSock();
+  Sound.unlock();
+  Sound.sfx('pop');
+  var c = SOCK_COLORS[S.sock];
+  toast('양말 ' + c.name);
+  say('양말 색 ' + c.name);
+}
+
+/* ── 12월 달력 · 어드벤트 출석 ───────────────────────── */
+var LAST_ADVENT = '';
+function miniTreeSVG(){
+  var s = '<svg class="ctree" viewBox="0 0 16 20" shape-rendering="crispEdges" aria-hidden="true">';
+  s += R(6.2, 0, 3.6, 1, '#E08A20');
+  s += R(6.6, 0.4, 2.8, 1.6, '#FFD34E');
+  s += R(6, 2, 4, 2, '#2F9C55');
+  s += R(4, 4, 8, 3, '#2F9C55');
+  s += R(2, 7, 12, 3, '#2F9C55');
+  s += R(1, 10, 14, 4, '#2F9C55');
+  s += R(6, 14, 4, 2, '#B5763E');
+  s += R(5, 16, 6, 2, '#C08A4E');
+  s += R(5, 5, 1.2, 1.2, '#FF4D3A');
+  s += R(10, 8, 1.2, 1.2, '#FFD34E');
+  s += R(4, 12, 1.2, 1.2, '#FFD34E');
+  s += R(11, 11, 1.2, 1.2, '#FF4D3A');
+  s += '</svg>';
+  return s;
+}
+function renderCal(){
+  var box = el('calbody');
+  if(!box) return;
+  var year = 2026, month = 12;
+  var first = new Date(year, month - 1, 1).getDay();
+  var days = new Date(year, month, 0).getDate();
+  var now = new Date();
+  var today = (now.getFullYear() === year && now.getMonth() === month - 1) ? now.getDate() : null;
+  var dd = Math.round((Date.UTC(year, month - 1, 25) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+  var att = S.attended || [];
+  var h = '';
+  h += '<div class="calcard">';
+  h += '<div class="calhead">' + miniTreeSVG() +
+       '<div class="calmo"><div class="yr">2026 · DECEMBER</div><div class="mo">12월</div></div>' +
+       '<div class="dday">크리스마스까지' + (dd > 0 ? '<b>D-' + dd + '</b>' : (dd === 0 ? '<b>오늘!</b>' : '<b>12/25</b>')) + '</div></div>';
+  h += '<div class="calgrid">';
+  var wd = ['일', '월', '화', '수', '목', '금', '토'];
+  for(var i = 0; i < 7; i++) h += '<div class="wd' + (i === 0 ? ' sun' : (i === 6 ? ' sat' : '')) + '">' + wd[i] + '</div>';
+  for(var b = 0; b < first; b++) h += '<div class="d out"></div>';
+  for(var d = 1; d <= days; d++){
+    var idx = first + d - 1, dow = idx % 7;
+    var adv = (d >= 18 && d <= 25);
+    var done = att.indexOf(d) >= 0;
+    var cls = 'd';
+    if(dow === 0) cls += ' sun';
+    if(dow === 6) cls += ' sat';
+    if(today === d) cls += ' today';
+    if(adv) cls += ' adv' + (done ? ' done' : '');
+    if(d === 25) cls += ' xmas';
+    var inner = d;
+    if(d === 25) inner = d + '<span class="star">★</span>';
+    if(adv && done) inner = d + '<span class="stamp">★</span>';
+    if(adv) h += '<button type="button" class="' + cls + '" data-day="' + d + '">' + inner + '</button>';
+    else h += '<div class="' + cls + '">' + inner + '</div>';
+  }
+  var tail = (7 - ((first + days) % 7)) % 7;
+  for(var t2 = 0; t2 < tail; t2++) h += '<div class="d out"></div>';
+  h += '</div>';
+  h += '<p class="calnote">🎄 <b>12/18~12/25</b> 어드벤트 · 칸을 눌러 출석 도장을 찍어요!</p>';
+  h += '</div>';
+
+  /* 어드벤트 8칸 */
+  h += '<div class="advwrap">';
+  h += '<div class="advhead">📅 크리스마스 D-7 출석체크 <b>12/18 ~ 12/25</b><span>매일 아이템 1개 + 깜짝 쿠폰</span></div>';
+  h += '<div class="advgrid">';
+  for(var ad = 18; ad <= 25; ad++){
+    var dn = att.indexOf(ad) >= 0;
+    var lbl = (ad === 25) ? 'D-DAY' : ('D-' + (25 - ad));
+    h += '<button type="button" class="advc' + (dn ? ' done' : '') + '" data-day="' + ad + '">' +
+         '<i class="box">' + (dn ? '★' : '🎁') + '</i>' +
+         '<b>' + ad + '</b><span>' + lbl + '</span>' +
+         (dn ? '<em>출석</em>' : '') + '</button>';
+  }
+  h += '</div>';
+  h += '<p class="advnote">테스트용으로 12/18~25 칸을 모두 눌러볼 수 있어요.</p>';
+  h += '</div>';
+  h += '<div class="advres' + (LAST_ADVENT ? ' show' : '') + '" id="advres">' + LAST_ADVENT + '</div>';
+  box.innerHTML = h;
+}
+function attendDay(d){
+  if(!S.attended) S.attended = [];
+  if(S.attended.indexOf(d) >= 0){
+    Sound.sfx('err');
+    toast('12/' + d + ' 이미 출석했어요');
+    return;
+  }
+  S.attended.push(d);
+  S.aff = Math.min(100, S.aff + 3);
+  var locked = ITEMS.filter(function(it){ return it.kind !== 'char' && !S.items[it.id]; });
+  var gotItem = null, gotCoupon = null;
+  if(locked.length){
+    gotItem = locked[Math.floor(Math.random() * locked.length)];
+    S.items[gotItem.id] = true;
+    S.on[gotItem.id] = true;
+  }
+  if(Math.random() < 0.45 || !gotItem){
+    var ct = COUPON_TYPES[Math.floor(Math.random() * COUPON_TYPES.length)];
+    var code = couponCode(ct);
+    S.coupons.unshift({label: ct.label, code: code, got: Date.now(), from: 'advent'});
+    gotCoupon = ct.label + ' · ' + code;
+  }
+  saveState();
+  renderStatus();
+  renderRoomItems();
+  LAST_ADVENT = '<b>12/' + d + ' 출석 완료! 🎄</b>' +
+    (gotItem ? '<span>🎁 ' + gotItem.name + ' 획득 · 방에 바로 놓았어요</span>' : '<span>🎄 꾸미기 아이템은 다 모았어요!</span>') +
+    (gotCoupon ? '<span>🎟 깜짝 쿠폰 ' + gotCoupon + '</span>' : '');
+  renderCal();
+  Sound.unlock();
+  Sound.sfx('win');
+  toast('12/' + d + ' 출석! ' + (gotItem ? gotItem.name : '쿠폰'));
+  say('12월 ' + d + '일 출석 완료');
+}
+function openCal(){
+  Sound.unlock();
+  renderCal();
+  var body = el('calbody');
+  if(body && !body.dataset.bound){
+    body.dataset.bound = '1';
+    body.addEventListener('click', function(e){
+      var t = e.target;
+      var cell = (t && t.closest) ? t.closest('[data-day]') : null;
+      if(cell) attendDay(parseInt(cell.getAttribute('data-day'), 10));
+    });
+  }
+  openSheet('sh-cal');
+  Sound.sfx('pop');
+  say('12월 달력 · 어드벤트 출석');
+}
+
 
 var lastT = 0;
 function startWalk(){
@@ -1470,7 +2085,7 @@ function startWalk(){
       var dx = charTarget - charX;
       if(Math.abs(dx) < 0.6){
         charPause = 1.1 + Math.random() * 1.9;
-        charTarget = 58 + Math.random() * 60;
+        charTarget = 56 + Math.random() * 48;
         charDir = charTarget > charX ? 1 : -1;
       }else{
         var v = 8 * dt;
@@ -1832,8 +2447,9 @@ function switchChar(dir){
 el('prevchar').addEventListener('click', function(){ switchChar(-1); });
 el('nextchar').addEventListener('click', function(){ switchChar(1); });
 
-el('gachabtn').addEventListener('click', function(){ Sound.unlock(); openGacha(); runGacha(); });
-el('again').addEventListener('click', function(){ Sound.unlock(); openGacha(); runGacha(); });
+el('gachabtn').addEventListener('click', function(){ openCal(); });
+el('adventtop').addEventListener('click', function(){ openCal(); });
+el('again').addEventListener('click', function(){ openCal(); });
 el('ragain').addEventListener('click', function(){ runGacha(); });
 el('rclose').addEventListener('click', function(){ closeSheet(el('sh-gacha')); });
 el('rcopy').addEventListener('click', function(){
