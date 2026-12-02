@@ -783,7 +783,7 @@ var ITEMS = [
   {id:'ornr',   name:'빨강 방울',      short:'빨강방울', where:'트리 가지',   bbox:[118,92,40,48],  art:ornRedArt},
   {id:'ornp',   name:'핑크 방울',      short:'핑크방울', where:'트리 가지',   bbox:[116,92,38,46],  art:ornPinkArt},
   {id:'ribbon', name:'빅 리본',        short:'리본',    where:'트리 화분',   bbox:[120,137,32,18], art:ribbonArt},
-  {id:'candy',  name:'캔디 케인',      short:'캔디',    where:'트리 옆',     bbox:[106,102,16,42], art:candyArt},
+  {id:'candy',  name:'캔디 케인',      short:'캔디',    where:'트리 가지',   bbox:[118,99,16,42],  art:candyArt},
   {id:'gift',   name:'선물 상자',      short:'선물',    where:'트리 아래',   bbox:[104,143,24,18], art:giftArt},
   {id:'lashes', name:'인조속눈썹',     short:'속눈썹',  where:'캐릭터 눈',   kind:'char',         art:function(){ return ''; }}
 ];
@@ -879,9 +879,12 @@ function lightsArt(){
 
 /* 빨강 · 핑크 방울 오너먼트 */
 function ornPink(x, y){
-  return R(x - 1.7, y - 1.7, 3.4, 3.4, '#B0216B') +
-         R(x - 1.2, y - 1.2, 2.4, 2.4, '#FF6FB4') +
-         R(x - 1.2, y - 1.2, .9, .9, '#FFD9E8');
+  return R(x - 1, y - 1.9, 2, 3.8, '#B0216B') +
+         R(x - 1.9, y - 1, 3.8, 2, '#B0216B') +
+         R(x - .9, y - 1.4, 1.8, 2.8, '#FF6FB4') +
+         R(x - 1.4, y - .9, 2.8, 1.8, '#FF6FB4') +
+         R(x - .8, y - .9, .9, .9, '#FFD9E8') +
+         R(x + .2, y + .1, .7, .7, '#C2186E');
 }
 function ornRedArt(){
   var p = [[131, 96], [147, 103], [122, 110], [140, 117], [155, 128], [126, 136]], s = '';
@@ -921,11 +924,11 @@ function ribbonArt(){
   var lw = [4, 6, 7, 7, 6, 4];
   for(var i = 0; i < lw.length; i++){
     var w = lw[i];
-    s += R(cx - 6 - w, cy - 3 + i, w, 1, i < 2 ? '#FF7A9E' : '#F0345F');
-    s += R(cx + 6, cy - 3 + i, w, 1, i < 2 ? '#FF7A9E' : '#F0345F');
+    s += R(cx - 4 - w, cy - 2 + i, w + 1, 1, i < 2 ? '#FF7A9E' : '#F0345F');
+    s += R(cx + 3, cy - 2 + i, w + 1, 1, i < 2 ? '#FF7A9E' : '#F0345F');
     if(i === lw.length - 1){
-      s += R(cx - 6 - w, cy - 3 + i, w, .8, '#C2184A');
-      s += R(cx + 6, cy - 3 + i, w, .8, '#C2184A');
+      s += R(cx - 4 - w, cy - 2 + i, w + 1, .8, '#C2184A');
+      s += R(cx + 3, cy - 2 + i, w + 1, .8, '#C2184A');
     }
   }
   /* 꼬리 */
@@ -940,19 +943,19 @@ function ribbonArt(){
   return '<g class="it" id="it-ribbon">' + s + '</g>';
 }
 
-/* 트리 옆 캔디 케인 */
+/* 트리 왼쪽 가지에 건 캔디 케인 */
 function candyArt(){
-  var s = '';
+  var s = '', X = 121;
   for(var i = 0; i < 30; i++){
     var c = (i % 3 === 0) ? '#FF2A85' : '#FFFFFF';
-    s += R(112, 112 + i, 2.6, 1, c);
+    s += R(X, 110 + i, 2.6, 1, c);
   }
-  s += R(112, 110, 5, 2.4, '#FF2A85');
-  s += R(115.4, 107.4, 3.6, 3, '#FFFFFF');
-  s += R(117.4, 105.4, 3.4, 2.4, '#FF2A85');
-  s += R(117.4, 104, 3.4, 1.6, '#FFFFFF');
-  s += BOX(112, 108, 6.4, 3, '#C30C63', .4);
-  s += R(112, 138, 2.6, 3, '#FF2A85');
+  s += R(X, 108, 5, 2.4, '#FF2A85');
+  s += R(X + 3.4, 105.4, 3.6, 3, '#FFFFFF');
+  s += R(X + 5.4, 103.4, 3.4, 2.4, '#FF2A85');
+  s += R(X + 5.4, 102, 3.4, 1.6, '#FFFFFF');
+  s += BOX(X, 106, 6.4, 3, '#C30C63', .4);
+  s += R(X, 136, 2.6, 3, '#FF2A85');
   return '<g class="it" id="it-candy">' + s + '</g>';
 }
 /* ══════════════════════════════════════════════════════════════
@@ -1173,6 +1176,55 @@ function wallShelfArt(){
   return s;
 }
 
+var SOFA_ROWS = [
+  '.......hhhhhhhhhhhhhhhhhhhhhh.......',
+  '......llllllllllllllllllllllll......',
+  '.....llllllllllllllllllllllllll.....',
+  '.....mmmmmmmmmmmmmmmmmmmmmmmmmm.....',
+  '.....mmmmmmmmmmmmmmmmmmmmmmmmmm.....',
+  '.....mmmmmmmmmmmmmmmmmmmmmmmmmm.....',
+  '.....mmmmmmmmmmmmmmmmmmmmmmmmmm.....',
+  '.....mmmmmmmmmmmmmmmmmmmmmmmmmm.....',
+  '.....mmmmmmmmmmmmmmmmmmmmmmmmmm.....',
+  '.....mmmmmmmmmmmmmmmmmmmmmmmmmm.....',
+  '.....mmmmmmmmmmmmmmmmmmmmmmmmmm.....',
+  '....hhhdmmmmmmmmmmmmmmmmmmmmdhhh....',
+  '...hhhhdmmmmmmmmmmmmmmmmmmmmdhhhh...',
+  '..llllldmmmmmmmmmmmmmmmmmmmmdlllll..',
+  '..mmmmmdmmmmmmmmmmmmmmmmmmmmdmmmmm..',
+  '..mmmmmdhhhhhhhhhhhhhhhhhhhhdmmmmm..',
+  '..mmmmmdlllllllllllllllllllldmmmmm..',
+  '..mmmmmdlllllllllllllllllllldmmmmm..',
+  '..mmmmmdlllllllllllllllllllldmmmmm..',
+  '..mmmmmdlllllllllllllllllllldmmmmm..',
+  '..mmmmmdmmmmmmmmmmmmmmmmmmmmdmmmmm..',
+  '..mmmmmdmmmmmmmmmmmmmmmmmmmmdmmmmm..',
+  '..mmmmmdmmmmmmmmmmmmmmmmmmmmdmmmmm..',
+  '...mddddddddddddddddddddddddddddm...',
+  '....dddddddddddddddddddddddddddd....',
+  '....................................'
+];
+
+/* 픽셀 외곽선용 — 채워진 칸 주위를 1칸 두껍게 */
+function dilateAny(rows){
+  var h = rows.length, w = rows[0].length, out = [];
+  for(var y = -1; y <= h; y++){
+    var line = '';
+    for(var x = -1; x <= w; x++){
+      var on = false;
+      for(var dy = -1; dy <= 1 && !on; dy++){
+        for(var dx = -1; dx <= 1 && !on; dx++){
+          var yy = y + dy, xx = x + dx;
+          if(yy >= 0 && yy < h && xx >= 0 && xx < w && rows[yy].charAt(xx) !== '.') on = true;
+        }
+      }
+      line += on ? 'o' : '.';
+    }
+    out.push(line);
+  }
+  return out;
+}
+
 /* 가운데 창문 아래 — 작은 라임 소파 (쿠션 3개)
    창가 벽에 등을 기대고 놓인 푹신한 연두 소파. 앞을 비워 캐릭터가 지나다닌다. */
 function cushPix(x, y, w, h, base, edge, hi){
@@ -1189,84 +1241,30 @@ function cushPix(x, y, w, h, base, edge, hi){
   return s;
 }
 function sofaArt(){
-  var s = '', CX = 80;
-  var DK = '#7CB82C', MD = '#A2DE45', LT = '#C7F180', HL = '#E8FFBC', ST = '#8CC63A';
+  var s = '', pal = {m:'#A2DE45', l:'#C7F180', h:'#E8FFBC', d:'#7CB82C'};
   /* 바닥 그림자 */
-  s += R(48, 150.4, 66, 2.2, '#E3C6AB', .45);
-  s += R(54, 152.6, 54, 1.2, '#E3C6AB', .3);
-
-  /* 등받이 (위 모서리 둥글게) */
-  var bp = [[100, 30], [101, 36], [102, 41], [103, 45], [104, 48], [105, 52]];
-  for(var i = 0; i < bp.length; i++){
-    var y0 = bp[i][0], w = bp[i][1], x0 = CX - w / 2;
-    s += R(x0, y0, w, 1, MD);
-    s += R(x0, y0, 1, 1, DK);
-    s += R(x0 + w - 1, y0, 1, 1, DK);
-  }
-  s += R(54, 105, 52, 20, MD);
-  s += R(54, 105, 1.4, 20, DK);
-  s += R(104.6, 105, 1.4, 20, DK);
-  /* 푹신한 세 봉우리 */
-  s += R(58, 101.6, 9, .8, HL, .7);
-  s += R(74, 100.6, 12, .8, HL, .9);
-  s += R(93, 101.6, 9, .8, HL, .7);
-  s += R(57, 106.4, 6, .7, '#BCEF74', .8);
-  s += R(73, 105.4, 14, .7, '#BCEF74', .9);
-  s += R(95, 106.4, 6, .7, '#BCEF74', .8);
-
-  /* 좌방석 */
-  s += R(56, 121, 48, 12, LT);
-  s += R(56, 121, 48, 1.2, HL);
-  s += R(56, 127, 48, 1, '#B2E66E', .6);
-  s += R(54, 133, 52, 3, MD);
-  s += R(54, 133, 52, 1, '#B6E96E', .9);
-  s += R(55, 136, 50, 1.4, DK);
-
-  /* 앞면 · 밑단 */
-  s += R(50, 137, 60, 13, MD);
-  s += R(50, 137, 60, 1, DK);
-  s += R(50, 137, 1.4, 13, DK);
-  s += R(108.6, 137, 1.4, 13, DK);
-  s += R(50, 148.4, 60, 1.6, DK);
-  s += R(54, 142.6, 52, .7, ST, .85);
-
-  /* 왼쪽 팔걸이 */
-  var ap = [[112, 4], [113, 6], [114, 8], [115, 10]];
-  for(var k = 0; k < ap.length; k++){
-    var aw = ap[k][1], ax = 51 - aw / 2;
-    s += R(ax, ap[k][0], aw, 1, MD);
-  }
-  s += R(46, 115, 10, 34, MD);
-  s += R(46.4, 115, 2, 34, LT, .85);
-  s += R(54.2, 115, 1.8, 34, DK);
-  s += R(47, 112.6, 3.4, .9, HL, .9);
-
-  /* 오른쪽 팔걸이 */
-  for(var m = 0; m < ap.length; m++){
-    var bw = ap[m][1], bx = 109 - bw / 2;
-    s += R(bx, ap[m][0], bw, 1, MD);
-  }
-  s += R(104, 115, 10, 34, MD);
-  s += R(104.4, 115, 2, 34, LT, .85);
-  s += R(112.2, 115, 1.8, 34, DK);
-  s += R(105, 112.6, 3.4, .9, HL, .9);
-
+  s += R(46, 146.6, 70, 2.4, '#E3C6AB', .45);
+  s += R(52, 149, 58, 1.2, '#E3C6AB', .28);
+  /* 소파 본체 (한 칸 = 2) */
+  s += '<g transform="translate(42,96)">' + art(dilateAny(SOFA_ROWS), {o:'#5C8A1E'}, 2) + '</g>';
+  s += '<g transform="translate(44,98)">' + art(SOFA_ROWS, pal, 2) + '</g>';
   /* 쿠션 3개 — 노랑 점박이 · 분홍 하트 · 흰 연두 점박이 */
-  s += cushPix(57, 108, 13, 17, '#FFD34E', '#E0A612', '#FFF3BF');
-  s += cushPix(69.5, 105, 21, 19, '#FFC3D8', '#E884B4', '#FFF0F6');
-  s += cushPix(90.5, 108, 13, 17, '#FFFDF2', '#D6E4CC', '#FFFFFF');
+  s += cushPix(61, 112, 12, 16, '#FFD34E', '#E0A612', '#FFF3BF');
+  s += cushPix(72.5, 109, 16.5, 19, '#FFC3D8', '#E884B4', '#FFF0F6');
+  s += cushPix(88.5, 112, 11.5, 16, '#FFFDF2', '#D6E4CC', '#FFFFFF');
   /* 노랑 쿠션 — 크림 점박이 */
-  s += R(60.2, 112.4, 1.9, 1.9, '#FFF8DC');
-  s += R(64.6, 117.6, 1.9, 1.9, '#FFF8DC');
-  s += R(60.2, 120.6, 1.9, 1.9, '#FFF8DC');
+  s += R(64, 116.4, 1.7, 1.7, '#FFF8DC');
+  s += R(67.6, 121, 1.7, 1.7, '#FFF8DC');
+  s += R(63.4, 124, 1.7, 1.7, '#FFF8DC');
   /* 분홍 쿠션 — 하트 */
-  s += heartMotif(77, 111, '#FF4D7A');
+  s += heartMotif(78, 115.5, '#FF4D7A');
   /* 흰 쿠션 — 연두 점박이 */
-  s += R(93.6, 112.4, 1.9, 1.9, '#9BDD3C');
-  s += R(97.8, 117.6, 1.9, 1.9, '#9BDD3C');
-  s += R(93.6, 120.6, 1.9, 1.9, '#9BDD3C');
+  s += R(91.4, 116.4, 1.7, 1.7, '#9BDD3C');
+  s += R(95, 120.4, 1.7, 1.7, '#9BDD3C');
+  s += R(91.4, 124, 1.7, 1.7, '#9BDD3C');
   return s;
 }
+
 /* 크리스마스 양말 (1개) — 탭하면 색이 바뀐다 */
 var SOCK_COLORS = [
   {id:'red',    name:'클래식 레드',     base:'#D6392E', dk:'#9E241E', lt:'#F17E6C'},
@@ -1316,7 +1314,12 @@ function sockArt(){
 /* 오른쪽 민트 크리스마스 트리 — 기본은 아무 장식 없는 맨 트리.
    별 탑퍼·전구·방울·리본·캔디·선물은 출석 아이템으로 따로 얹힌다. */
 function ornRed(x, y){
-  return R(x - 1.6, y - 1.6, 3.2, 3.2, '#9C1F19') + R(x - 1.2, y - 1.2, 2.4, 2.4, '#E03A2F') + R(x - 1.2, y - 1.2, 1, 1, '#FF9A88');
+  return R(x - 1, y - 1.9, 2, 3.8, '#C22019') +
+         R(x - 1.9, y - 1, 3.8, 2, '#C22019') +
+         R(x - .9, y - 1.4, 1.8, 2.8, '#E03A2F') +
+         R(x - 1.4, y - .9, 2.8, 1.8, '#E03A2F') +
+         R(x - .8, y - .9, .9, .9, '#FF9A88') +
+         R(x + .2, y + .1, .7, .7, '#9C1F19');
 }
 function dilateRows(rows){
   var h = rows.length, w = rows[0].length, out = [];
@@ -2267,12 +2270,31 @@ function revealGacha(){
 
 function itemIcon(id){
   if(id === 'lashes') return lashIcon();
+  if(id === 'ornr' || id === 'ornp') return ballIcon(id === 'ornp');
   var it = ITEM_BY_ID[id];
   var b = it.bbox, pad = 3, size = 34;
   var k = Math.min(size / b[2], size / b[3]);
   var tx = 20 - (b[0] + b[2] / 2) * k;
   var ty = 20 - (b[1] + b[3] / 2) * k;
   return '<g transform="translate(' + tx.toFixed(2) + ',' + ty.toFixed(2) + ') scale(' + k.toFixed(3) + ')">' + it.art() + '</g>';
+}
+function ballIcon(pink){
+  var base = pink ? '#FF6FB4' : '#E03A2F';
+  var dk   = pink ? '#C2186E' : '#9C1F19';
+  var lt   = pink ? '#FFD9E8' : '#FF9A88';
+  var s = '', cx = 20, cy = 23, r = 12;
+  for(var y = -r; y <= r; y++){
+    var w = Math.round(Math.sqrt(Math.max(0, r * r - y * y)));
+    if(!w) continue;
+    s += R(cx - w, cy + y, w * 2, 1, base);
+    s += R(cx + w * 0.2, cy + y, w * 0.8, 1, dk, .45);
+  }
+  s += R(cx - 6, cy - 8, 6, 3, lt, .95);
+  s += R(cx - 5, cy - 7, 2.5, 2, '#FFFFFF', .9);
+  s += R(cx - 4.4, cy - r - 4.4, 8.8, 4.4, '#FFD34E');
+  s += R(cx - 4.4, cy - r - 4.4, 8.8, 1.4, '#FFF3BF');
+  s += R(cx - 1.4, cy - r - 7, 2.8, 2.8, '#C99322');
+  return s;
 }
 function lashIcon(){
   var s = '';
