@@ -1276,38 +1276,43 @@ var SOCK_COLORS = [
   {id:'yellow', name:'옐로우',          base:'#FFD34E', dk:'#CF9A16', lt:'#FFF0B0'},
   {id:'lav',    name:'라벤더',          base:'#C9A9F0', dk:'#8F63C8', lt:'#EADCFB'}
 ];
+var SOCK_ROWS = [
+  '..........................',
+  '.....CCCCCCCCCCCCCCCC.....',
+  '....CCCCCCCCCCCCCCCCCC....',
+  '....cccccccccccccccccc....',
+  '....cccccccccccccccccc....',
+  '....cccccccccccccccccc....',
+  '.....kkkkkkkkkkkkkkkk.....',
+  '.....Bbbbbbbbbbbbbbbd.....',
+  '.....Bbbbbbbbbbbbbbbd.....',
+  '.....Bbbbbbbbbbbbbbbd.....',
+  '.....Bbbbbwbbbbbbbbbd.....',
+  '.....Bbbbbbbbbbbbbbbd.....',
+  '.....Bbbbbbbbbbbbbbbd.....',
+  '.....Bbbbbbbbwbbbbbbd.....',
+  '.....Bbbbbbbbbbbbbbbd.....',
+  '.....Bbbbbbbbbbbbbbbbbd...',
+  '.....Bbbbbbbbbbbbbbbbbbd..',
+  '.....Bbbbbbwbbbbbbbbbbbd..',
+  '....Bbccccccbbbbbbbbbbbbd.',
+  '....bccccccccbbbbbbbbbbdd.',
+  '....cccCCCCcccbwbbbbbbbdd.',
+  '....ccCCCCCCccbbbbbbbbbdd.',
+  '....ccCCCCCCccbbbbbbbbbdd.',
+  '.....cCCCCCCccbbbbbbbbdd..',
+  '.....cCCCCCCccbbbbbbbbdd..',
+  '......cCCCCcccbbbbbbbdd...',
+  '........cccccbbbbbbdd.....',
+  '..........................'
+];
 function sockArt(){
   var c = SOCK_COLORS[S.sock % SOCK_COLORS.length] || SOCK_COLORS[0];
-  var OL = '#4A3A2E', s = '';
-  /* 실루엣 */
-  s += '<path d="M0 2.5 L19 2.5 L19 8.5 L17 8.5 L17 24 L24 24 L24 29 L23 30 L2 30 L2 8.5 L0 8.5 Z" fill="' + c.base + '" stroke="' + OL + '" stroke-width="0.7" stroke-linejoin="miter"/>';
-  /* 접힌 흰 털 커프 */
-  s += R(0.5, 3, 18, 5.4, '#F3E4C8');
-  s += R(0.5, 3, 18, 1.2, '#FFFCF2');
-  s += R(0.5, 7.2, 18, 1.2, '#DCC6A2');
-  for(var i = 0; i < 5; i++) s += R(2 + i * 3.4, 4.4, 1.4, 2.2, '#FFFCF2', .9);
-  /* 커프 아래 스캘럽 */
-  for(var k = 0; k < 5; k++) s += R(1.4 + k * 3.6, 8.4, 2.8, 0.9, '#F3E4C8');
-  /* 몸통 하이라이트 · 그늘 */
-  s += R(2.4, 9, 3, 14.4, c.lt, .9);
-  s += R(14, 9, 2.6, 14.4, c.dk, .65);
-  /* 도트 무늬 */
-  s += R(8.2, 12.6, 1.4, 1.4, '#FFFFFF', .9);
-  s += R(11.2, 15, 1.4, 1.4, '#FFFFFF', .85);
-  s += R(7.4, 17.4, 1.4, 1.4, '#FFFFFF', .8);
-  s += R(10, 20.4, 1.4, 1.4, '#FFFFFF', .75);
-  /* 발 그늘 */
-  s += R(15.4, 24.4, 8.2, 1.8, c.dk, .55);
-  s += R(2.4, 27.6, 21, 1.4, c.dk, .4);
-  /* 뒤꿈치 크림 패치 */
-  s += R(3.4, 24, 6, 5.4, '#F3E4C8');
-  s += R(3.4, 24, 6, 0.9, '#FFFCF2');
-  s += BOX(3.4, 24, 6, 5.4, '#C9B08A', .35);
-  /* 발끝 털 */
-  s += R(20.4, 24.2, 3, 4.8, '#F3E4C8', .6);
+  var pal = {b:c.base, B:c.lt, d:c.dk, c:'#F3E4C8', C:'#FFFCF2', k:'#DCC6A2', w:'#FFFFFF'};
+  var s = art(dilateRows(SOCK_ROWS), {o:'#4A3A2E'});
+  s += art(SOCK_ROWS, pal);
   return '<g transform="translate(120,26)">' + s + '</g>';
 }
-
 /* 오른쪽 민트 크리스마스 트리 — 기본은 아무 장식 없는 맨 트리.
    별 탑퍼·전구·방울·리본·캔디·선물은 출석 아이템으로 따로 얹힌다. */
 function ornRed(x, y){
