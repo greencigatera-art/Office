@@ -205,7 +205,7 @@
     text-align:center; word-break:keep-all; z-index:4;
   }
   .bubble::after{
-    content:""; position:absolute; left:50%; bottom:-5px; width:7px; height:7px;
+    content:""; position:absolute; left:var(--tail,50%); bottom:-5px; width:7px; height:7px;
     margin-left:-4px; background:#fff; border-right:1px solid var(--ink);
     border-bottom:1px solid var(--ink); transform:rotate(45deg);
   }
@@ -389,7 +389,7 @@
   .nickform button{border:1px solid var(--hot-dk); background:var(--hot); color:#fff; padding:0 12px; font-size:10px;}
 
   .toast{
-    position:absolute; left:50%; bottom:96px; transform:translateX(-50%) translateY(6px);
+    position:absolute; left:50%; bottom:172px; transform:translateX(-50%) translateY(6px);
     background:rgba(44,74,46,.92); color:#fff; font-size:9.5px; letter-spacing:.2px;
     padding:6px 10px 5px; border:1px solid #1c3320; opacity:0; pointer-events:none;
     transition:opacity .16s, transform .16s; z-index:40; white-space:nowrap;
@@ -1437,9 +1437,18 @@ var bubbleTimer = null;
 function sayBubble(text, hold){
   var b = el('bubble');
   b.textContent = text;
-  var pctX = Math.min(74, Math.max(26, (charX + 14) / 160 * 100));
-  b.style.left = pctX + '%';
-  b.style.top = (138 / 172 * 100) + '%';
+  b.style.top = (134 / 166 * 100) + '%';
+  b.style.left = '50%';
+  b.style.visibility = 'hidden';
+  b.classList.add('on');
+  var rw = el('room').clientWidth || 374;
+  var bw = b.offsetWidth || 140;
+  var cpx = (charX + 14) / 160 * rw;
+  var bx = Math.min(Math.max(cpx, bw / 2 + 4), rw - bw / 2 - 4);
+  b.style.left = (bx / rw * 100) + '%';
+  var tail = (cpx - (bx - bw / 2)) / bw * 100;
+  b.style.setProperty('--tail', Math.max(9, Math.min(91, tail)).toFixed(1) + '%');
+  b.style.visibility = 'visible';
   b.classList.add('on');
   clearTimeout(bubbleTimer);
   bubbleTimer = setTimeout(function(){ b.classList.remove('on'); }, hold || 2600);
