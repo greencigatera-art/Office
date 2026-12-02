@@ -141,6 +141,15 @@
     display:flex; align-items:center; justify-content:center;
   }
   .switch button:active{background:var(--mint-l);}
+  .pickbtn{
+    display:none; align-items:center; gap:2px; flex:none;
+    font-size:7.5px; letter-spacing:-.1px; line-height:1;
+    border:1px solid var(--hot-dk); background:var(--hot); color:#fff;
+    padding:3px 4px 2px; margin-left:auto;
+    animation:pickblink 1.4s steps(2) infinite;
+  }
+  .pickbtn.show{display:inline-flex;}
+  @keyframes pickblink{0%,60%{opacity:1}61%,100%{opacity:.55}}
 
   .gline{display:flex; align-items:center; gap:5px; font-size:9px; letter-spacing:.3px; color:var(--ink2);}
   .gline .hearts{display:flex; gap:1px;}
@@ -417,6 +426,7 @@
         <div class="prow">
           <span class="pname" id="pname">아카</span>
           <span class="pen" id="pen">AKA</span>
+          <button type="button" class="pickbtn" id="charpick" aria-label="내 캐릭터 뽑기">🎲 뽑기</button>
           <span class="switch">
             <button type="button" id="prevchar" aria-label="이전 파트너">◀</button>
             <button type="button" id="nextchar" aria-label="다음 파트너">▶</button>
@@ -447,11 +457,6 @@
     <span class="badgeL">MY ROOM</span>
     <span class="badgeR">DEC 02 · -3°</span>
     <div class="bubble" id="bubble">안녕! 오늘 코디 골라줄까?</div>
-    <button type="button" class="charbanner" id="charbanner">
-      <span style="font-size:13px">🎲</span>
-      <span style="flex:1"><b>아직 내 캐릭터가 없어요!</b><span>기존 회원이라면 여기서 파트너를 뽑아보세요</span></span>
-      <span class="go">뽑기 ▶</span>
-    </button>
   </section>
 
   <nav class="menu" aria-label="마이룸 메뉴">
@@ -1342,8 +1347,8 @@ function renderStatus(){
   el('itemcnt').textContent = owned + ' / ' + ITEMS.length;
   el('itembar').style.width = Math.round(owned / ITEMS.length * 100) + '%';
 
-  var bn = el('charbanner');
-  if(bn) bn.style.display = S.charChosen ? 'none' : 'flex';
+  var pb = el('charpick');
+  if(pb) pb.classList.toggle('show', !S.charChosen);
   el('nick').textContent = S.nick;
   el('coupn').textContent = S.coupons.length;
   el('pulls').textContent = '뽑은 횟수 ' + S.pulls;
@@ -1508,7 +1513,7 @@ var ITEM_PROB = 45;
 function pickGacha(){
   var r = Math.random() * 100;
   if(r < ITEM_PROB){
-    var locked = ITEMS.filter(function(it){ return !S.items[it.id]; });
+    var locked = ITEMS.filter(function(it){ return !S.items[it.id] && it.kind !== 'char'; });
     if(locked.length) return {type:'item', item: locked[Math.floor(Math.random() * locked.length)]};
   }
   var roll = Math.random() * 55, acc = 0;
@@ -1824,7 +1829,7 @@ function revealChar(){
   charBusy = false;
   say(pick.name + ' 파트너 획득');
 }
-el('charbanner').addEventListener('click', openCharPick);
+el('charpick').addEventListener('click', openCharPick);
 el('cclose').addEventListener('click', function(){ closeSheet(el('sh-charpick')); });
 el('cagain').addEventListener('click', function(){ runCharPick(); });
 el('oldmember').addEventListener('click', function(){
@@ -1898,6 +1903,9 @@ function boot(){
   startBubbles();
   el('giftsvg').innerHTML = giftBoxArt();
   if(LINKED) toast('웰컴 가챠에서 온 파트너·쿠폰을 불러왔어요');
+  else if(!S.charChosen){
+    setTimeout(function(){ toast('🎲 뽑기 버튼으로 내 캐릭터를 정해보세요'); }, 1600);
+  }
   var once = function(){
     Sound.unlock();
     document.removeEventListener('pointerdown', once);
