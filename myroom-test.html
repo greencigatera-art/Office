@@ -666,7 +666,7 @@ var ITEMS = [
 ];
 /* 캐릭터별 눈 위치 (x, y, 눈 너비) — 인조속눈썹을 붙일 자리 */
 var EYES = {
-  aka:   [[13, 6, 1]],
+  aka:   [],
   eve:   [[7, 9, 1], [12, 9, 1]],
   bossa: [[7, 10, 1], [12, 10, 1]],
   house: [[5, 10, 2], [14, 10, 2]]
@@ -674,6 +674,14 @@ var EYES = {
 function lashArt(id){
   var eyes = EYES[id] || [];
   var s = '';
+  if(id === 'aka'){
+    /* 옆모습 캐릭터: 감은 눈 + 속눈썹으로 표현 */
+    s += R(13, 6.3, 3.2, 0.7, '#4A2F33');
+    s += R(12.4, 5.4, 0.9, 0.9, '#4A2F33');
+    s += R(14, 5, 0.9, 0.9, '#4A2F33');
+    s += R(15.6, 5.4, 0.9, 0.9, '#4A2F33');
+    return s;
+  }
   for(var i = 0; i < eyes.length; i++){
     var ex = eyes[i][0], ey = eyes[i][1], ew = eyes[i][2], left = ex < 10;
     /* 언더 라인 */
