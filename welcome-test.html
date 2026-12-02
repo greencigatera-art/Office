@@ -695,6 +695,7 @@ var Aqua = (function(){
     for(var b=0;b<BUBBLES.length;b++){ BUBBLES[b].spd *= 1.0; }
   }
 
+  var running = true;
   var last = 0, acc = 0;
   function step(dt){
     var k = 0.016, damp = 0.020, spread = 0.055;
@@ -886,7 +887,7 @@ var Aqua = (function(){
     }
 
     ctx.restore();
-    requestAnimationFrame(frame);
+    if(running) requestAnimationFrame(frame);
   }
 
   function burst(n, power){
@@ -897,6 +898,10 @@ var Aqua = (function(){
 
   resize();
   window.addEventListener('resize', function(){ setTimeout(resize, 80); });
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){ running = false; }
+    else if(!running){ running = true; last = 0; requestAnimationFrame(frame); }
+  });
   requestAnimationFrame(frame);
 
   return {
