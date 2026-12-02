@@ -1,523 +1,597 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Archive BossaHouse - 웰컴 아카보사 랜드</title>
-  <style>
-    /* Y2K & 피처폰 다이어리 키치 감성 스타일 */
-    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f2a3b8">
+<title>아카보사하우스 · 웰컴 가챠</title>
+<style>
+  /* 자사몰(archivebossahouse.com)이 실제로 쓰고 있는 픽셀 폰트 그대로 */
+  @font-face{
+    font-family:'ShopPixel';
+    src:url('fonts/ThinDungGeunMo.woff') format('woff');
+    font-weight:400; font-style:normal; font-display:swap;
+  }
 
-    :root {
-      --hot-pink: #ff2a85;
-      --light-pink: #ffe6f0;
-      --mint: #38e4ae;
-      --light-mint: #e8fdf6;
-      --bg-cream: #fffdf5;
-      --border-dark: #2a2226;
-      --text-main: #33222a;
-    }
+  :root{
+    --ink:#2b1b2e;
+    --body:#fdf3e7;
+    --body-2:#f4e2d2;
+    --bezel:#b7cbd6;
+    --lcd:#cfe0a8;
+    --lcd-dk:#22301a;
+    --lcd-mid:#4b5a37;
+    --pink:#ef7fa6;
+    --pink-dk:#c9116a;
+    --mauve:#c196cd;
+    --butter:#ffd23f;
+  }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', sans-serif; }
-    body {
-      background-color: #2b2b2b;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      padding: 16px;
-    }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    font-family:'ShopPixel',monospace;
+    font-size:12px; line-height:1.5; color:var(--ink);
+    background-color:#f2a3b8;
+    background-image:
+      linear-gradient(90deg, rgba(255,255,255,.22) 2px, transparent 2px),
+      linear-gradient(180deg, rgba(255,255,255,.22) 2px, transparent 2px);
+    background-size:14px 14px;
+    min-height:100vh;
+    display:flex; align-items:center; justify-content:center;
+    padding:16px 12px 26px;
+  }
+  .b{text-shadow:1px 0 0 currentColor,-1px 0 0 currentColor,0 1px 0 currentColor,0 -1px 0 currentColor;}
+  button{font-family:inherit;color:inherit;}
 
-    /* 피처폰 외관 프레임 */
-    .phone-frame {
-      width: 100%;
-      max-width: 390px;
-      background: var(--bg-cream);
-      border: 4px solid var(--border-dark);
-      border-radius: 28px;
-      box-shadow: 0 12px 0 var(--border-dark), 0 20px 25px rgba(0,0,0,0.3);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
+  /* ── 픽셀 모서리 ───────────────────────── */
+  /* 3단 계단 모서리(바깥 기기) */
+  .px-outer,.px-outer-in{
+    clip-path:polygon(
+      18px 0, calc(100% - 18px) 0,
+      calc(100% - 18px) 6px, calc(100% - 12px) 6px,
+      calc(100% - 12px) 12px, calc(100% - 6px) 12px,
+      calc(100% - 6px) 18px, 100% 18px,
+      100% calc(100% - 18px), calc(100% - 6px) calc(100% - 18px),
+      calc(100% - 6px) calc(100% - 12px), calc(100% - 12px) calc(100% - 12px),
+      calc(100% - 12px) calc(100% - 6px), calc(100% - 18px) calc(100% - 6px),
+      calc(100% - 18px) 100%, 18px 100%,
+      18px calc(100% - 6px), 12px calc(100% - 6px),
+      12px calc(100% - 12px), 6px calc(100% - 12px),
+      6px calc(100% - 18px), 0 calc(100% - 18px),
+      0 18px, 6px 18px, 6px 12px, 12px 12px, 12px 6px, 18px 6px
+    );
+  }
+  /* 2단 계단 모서리(베젤) */
+  .px-mid{
+    clip-path:polygon(
+      9px 0, calc(100% - 9px) 0,
+      calc(100% - 9px) 3px, calc(100% - 6px) 3px,
+      calc(100% - 6px) 6px, calc(100% - 3px) 6px,
+      calc(100% - 3px) 9px, 100% 9px,
+      100% calc(100% - 9px), calc(100% - 3px) calc(100% - 9px),
+      calc(100% - 3px) calc(100% - 6px), calc(100% - 6px) calc(100% - 6px),
+      calc(100% - 6px) calc(100% - 3px), calc(100% - 9px) calc(100% - 3px),
+      calc(100% - 9px) 100%, 9px 100%,
+      9px calc(100% - 3px), 6px calc(100% - 3px),
+      6px calc(100% - 6px), 3px calc(100% - 6px),
+      3px calc(100% - 9px), 0 calc(100% - 9px),
+      0 9px, 3px 9px, 3px 6px, 6px 6px, 6px 3px, 9px 3px
+    );
+  }
+  /* 1단 계단 모서리(액정) */
+  .px-lcd{
+    clip-path:polygon(
+      4px 0, calc(100% - 4px) 0, 100% 4px,
+      100% calc(100% - 4px), calc(100% - 4px) 100%,
+      4px 100%, 0 calc(100% - 4px), 0 4px
+    );
+  }
+  /* 작은 픽셀 컷(태그·버튼) */
+  .px-cut{clip-path:polygon(3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px),0 3px);}
 
-    /* 피처폰 상단 상태바 */
-    .phone-header {
-      background: var(--hot-pink);
-      color: #fff;
-      padding: 6px 14px;
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      border-bottom: 3px solid var(--border-dark);
-    }
+  /* ── 게임기 본체 ───────────────────────── */
+  .device{
+    width:100%; max-width:356px; padding:4px;
+    background:var(--ink);
+    filter:drop-shadow(10px 10px 0 rgba(43,27,46,.2));
+  }
+  .device-in{
+    background:linear-gradient(180deg,#fff8f0 0%,var(--body) 42%,var(--body-2) 100%);
+    padding:11px 11px 14px;
+  }
 
-    .screen-content {
-      padding: 20px 16px;
-      background-image:
-        linear-gradient(rgba(56, 228, 174, 0.15) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56, 228, 174, 0.15) 1px, transparent 1px);
-      background-size: 14px 14px; /* 모눈종이 다이어리 배경 */
-      min-height: 520px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
+  .dev-top{
+    display:flex; align-items:center; gap:6px;
+    padding:0 3px 8px; font-size:7px; letter-spacing:1.2px; color:#7d6b7b;
+  }
+  .dev-top .slot{
+    margin-left:auto; width:32px; height:8px; background:#e2d0c0;
+    box-shadow:0 0 0 2px var(--ink);
+  }
 
-    .title-box {
-      text-align: center;
-      margin-bottom: 16px;
-    }
-    .brand-tag {
-      display: inline-block;
-      background: var(--mint);
-      color: var(--border-dark);
-      font-size: 10px;
-      font-weight: 900;
-      padding: 3px 8px;
-      border-radius: 12px;
-      border: 2px solid var(--border-dark);
-      margin-bottom: 4px;
-    }
-    .main-title {
-      font-size: 18px;
-      font-weight: 900;
-      color: var(--hot-pink);
-      text-shadow: 1px 1px 0 #fff, 2px 2px 0 var(--border-dark);
-    }
-    .sub-title {
-      font-size: 11px;
-      color: #665;
-      margin-top: 2px;
-    }
+  .bezel{
+    position:relative; background:var(--ink); padding:3px;
+  }
+  .bezel-in{position:relative; background:var(--bezel); padding:12px 10px 10px;}
+  .bez-deco{position:absolute; top:4px; left:12px; display:flex; flex-direction:column; gap:2px;}
+  .bez-deco.right{left:auto; right:12px;}
+  .bez-deco i{display:block; width:20px; height:2px; background:var(--ink);}
 
-    /* 닉네임 인풋 */
-    .input-group {
-      margin-bottom: 16px;
-    }
-    .input-label {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--border-dark);
-      margin-bottom: 4px;
-      display: block;
-    }
-    .input-field {
-      width: 100%;
-      padding: 10px 12px;
-      border: 3px solid var(--border-dark);
-      border-radius: 12px;
-      background: #fff;
-      font-size: 13px;
-      font-weight: 700;
-      outline: none;
-      box-shadow: 2px 2px 0 var(--border-dark);
-    }
-    .input-field:focus {
-      border-color: var(--hot-pink);
-    }
+  .lcd-shell{position:relative; background:var(--ink); padding:3px;}
+  .lcd{
+    position:relative; background:var(--lcd); height:300px; padding:9px 9px 8px;
+    overflow:hidden; color:var(--lcd-dk);
+  }
+  .lcd::after{
+    content:""; position:absolute; inset:0; pointer-events:none; z-index:5;
+    background:repeating-linear-gradient(180deg, rgba(255,255,255,.14) 0 1px, transparent 1px 3px);
+  }
+  .powerled{
+    position:absolute; left:-7px; top:42%; width:6px; height:6px;
+    background:#ff5f9c; z-index:7; animation:blink 2.6s steps(2) infinite;
+  }
+  @keyframes blink{0%,72%{opacity:1}73%,100%{opacity:.3}}
 
-    /* 캐릭터 4인방 선택 그리드 */
-    .char-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .char-card {
-      background: #fff;
-      border: 3px solid var(--border-dark);
-      border-radius: 16px;
-      padding: 10px 8px;
-      text-align: center;
-      cursor: pointer;
-      box-shadow: 2px 2px 0 var(--border-dark);
-      transition: all 0.15s ease;
-      position: relative;
-    }
-    .char-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 3px 3px 0 var(--border-dark);
-    }
-    .char-card.active {
-      background: var(--light-pink);
-      border-color: var(--hot-pink);
-      box-shadow: 3px 3px 0 var(--hot-pink);
-    }
-    .char-icon {
-      font-size: 28px;
-      margin-bottom: 4px;
-      display: inline-block;
-    }
-    .char-name {
-      font-size: 12px;
-      font-weight: 900;
-      color: var(--border-dark);
-    }
-    .char-desc {
-      font-size: 9px;
-      color: #777;
-      margin-top: 2px;
-      line-height: 1.2;
-    }
-    .badge-cutie {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      background: var(--hot-pink);
-      color: #fff;
-      font-size: 8px;
-      padding: 1px 4px;
-      border-radius: 6px;
-      font-weight: 800;
-    }
+  .scr{position:relative; z-index:2; height:100%; display:flex; flex-direction:column;}
+  .scr[hidden]{display:none;}
 
-    /* 버튼 스타일 */
-    .btn-main {
-      width: 100%;
-      background: var(--hot-pink);
-      color: #fff;
-      border: 3px solid var(--border-dark);
-      border-radius: 16px;
-      padding: 13px;
-      font-size: 14px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 4px 0 var(--border-dark);
-      transition: all 0.1s;
-    }
-    .btn-main:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 var(--border-dark);
-    }
-    .btn-main:disabled {
-      background: #ccc;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
+  .tag{
+    align-self:flex-start; box-shadow:0 0 0 2px var(--lcd-dk);
+    padding:1px 5px; font-size:8px; letter-spacing:1.6px; background:rgba(255,255,255,.45);
+  }
+  .hdr{
+    display:flex; align-items:center; gap:5px; font-size:10.5px; letter-spacing:.5px;
+    padding-bottom:4px; border-bottom:2px dotted rgba(34,48,26,.5);
+  }
+  .hdr .cut{margin-left:auto; font-size:7px; letter-spacing:1.2px; background:var(--lcd-dk); color:var(--lcd); padding:1px 4px;}
 
-    /* 룰렛 화면 컨테이너 (처음엔 숨김) */
-    #rouletteScreen {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
-    .roulette-box {
-      position: relative;
-      width: 250px;
-      height: 250px;
-      margin: 15px auto;
-    }
-    canvas#rouletteCanvas {
-      width: 250px;
-      height: 250px;
-      border-radius: 50%;
-      border: 4px solid var(--border-dark);
-      box-shadow: 0 4px 0 var(--border-dark);
-    }
-    .pointer {
-      position: absolute;
-      top: -12px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 0;
-      height: 0;
-      border-left: 12px solid transparent;
-      border-right: 12px solid transparent;
-      border-top: 22px solid var(--border-dark);
-      z-index: 10;
-    }
+  /* 타이틀 */
+  #scr-title h1{font-size:17px; line-height:1.5; letter-spacing:-.2px; margin:9px 0 6px;}
+  #scr-title h1 span{display:block;}
+  .sub{font-size:11px; line-height:1.6; color:var(--lcd-mid);}
+  .titleart{display:flex; justify-content:center; align-items:flex-end; gap:3px; margin:14px 0 0; width:100%;}
+  .titleart .sprite{width:36px; height:36px; display:block;}
+  .titleart .sprite:nth-child(2){margin-bottom:5px;}
+  .titleart .sprite:nth-child(3){margin-bottom:1px;}
+  .titleart .sprite:nth-child(4){margin-bottom:6px;}
+  .cap-note{font-size:10.5px; color:var(--lcd-mid); margin-top:9px;}
+  .titlecap{display:flex; justify-content:center; margin-top:auto; padding-bottom:8px;}
+  .titlecap .capmini{width:52px; height:52px; position:relative;}
+  .titlecap .capmini svg{position:absolute; width:52px; height:52px; left:0;}
+  .titlecap .capmini .t{top:0;}
+  .titlecap .capmini .bm{bottom:0;}
+  .press{
+    margin-top:auto; align-self:center; font-size:12px; letter-spacing:1.5px;
+    padding:3px 8px; box-shadow:0 0 0 2px var(--lcd-dk); background:rgba(255,255,255,.45);
+    animation:blink 1.1s steps(2) infinite;
+  }
 
-    /* 팝업 모달 (당첨 쿠폰) */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.6);
-      justify-content: center;
-      align-items: center;
-      z-index: 999;
-      padding: 20px;
-    }
-    .modal-content {
-      background: var(--bg-cream);
-      border: 4px solid var(--border-dark);
-      border-radius: 24px;
-      padding: 22px 18px;
-      width: 100%;
-      max-width: 320px;
-      text-align: center;
-      box-shadow: 0 8px 0 var(--border-dark);
-      animation: popIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
-    }
-    @keyframes popIn {
-      from { transform: scale(0.8); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
-    }
-    .coupon-code-box {
-      background: #fff;
-      border: 2px dashed var(--hot-pink);
-      border-radius: 12px;
-      padding: 10px;
-      margin: 12px 0;
-      font-size: 16px;
-      font-weight: 900;
-      color: var(--hot-pink);
-      letter-spacing: 1px;
-    }
-  </style>
+  /* 선택 */
+  .party{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:7px;}
+  .mon{
+    display:flex; align-items:center; gap:5px; text-align:left;
+    background:rgba(255,255,255,.34); box-shadow:0 0 0 2px rgba(34,48,26,.55);
+    padding:4px 5px; cursor:pointer; min-height:44px; border:0;
+  }
+  .mon .sprite{width:30px; height:30px; display:block; flex:none;}
+  .mon .nm{font-size:10.5px; letter-spacing:.2px; line-height:1.3;}
+  .mon .en{display:block; font-size:7px; letter-spacing:1.2px; color:var(--lcd-mid);}
+  .mon .cur{display:none; font-size:8px;}
+  .mon[aria-pressed="true"]{background:var(--lcd-dk); color:var(--lcd); box-shadow:0 0 0 2px var(--lcd-dk), 3px 3px 0 rgba(34,48,26,.3);}
+  .mon[aria-pressed="true"] .en{color:#a8c184;}
+  .mon[aria-pressed="true"] .cur{display:inline;color:var(--butter);}
+  .mon:focus-visible{outline:2px solid var(--pink-dk); outline-offset:2px;}
+
+  .nameline{display:flex; align-items:center; gap:5px; margin-top:8px;}
+  .nameline .lab{font-size:8px; letter-spacing:1.4px;}
+  .nameline input{
+    flex:1; min-width:0; font-family:inherit; font-size:11px; color:var(--lcd-dk);
+    background:rgba(255,255,255,.62); border:0; box-shadow:0 0 0 2px var(--lcd-dk);
+    padding:4px 6px; outline:none; -webkit-appearance:none; appearance:none; border-radius:0;
+  }
+  .nameline input::placeholder{color:#6c7a52; font-size:10px;}
+  .nameline input:focus{background:#fff;}
+  .hint{font-size:9.5px; letter-spacing:.2px; color:var(--lcd-mid); margin-top:6px; line-height:1.5;}
+  .hint.err{color:var(--pink-dk);}
+
+  /* 가챠 */
+  #scr-gacha{align-items:center;}
+  .gstage{position:relative; width:120px; height:118px; display:flex; align-items:flex-end; justify-content:center;}
+  .cap{position:relative; width:76px; height:76px;}
+  .cap svg{display:block; width:76px; height:76px; position:absolute; left:0;}
+  .cap .cap-top{top:0; transform-origin:50% 60%;}
+  .cap .cap-bottom{bottom:0; transform-origin:50% 40%;}
+  .cap.drop{animation:dropbounce .8s ease-out 1;}
+  .cap.shake{animation:wob .16s steps(2) infinite alternate;}
+  .cap.open .cap-top{transform:translate(-22px,-30px) rotate(-26deg); transition:transform .32s steps(4);}
+  .cap.open .cap-bottom{transform:translate(20px,28px) rotate(18deg); transition:transform .32s steps(4);}
+  @keyframes dropbounce{
+    0%{transform:translateY(-130px)}
+    52%{transform:translateY(0)}
+    64%{transform:translateY(-26px)}
+    76%{transform:translateY(0)}
+    86%{transform:translateY(-11px)}
+    94%,100%{transform:translateY(0)}
+  }
+  @keyframes wob{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+  .flash{position:absolute; inset:0; background:#fffdf2; opacity:0; pointer-events:none; transition:opacity .12s steps(2);}
+  .flash.on{opacity:.95;}
+  .gtxt{margin-top:12px; font-size:9.5px; letter-spacing:1px; color:var(--lcd-mid); text-align:center;}
+  .gdots{display:flex; gap:4px; margin-top:7px;}
+  .gdots i{width:6px; height:6px; background:rgba(34,48,26,.25);}
+  .gdots i.on{background:var(--lcd-dk);}
+
+  /* 결과 */
+  .res-top{display:flex; align-items:center; gap:7px; margin-top:8px;}
+  .res-top .sprite{width:34px; height:34px; flex:none;}
+  .pct{font-size:30px; line-height:1;}
+  .pct small{font-size:12px;}
+  .res-word{font-size:8.5px; letter-spacing:1.2px; color:var(--lcd-mid); margin-top:2px;}
+  .winsub{font-size:9px; color:var(--lcd-mid); margin-top:5px;}
+  .codewrap{display:flex; align-items:center; margin-top:8px; background:rgba(255,255,255,.65); box-shadow:0 0 0 2px var(--lcd-dk); padding:6px 6px;}
+  .code{font-size:14px; letter-spacing:1.6px; color:var(--pink-dk); user-select:all; -webkit-user-select:all; flex:1; text-align:center;}
+  .lcdbtn{
+    margin-top:7px; width:100%; font-size:10px; letter-spacing:1.2px;
+    background:var(--lcd-dk); color:var(--lcd); border:0; box-shadow:3px 3px 0 rgba(34,48,26,.35);
+    padding:6px 4px; cursor:pointer;
+  }
+  .lcdbtn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 rgba(34,48,26,.35);}
+  .tiny{font-size:8.5px; line-height:1.6; color:var(--lcd-mid); margin-top:6px; letter-spacing:.1px;}
+  .tinydim{font-size:8px; color:#6d7b54; margin-top:auto; padding-top:5px; letter-spacing:.2px;}
+  .shoplink{color:var(--lcd-dk); text-decoration:underline; text-underline-offset:2px;}
+
+  /* ── 조작부 ───────────────────────────── */
+  .controls{display:flex; align-items:flex-start; justify-content:space-between; padding:16px 4px 0;}
+
+  .dpad{position:relative; width:80px; height:80px;}
+  .dpad svg.dpadart{width:80px; height:80px; display:block;}
+  .dpad button{
+    position:absolute; width:26px; height:26px; background:transparent; border:0; padding:0;
+    cursor:pointer;
+  }
+  .dpad button:active{background:rgba(43,27,46,.16);}
+  .dpad .dpu{left:27px; top:0;}
+  .dpad .dpl{left:0; top:27px;}
+  .dpad .dpr{right:0; top:27px;}
+  .dpad .dpd{left:27px; bottom:0;}
+
+  .ab{position:relative; width:104px; height:82px;}
+  .rbtn{
+    position:absolute; background:none; border:0; padding:0; cursor:pointer;
+    width:38px; height:38px;
+  }
+  .rbtn svg{display:block; width:100%; height:100%;}
+  .rbtn span{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:12px; color:var(--ink); pointer-events:none;
+  }
+  .rbtn:active{transform:translateY(2px);}
+  .rbtn.a{width:42px; height:42px; right:0; top:0;}
+  .rbtn.a span{font-size:13px;}
+  .rbtn.b{left:2px; bottom:2px;}
+  .rlabel{position:absolute; font-size:7px; letter-spacing:1px; color:#8a7788;}
+  .rlabel.b{left:12px; bottom:-9px;}
+  .rlabel.a{right:12px; top:-10px;}
+
+  .bottom{display:flex; align-items:flex-end; justify-content:space-between; padding:14px 6px 0;}
+  .ss{display:flex; gap:8px;}
+  .ss button{
+    width:54px; height:15px; background:#e2d0c0; border:0;
+    box-shadow:0 0 0 2px var(--ink), 0 3px 0 rgba(43,27,46,.22);
+    font-size:6.5px; letter-spacing:.8px; color:#5d4d5c; cursor:pointer; padding:0;
+  }
+  .ss button:active{transform:translateY(2px); box-shadow:0 0 0 2px var(--ink);}
+  .grille svg{width:48px; height:30px; display:block; opacity:.5;}
+
+  .brandline{text-align:center; font-size:7.5px; letter-spacing:2px; color:#a1899b; margin-top:10px;}
+</style>
 </head>
 <body>
 
-<div class="phone-frame">
-  <!-- 상단바 -->
-  <div class="phone-header">
-    <span>BOSSA 📶</span>
-    <span>WELCOME CUTIE!</span>
-    <span>🔋 99%</span>
-  </div>
+<div class="device px-outer">
+  <div class="device-in px-outer-in">
+    <div class="dev-top">
+      <span>DOT MATRIX WITH STEREO SOUND</span>
+      <span class="slot px-cut" aria-hidden="true"></span>
+    </div>
 
-  <!-- STEP 1: 캐릭터 & 닉네임 선택 화면 -->
-  <div class="screen-content" id="onboardingScreen">
-    <div>
-      <div class="title-box">
-        <span class="brand-tag">ARCHIVE BOSSAHOUSE</span>
-        <h1 class="main-title">아카보사에 오신 걸 환영해요!</h1>
-        <p class="sub-title">함께할 파트너 캐릭터를 고르고 룰렛을 돌려보세요 💖</p>
-      </div>
+    <div class="bezel px-mid">
+      <div class="bezel-in px-mid">
+        <div class="bez-deco" aria-hidden="true"><i></i><i></i></div>
+        <div class="bez-deco right" aria-hidden="true"><i></i><i></i></div>
 
-      <div class="input-group">
-        <label class="input-label" for="nickInput">🏷️ 닉네임 설정</label>
-        <input type="text" id="nickInput" class="input-field" placeholder="예: 힙스터지연 (최대 8자)" maxlength="8">
-      </div>
+        <div class="lcd-shell px-lcd">
+          <span class="powerled" aria-hidden="true"></span>
+          <div class="lcd px-lcd">
 
-      <div class="input-group">
-        <label class="input-label">🧸 파트너 캐릭터 선택 (Cutie 등급 혜택 🍼)</label>
-        <div class="char-grid">
-          <!-- 1. 아카 -->
-          <div class="char-card active" data-id="aka" onclick="selectChar(this, '아카')">
-            <span class="badge-cutie">쪽쪽이 앙! 🍼</span>
-            <div class="char-icon">🎵</div>
-            <div class="char-name">아카 (Aka)</div>
-            <div class="char-desc">진분홍 아기 음표</div>
-          </div>
-          <!-- 2. 이브 -->
-          <div class="char-card" data-id="eve" onclick="selectChar(this, '이브')">
-            <span class="badge-cutie">쪽쪽이 앙! 🍼</span>
-            <div class="char-icon">🍏</div>
-            <div class="char-name">이브 (Eve)</div>
-            <div class="char-desc">주근깨 민트 사과</div>
-          </div>
-          <!-- 3. 보사 -->
-          <div class="char-card" data-id="bossa" onclick="selectChar(this, '보사')">
-            <span class="badge-cutie">쪽쪽이 앙! 🍼</span>
-            <div class="char-icon">🍄</div>
-            <div class="char-name">보사 (Bossa)</div>
-            <div class="char-desc">별 모자 쓴 멋쟁이</div>
-          </div>
-          <!-- 4. 하우스 -->
-          <div class="char-card" data-id="house" onclick="selectChar(this, '하우스')">
-            <span class="badge-cutie">쪽쪽이 앙! 🍼</span>
-            <div class="char-icon">🐌</div>
-            <div class="char-name">하우스 (House)</div>
-            <div class="char-desc">집 지고 달리는 달팽이</div>
+            <!-- 타이틀 -->
+            <div class="scr" id="scr-title">
+              <span class="tag">WELCOME GIFT</span>
+              <h1><span>아카보사하우스에</span><span>오신 걸 환영합니다!</span></h1>
+              <p class="sub">가챠를 돌리려면 A버튼을 누르세요.</p>
+        <p class="cap-note">빈티지 한 점, 운 한 점.</p>
+              <div class="titleart" aria-hidden="true">
+                <svg class="sprite aka" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="9" y="0" width="6" height="1" fill="#1a1420"/><rect x="8" y="1" width="1" height="1" fill="#1a1420"/><rect x="9" y="1" width="6" height="1" fill="#ff2f92"/><rect x="15" y="1" width="1" height="1" fill="#1a1420"/><rect x="7" y="2" width="1" height="1" fill="#1a1420"/><rect x="8" y="2" width="7" height="1" fill="#ff2f92"/><rect x="15" y="2" width="1" height="1" fill="#1a1420"/><rect x="7" y="3" width="1" height="1" fill="#1a1420"/><rect x="8" y="3" width="4" height="1" fill="#ff2f92"/><rect x="12" y="3" width="3" height="1" fill="#1a1420"/><rect x="7" y="4" width="1" height="1" fill="#1a1420"/><rect x="8" y="4" width="4" height="1" fill="#ff2f92"/><rect x="12" y="4" width="1" height="1" fill="#1a1420"/><rect x="7" y="5" width="1" height="1" fill="#1a1420"/><rect x="8" y="5" width="4" height="1" fill="#ff2f92"/><rect x="12" y="5" width="1" height="1" fill="#1a1420"/><rect x="7" y="6" width="1" height="1" fill="#1a1420"/><rect x="8" y="6" width="2" height="1" fill="#ff2f92"/><rect x="10" y="6" width="2" height="1" fill="#1a1420"/><rect x="3" y="7" width="3" height="1" fill="#1a1420"/><rect x="7" y="7" width="1" height="1" fill="#1a1420"/><rect x="8" y="7" width="2" height="1" fill="#ff2f92"/><rect x="10" y="7" width="1" height="1" fill="#1a1420"/><rect x="2" y="8" width="1" height="1" fill="#1a1420"/><rect x="3" y="8" width="3" height="1" fill="#ff2f92"/><rect x="6" y="8" width="2" height="1" fill="#1a1420"/><rect x="8" y="8" width="2" height="1" fill="#ff2f92"/><rect x="10" y="8" width="1" height="1" fill="#1a1420"/><rect x="1" y="9" width="1" height="1" fill="#1a1420"/><rect x="2" y="9" width="1" height="1" fill="#ffaad0"/><rect x="3" y="9" width="4" height="1" fill="#ff2f92"/><rect x="7" y="9" width="1" height="1" fill="#1a1420"/><rect x="8" y="9" width="2" height="1" fill="#ff2f92"/><rect x="10" y="9" width="1" height="1" fill="#1a1420"/><rect x="0" y="10" width="1" height="1" fill="#1a1420"/><rect x="1" y="10" width="1" height="1" fill="#ffaad0"/><rect x="2" y="10" width="2" height="1" fill="#ffffff"/><rect x="4" y="10" width="1" height="1" fill="#ff2f92"/><rect x="5" y="10" width="2" height="1" fill="#ffffff"/><rect x="7" y="10" width="1" height="1" fill="#ff2f92"/><rect x="8" y="10" width="2" height="1" fill="#1a1420"/><rect x="0" y="11" width="1" height="1" fill="#1a1420"/><rect x="1" y="11" width="1" height="1" fill="#ff2f92"/><rect x="2" y="11" width="1" height="1" fill="#1a1420"/><rect x="3" y="11" width="1" height="1" fill="#ffffff"/><rect x="4" y="11" width="1" height="1" fill="#ff2f92"/><rect x="5" y="11" width="1" height="1" fill="#1a1420"/><rect x="6" y="11" width="1" height="1" fill="#ffffff"/><rect x="7" y="11" width="1" height="1" fill="#ff2f92"/><rect x="8" y="11" width="1" height="1" fill="#1a1420"/><rect x="0" y="12" width="1" height="1" fill="#1a1420"/><rect x="1" y="12" width="7" height="1" fill="#ff2f92"/><rect x="8" y="12" width="1" height="1" fill="#1a1420"/><rect x="1" y="13" width="1" height="1" fill="#1a1420"/><rect x="2" y="13" width="2" height="1" fill="#ff2f92"/><rect x="4" y="13" width="1" height="1" fill="#cb1264"/><rect x="5" y="13" width="2" height="1" fill="#ff2f92"/><rect x="7" y="13" width="1" height="1" fill="#1a1420"/><rect x="2" y="14" width="1" height="1" fill="#1a1420"/><rect x="3" y="14" width="3" height="1" fill="#ff2f92"/><rect x="6" y="14" width="1" height="1" fill="#1a1420"/><rect x="3" y="15" width="3" height="1" fill="#1a1420"/></svg><svg class="sprite eve" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="0" width="2" height="1" fill="#1a1420"/><rect x="6" y="1" width="1" height="1" fill="#1a1420"/><rect x="7" y="1" width="2" height="1" fill="#78482e"/><rect x="9" y="1" width="5" height="1" fill="#1a1420"/><rect x="6" y="2" width="1" height="1" fill="#1a1420"/><rect x="7" y="2" width="2" height="1" fill="#78482e"/><rect x="9" y="2" width="5" height="1" fill="#2ca86a"/><rect x="14" y="2" width="1" height="1" fill="#1a1420"/><rect x="5" y="3" width="1" height="1" fill="#1a1420"/><rect x="7" y="3" width="2" height="1" fill="#1a1420"/><rect x="9" y="3" width="5" height="1" fill="#2ca86a"/><rect x="14" y="3" width="1" height="1" fill="#1a1420"/><rect x="3" y="4" width="2" height="1" fill="#1a1420"/><rect x="5" y="4" width="1" height="1" fill="#3ae2b0"/><rect x="6" y="4" width="1" height="1" fill="#1a1420"/><rect x="9" y="4" width="1" height="1" fill="#1a1420"/><rect x="10" y="4" width="1" height="1" fill="#3ae2b0"/><rect x="11" y="4" width="3" height="1" fill="#1a1420"/><rect x="2" y="5" width="1" height="1" fill="#1a1420"/><rect x="3" y="5" width="1" height="1" fill="#baffec"/><rect x="4" y="5" width="3" height="1" fill="#3ae2b0"/><rect x="7" y="5" width="2" height="1" fill="#1a1420"/><rect x="9" y="5" width="4" height="1" fill="#3ae2b0"/><rect x="13" y="5" width="1" height="1" fill="#1a1420"/><rect x="1" y="6" width="1" height="1" fill="#1a1420"/><rect x="2" y="6" width="1" height="1" fill="#baffec"/><rect x="3" y="6" width="11" height="1" fill="#3ae2b0"/><rect x="14" y="6" width="1" height="1" fill="#1a1420"/><rect x="1" y="7" width="1" height="1" fill="#1a1420"/><rect x="2" y="7" width="2" height="1" fill="#3ae2b0"/><rect x="4" y="7" width="1" height="1" fill="#ffffff"/><rect x="5" y="7" width="1" height="1" fill="#1a1420"/><rect x="6" y="7" width="3" height="1" fill="#3ae2b0"/><rect x="9" y="7" width="1" height="1" fill="#ffffff"/><rect x="10" y="7" width="1" height="1" fill="#1a1420"/><rect x="11" y="7" width="3" height="1" fill="#3ae2b0"/><rect x="14" y="7" width="1" height="1" fill="#1a1420"/><rect x="0" y="8" width="1" height="1" fill="#1a1420"/><rect x="1" y="8" width="3" height="1" fill="#3ae2b0"/><rect x="4" y="8" width="2" height="1" fill="#ffffff"/><rect x="6" y="8" width="3" height="1" fill="#3ae2b0"/><rect x="9" y="8" width="2" height="1" fill="#ffffff"/><rect x="11" y="8" width="4" height="1" fill="#3ae2b0"/><rect x="15" y="8" width="1" height="1" fill="#1a1420"/><rect x="0" y="9" width="1" height="1" fill="#1a1420"/><rect x="1" y="9" width="14" height="1" fill="#3ae2b0"/><rect x="15" y="9" width="1" height="1" fill="#1a1420"/><rect x="0" y="10" width="1" height="1" fill="#1a1420"/><rect x="1" y="10" width="1" height="1" fill="#3ae2b0"/><rect x="2" y="10" width="1" height="1" fill="#169e76"/><rect x="3" y="10" width="9" height="1" fill="#3ae2b0"/><rect x="12" y="10" width="1" height="1" fill="#169e76"/><rect x="13" y="10" width="2" height="1" fill="#3ae2b0"/><rect x="15" y="10" width="1" height="1" fill="#1a1420"/><rect x="1" y="11" width="1" height="1" fill="#1a1420"/><rect x="2" y="11" width="1" height="1" fill="#3ae2b0"/><rect x="3" y="11" width="1" height="1" fill="#169e76"/><rect x="4" y="11" width="3" height="1" fill="#3ae2b0"/><rect x="7" y="11" width="2" height="1" fill="#169e76"/><rect x="9" y="11" width="2" height="1" fill="#3ae2b0"/><rect x="11" y="11" width="1" height="1" fill="#169e76"/><rect x="12" y="11" width="2" height="1" fill="#3ae2b0"/><rect x="14" y="11" width="1" height="1" fill="#1a1420"/><rect x="1" y="12" width="1" height="1" fill="#1a1420"/><rect x="2" y="12" width="3" height="1" fill="#3ae2b0"/><rect x="5" y="12" width="1" height="1" fill="#169e76"/><rect x="6" y="12" width="3" height="1" fill="#3ae2b0"/><rect x="9" y="12" width="1" height="1" fill="#169e76"/><rect x="10" y="12" width="4" height="1" fill="#3ae2b0"/><rect x="14" y="12" width="1" height="1" fill="#1a1420"/><rect x="2" y="13" width="1" height="1" fill="#1a1420"/><rect x="3" y="13" width="10" height="1" fill="#3ae2b0"/><rect x="13" y="13" width="1" height="1" fill="#1a1420"/><rect x="3" y="14" width="2" height="1" fill="#1a1420"/><rect x="5" y="14" width="6" height="1" fill="#3ae2b0"/><rect x="11" y="14" width="2" height="1" fill="#1a1420"/><rect x="5" y="15" width="6" height="1" fill="#1a1420"/></svg><svg class="sprite bossa" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="0" width="1" height="1" fill="#1a1420"/><rect x="8" y="0" width="1" height="1" fill="#ffce3c"/><rect x="9" y="0" width="1" height="1" fill="#1a1420"/><rect x="6" y="1" width="1" height="1" fill="#1a1420"/><rect x="7" y="1" width="3" height="1" fill="#ffce3c"/><rect x="10" y="1" width="1" height="1" fill="#1a1420"/><rect x="5" y="2" width="1" height="1" fill="#1a1420"/><rect x="6" y="2" width="5" height="1" fill="#ffce3c"/><rect x="11" y="2" width="1" height="1" fill="#1a1420"/><rect x="4" y="3" width="3" height="1" fill="#1a1420"/><rect x="7" y="3" width="3" height="1" fill="#ffce3c"/><rect x="10" y="3" width="2" height="1" fill="#1a1420"/><rect x="3" y="4" width="1" height="1" fill="#1a1420"/><rect x="4" y="4" width="1" height="1" fill="#fadebc"/><rect x="5" y="4" width="6" height="1" fill="#683626"/><rect x="11" y="4" width="1" height="1" fill="#fadebc"/><rect x="12" y="4" width="1" height="1" fill="#1a1420"/><rect x="3" y="5" width="1" height="1" fill="#1a1420"/><rect x="4" y="5" width="8" height="1" fill="#fadebc"/><rect x="12" y="5" width="1" height="1" fill="#1a1420"/><rect x="3" y="6" width="1" height="1" fill="#1a1420"/><rect x="4" y="6" width="8" height="1" fill="#fadebc"/><rect x="12" y="6" width="1" height="1" fill="#1a1420"/><rect x="3" y="7" width="1" height="1" fill="#1a1420"/><rect x="4" y="7" width="8" height="1" fill="#fadebc"/><rect x="12" y="7" width="1" height="1" fill="#1a1420"/><rect x="2" y="8" width="1" height="1" fill="#1a1420"/><rect x="3" y="8" width="1" height="1" fill="#fadebc"/><rect x="4" y="8" width="2" height="1" fill="#ffffff"/><rect x="6" y="8" width="3" height="1" fill="#fadebc"/><rect x="9" y="8" width="2" height="1" fill="#ffffff"/><rect x="11" y="8" width="2" height="1" fill="#fadebc"/><rect x="13" y="8" width="1" height="1" fill="#1a1420"/><rect x="2" y="9" width="1" height="1" fill="#1a1420"/><rect x="3" y="9" width="1" height="1" fill="#fadebc"/><rect x="4" y="9" width="1" height="1" fill="#ffffff"/><rect x="5" y="9" width="1" height="1" fill="#1a1420"/><rect x="6" y="9" width="3" height="1" fill="#fadebc"/><rect x="9" y="9" width="1" height="1" fill="#ffffff"/><rect x="10" y="9" width="1" height="1" fill="#1a1420"/><rect x="11" y="9" width="2" height="1" fill="#fadebc"/><rect x="13" y="9" width="1" height="1" fill="#1a1420"/><rect x="2" y="10" width="1" height="1" fill="#1a1420"/><rect x="3" y="10" width="3" height="1" fill="#fadebc"/><rect x="6" y="10" width="1" height="1" fill="#1a1420"/><rect x="7" y="10" width="2" height="1" fill="#fadebc"/><rect x="9" y="10" width="1" height="1" fill="#1a1420"/><rect x="10" y="10" width="3" height="1" fill="#fadebc"/><rect x="13" y="10" width="1" height="1" fill="#1a1420"/><rect x="2" y="11" width="1" height="1" fill="#1a1420"/><rect x="3" y="11" width="1" height="1" fill="#ff9ebe"/><rect x="4" y="11" width="3" height="1" fill="#fadebc"/><rect x="7" y="11" width="2" height="1" fill="#1a1420"/><rect x="9" y="11" width="2" height="1" fill="#fadebc"/><rect x="11" y="11" width="1" height="1" fill="#ff9ebe"/><rect x="12" y="11" width="1" height="1" fill="#fadebc"/><rect x="13" y="11" width="1" height="1" fill="#1a1420"/><rect x="3" y="12" width="1" height="1" fill="#1a1420"/><rect x="4" y="12" width="8" height="1" fill="#fadebc"/><rect x="12" y="12" width="1" height="1" fill="#1a1420"/><rect x="4" y="13" width="2" height="1" fill="#1a1420"/><rect x="6" y="13" width="4" height="1" fill="#fadebc"/><rect x="10" y="13" width="2" height="1" fill="#1a1420"/><rect x="6" y="14" width="4" height="1" fill="#1a1420"/></svg><svg class="sprite house" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="9" y="1" width="1" height="1" fill="#1a1420"/><rect x="8" y="2" width="1" height="1" fill="#1a1420"/><rect x="9" y="2" width="1" height="1" fill="#cb1264"/><rect x="10" y="2" width="1" height="1" fill="#1a1420"/><rect x="8" y="3" width="1" height="1" fill="#1a1420"/><rect x="9" y="3" width="2" height="1" fill="#cb1264"/><rect x="11" y="3" width="1" height="1" fill="#1a1420"/><rect x="4" y="4" width="1" height="1" fill="#1a1420"/><rect x="8" y="4" width="1" height="1" fill="#1a1420"/><rect x="9" y="4" width="3" height="1" fill="#cb1264"/><rect x="12" y="4" width="2" height="1" fill="#1a1420"/><rect x="1" y="5" width="1" height="1" fill="#1a1420"/><rect x="3" y="5" width="3" height="1" fill="#1a1420"/><rect x="8" y="5" width="1" height="1" fill="#1a1420"/><rect x="9" y="5" width="5" height="1" fill="#cb1264"/><rect x="14" y="5" width="1" height="1" fill="#1a1420"/><rect x="0" y="6" width="4" height="1" fill="#1a1420"/><rect x="4" y="6" width="1" height="1" fill="#3ae2b0"/><rect x="5" y="6" width="1" height="1" fill="#1a1420"/><rect x="8" y="6" width="1" height="1" fill="#1a1420"/><rect x="9" y="6" width="6" height="1" fill="#cb1264"/><rect x="15" y="6" width="1" height="1" fill="#1a1420"/><rect x="0" y="7" width="1" height="1" fill="#1a1420"/><rect x="1" y="7" width="1" height="1" fill="#3ae2b0"/><rect x="2" y="7" width="2" height="1" fill="#1a1420"/><rect x="4" y="7" width="1" height="1" fill="#3ae2b0"/><rect x="5" y="7" width="1" height="1" fill="#1a1420"/><rect x="8" y="7" width="1" height="1" fill="#1a1420"/><rect x="9" y="7" width="6" height="1" fill="#ff2f92"/><rect x="15" y="7" width="1" height="1" fill="#cb1264"/><rect x="0" y="8" width="1" height="1" fill="#1a1420"/><rect x="1" y="8" width="1" height="1" fill="#3ae2b0"/><rect x="2" y="8" width="2" height="1" fill="#1a1420"/><rect x="4" y="8" width="1" height="1" fill="#3ae2b0"/><rect x="5" y="8" width="4" height="1" fill="#1a1420"/><rect x="9" y="8" width="2" height="1" fill="#ff2f92"/><rect x="11" y="8" width="2" height="1" fill="#fff6dc"/><rect x="13" y="8" width="2" height="1" fill="#ff2f92"/><rect x="15" y="8" width="1" height="1" fill="#1a1420"/><rect x="0" y="9" width="1" height="1" fill="#1a1420"/><rect x="1" y="9" width="1" height="1" fill="#3ae2b0"/><rect x="2" y="9" width="2" height="1" fill="#1a1420"/><rect x="4" y="9" width="1" height="1" fill="#3ae2b0"/><rect x="5" y="9" width="1" height="1" fill="#1a1420"/><rect x="6" y="9" width="3" height="1" fill="#3ae2b0"/><rect x="9" y="9" width="2" height="1" fill="#ff2f92"/><rect x="11" y="9" width="2" height="1" fill="#fff6dc"/><rect x="13" y="9" width="2" height="1" fill="#ff2f92"/><rect x="15" y="9" width="1" height="1" fill="#1a1420"/><rect x="0" y="10" width="1" height="1" fill="#1a1420"/><rect x="1" y="10" width="1" height="1" fill="#3ae2b0"/><rect x="2" y="10" width="1" height="1" fill="#1a1420"/><rect x="3" y="10" width="6" height="1" fill="#3ae2b0"/><rect x="9" y="10" width="6" height="1" fill="#ff2f92"/><rect x="15" y="10" width="1" height="1" fill="#1a1420"/><rect x="0" y="11" width="1" height="1" fill="#1a1420"/><rect x="1" y="11" width="10" height="1" fill="#3ae2b0"/><rect x="11" y="11" width="4" height="1" fill="#ff2f92"/><rect x="15" y="11" width="1" height="1" fill="#1a1420"/><rect x="0" y="12" width="12" height="1" fill="#3ae2b0"/><rect x="12" y="12" width="3" height="1" fill="#1a1420"/><rect x="0" y="13" width="1" height="1" fill="#169e76"/><rect x="1" y="13" width="11" height="1" fill="#3ae2b0"/><rect x="12" y="13" width="1" height="1" fill="#1a1420"/><rect x="0" y="14" width="1" height="1" fill="#1a1420"/><rect x="1" y="14" width="1" height="1" fill="#169e76"/><rect x="2" y="14" width="9" height="1" fill="#3ae2b0"/><rect x="11" y="14" width="1" height="1" fill="#1a1420"/><rect x="1" y="15" width="2" height="1" fill="#1a1420"/><rect x="3" y="15" width="6" height="1" fill="#3ae2b0"/><rect x="9" y="15" width="2" height="1" fill="#1a1420"/></svg>
+              </div>
+              <div class="titlecap" aria-hidden="true"><span class="capmini"><span class="bm"><svg class="sprite cap-bottom" viewBox="0 0 22 22" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="10" width="20" height="1" fill="#2b1b2e"/><rect x="0" y="11" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="11" width="2" height="1" fill="#fff5e6"/><rect x="3" y="11" width="16" height="1" fill="#e26096"/><rect x="19" y="11" width="2" height="1" fill="#fff5e6"/><rect x="21" y="11" width="1" height="1" fill="#2b1b2e"/><rect x="0" y="12" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="12" width="20" height="1" fill="#fff5e6"/><rect x="21" y="12" width="1" height="1" fill="#2b1b2e"/><rect x="0" y="13" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="13" width="20" height="1" fill="#fff5e6"/><rect x="21" y="13" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="14" width="1" height="1" fill="#2b1b2e"/><rect x="2" y="14" width="18" height="1" fill="#fff5e6"/><rect x="20" y="14" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="15" width="1" height="1" fill="#2b1b2e"/><rect x="2" y="15" width="18" height="1" fill="#fff5e6"/><rect x="20" y="15" width="1" height="1" fill="#2b1b2e"/><rect x="2" y="16" width="1" height="1" fill="#2b1b2e"/><rect x="3" y="16" width="16" height="1" fill="#fff5e6"/><rect x="19" y="16" width="1" height="1" fill="#2b1b2e"/><rect x="3" y="17" width="1" height="1" fill="#2b1b2e"/><rect x="4" y="17" width="14" height="1" fill="#fff5e6"/><rect x="18" y="17" width="1" height="1" fill="#2b1b2e"/><rect x="4" y="18" width="1" height="1" fill="#2b1b2e"/><rect x="5" y="18" width="12" height="1" fill="#fff5e6"/><rect x="17" y="18" width="1" height="1" fill="#2b1b2e"/><rect x="5" y="19" width="1" height="1" fill="#2b1b2e"/><rect x="6" y="19" width="10" height="1" fill="#fff5e6"/><rect x="16" y="19" width="1" height="1" fill="#2b1b2e"/><rect x="6" y="20" width="2" height="1" fill="#2b1b2e"/><rect x="8" y="20" width="6" height="1" fill="#fff5e6"/><rect x="14" y="20" width="2" height="1" fill="#2b1b2e"/><rect x="8" y="21" width="6" height="1" fill="#2b1b2e"/></svg></span><span class="t"><svg class="sprite cap-top" viewBox="0 0 22 22" shape-rendering="crispEdges" aria-hidden="true"><rect x="8" y="0" width="6" height="1" fill="#2b1b2e"/><rect x="6" y="1" width="2" height="1" fill="#2b1b2e"/><rect x="8" y="1" width="6" height="1" fill="#ff96c4"/><rect x="14" y="1" width="2" height="1" fill="#2b1b2e"/><rect x="5" y="2" width="1" height="1" fill="#2b1b2e"/><rect x="6" y="2" width="10" height="1" fill="#ff96c4"/><rect x="16" y="2" width="1" height="1" fill="#2b1b2e"/><rect x="4" y="3" width="1" height="1" fill="#2b1b2e"/><rect x="5" y="3" width="12" height="1" fill="#ff96c4"/><rect x="17" y="3" width="1" height="1" fill="#2b1b2e"/><rect x="3" y="4" width="1" height="1" fill="#2b1b2e"/><rect x="4" y="4" width="14" height="1" fill="#ff96c4"/><rect x="18" y="4" width="1" height="1" fill="#2b1b2e"/><rect x="2" y="5" width="1" height="1" fill="#2b1b2e"/><rect x="3" y="5" width="3" height="1" fill="#ff96c4"/><rect x="6" y="5" width="2" height="1" fill="#ffffff"/><rect x="8" y="5" width="11" height="1" fill="#ff96c4"/><rect x="19" y="5" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="6" width="1" height="1" fill="#2b1b2e"/><rect x="2" y="6" width="3" height="1" fill="#ff96c4"/><rect x="5" y="6" width="2" height="1" fill="#ffffff"/><rect x="7" y="6" width="13" height="1" fill="#ff96c4"/><rect x="20" y="6" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="7" width="1" height="1" fill="#2b1b2e"/><rect x="2" y="7" width="18" height="1" fill="#ff96c4"/><rect x="20" y="7" width="1" height="1" fill="#2b1b2e"/><rect x="0" y="8" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="8" width="20" height="1" fill="#ff96c4"/><rect x="21" y="8" width="1" height="1" fill="#2b1b2e"/><rect x="0" y="9" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="9" width="20" height="1" fill="#ff96c4"/><rect x="21" y="9" width="1" height="1" fill="#2b1b2e"/><rect x="0" y="10" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="10" width="20" height="1" fill="#ff96c4"/><rect x="21" y="10" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="11" width="20" height="1" fill="#2b1b2e"/></svg></span></span></div>
+              <p class="press b">▶ PRESS A</p>
+            </div>
+
+            <!-- 선택 -->
+            <div class="scr" id="scr-select" hidden>
+              <p class="hdr">▶ 파트너 선택<span class="cut">CUTIE</span></p>
+              <div class="party" id="party" role="group" aria-label="파트너 캐릭터 선택">
+                <button type="button" class="mon" data-id="aka" data-name="아카" aria-pressed="true">
+                  <svg class="sprite aka" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="9" y="0" width="6" height="1" fill="#1a1420"/><rect x="8" y="1" width="1" height="1" fill="#1a1420"/><rect x="9" y="1" width="6" height="1" fill="#ff2f92"/><rect x="15" y="1" width="1" height="1" fill="#1a1420"/><rect x="7" y="2" width="1" height="1" fill="#1a1420"/><rect x="8" y="2" width="7" height="1" fill="#ff2f92"/><rect x="15" y="2" width="1" height="1" fill="#1a1420"/><rect x="7" y="3" width="1" height="1" fill="#1a1420"/><rect x="8" y="3" width="4" height="1" fill="#ff2f92"/><rect x="12" y="3" width="3" height="1" fill="#1a1420"/><rect x="7" y="4" width="1" height="1" fill="#1a1420"/><rect x="8" y="4" width="4" height="1" fill="#ff2f92"/><rect x="12" y="4" width="1" height="1" fill="#1a1420"/><rect x="7" y="5" width="1" height="1" fill="#1a1420"/><rect x="8" y="5" width="4" height="1" fill="#ff2f92"/><rect x="12" y="5" width="1" height="1" fill="#1a1420"/><rect x="7" y="6" width="1" height="1" fill="#1a1420"/><rect x="8" y="6" width="2" height="1" fill="#ff2f92"/><rect x="10" y="6" width="2" height="1" fill="#1a1420"/><rect x="3" y="7" width="3" height="1" fill="#1a1420"/><rect x="7" y="7" width="1" height="1" fill="#1a1420"/><rect x="8" y="7" width="2" height="1" fill="#ff2f92"/><rect x="10" y="7" width="1" height="1" fill="#1a1420"/><rect x="2" y="8" width="1" height="1" fill="#1a1420"/><rect x="3" y="8" width="3" height="1" fill="#ff2f92"/><rect x="6" y="8" width="2" height="1" fill="#1a1420"/><rect x="8" y="8" width="2" height="1" fill="#ff2f92"/><rect x="10" y="8" width="1" height="1" fill="#1a1420"/><rect x="1" y="9" width="1" height="1" fill="#1a1420"/><rect x="2" y="9" width="1" height="1" fill="#ffaad0"/><rect x="3" y="9" width="4" height="1" fill="#ff2f92"/><rect x="7" y="9" width="1" height="1" fill="#1a1420"/><rect x="8" y="9" width="2" height="1" fill="#ff2f92"/><rect x="10" y="9" width="1" height="1" fill="#1a1420"/><rect x="0" y="10" width="1" height="1" fill="#1a1420"/><rect x="1" y="10" width="1" height="1" fill="#ffaad0"/><rect x="2" y="10" width="2" height="1" fill="#ffffff"/><rect x="4" y="10" width="1" height="1" fill="#ff2f92"/><rect x="5" y="10" width="2" height="1" fill="#ffffff"/><rect x="7" y="10" width="1" height="1" fill="#ff2f92"/><rect x="8" y="10" width="2" height="1" fill="#1a1420"/><rect x="0" y="11" width="1" height="1" fill="#1a1420"/><rect x="1" y="11" width="1" height="1" fill="#ff2f92"/><rect x="2" y="11" width="1" height="1" fill="#1a1420"/><rect x="3" y="11" width="1" height="1" fill="#ffffff"/><rect x="4" y="11" width="1" height="1" fill="#ff2f92"/><rect x="5" y="11" width="1" height="1" fill="#1a1420"/><rect x="6" y="11" width="1" height="1" fill="#ffffff"/><rect x="7" y="11" width="1" height="1" fill="#ff2f92"/><rect x="8" y="11" width="1" height="1" fill="#1a1420"/><rect x="0" y="12" width="1" height="1" fill="#1a1420"/><rect x="1" y="12" width="7" height="1" fill="#ff2f92"/><rect x="8" y="12" width="1" height="1" fill="#1a1420"/><rect x="1" y="13" width="1" height="1" fill="#1a1420"/><rect x="2" y="13" width="2" height="1" fill="#ff2f92"/><rect x="4" y="13" width="1" height="1" fill="#cb1264"/><rect x="5" y="13" width="2" height="1" fill="#ff2f92"/><rect x="7" y="13" width="1" height="1" fill="#1a1420"/><rect x="2" y="14" width="1" height="1" fill="#1a1420"/><rect x="3" y="14" width="3" height="1" fill="#ff2f92"/><rect x="6" y="14" width="1" height="1" fill="#1a1420"/><rect x="3" y="15" width="3" height="1" fill="#1a1420"/></svg><span class="nm"><span class="cur">▶</span>아카<span class="en">AKA</span></span>
+                </button>
+                <button type="button" class="mon" data-id="eve" data-name="이브" aria-pressed="false">
+                  <svg class="sprite eve" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="0" width="2" height="1" fill="#1a1420"/><rect x="6" y="1" width="1" height="1" fill="#1a1420"/><rect x="7" y="1" width="2" height="1" fill="#78482e"/><rect x="9" y="1" width="5" height="1" fill="#1a1420"/><rect x="6" y="2" width="1" height="1" fill="#1a1420"/><rect x="7" y="2" width="2" height="1" fill="#78482e"/><rect x="9" y="2" width="5" height="1" fill="#2ca86a"/><rect x="14" y="2" width="1" height="1" fill="#1a1420"/><rect x="5" y="3" width="1" height="1" fill="#1a1420"/><rect x="7" y="3" width="2" height="1" fill="#1a1420"/><rect x="9" y="3" width="5" height="1" fill="#2ca86a"/><rect x="14" y="3" width="1" height="1" fill="#1a1420"/><rect x="3" y="4" width="2" height="1" fill="#1a1420"/><rect x="5" y="4" width="1" height="1" fill="#3ae2b0"/><rect x="6" y="4" width="1" height="1" fill="#1a1420"/><rect x="9" y="4" width="1" height="1" fill="#1a1420"/><rect x="10" y="4" width="1" height="1" fill="#3ae2b0"/><rect x="11" y="4" width="3" height="1" fill="#1a1420"/><rect x="2" y="5" width="1" height="1" fill="#1a1420"/><rect x="3" y="5" width="1" height="1" fill="#baffec"/><rect x="4" y="5" width="3" height="1" fill="#3ae2b0"/><rect x="7" y="5" width="2" height="1" fill="#1a1420"/><rect x="9" y="5" width="4" height="1" fill="#3ae2b0"/><rect x="13" y="5" width="1" height="1" fill="#1a1420"/><rect x="1" y="6" width="1" height="1" fill="#1a1420"/><rect x="2" y="6" width="1" height="1" fill="#baffec"/><rect x="3" y="6" width="11" height="1" fill="#3ae2b0"/><rect x="14" y="6" width="1" height="1" fill="#1a1420"/><rect x="1" y="7" width="1" height="1" fill="#1a1420"/><rect x="2" y="7" width="2" height="1" fill="#3ae2b0"/><rect x="4" y="7" width="1" height="1" fill="#ffffff"/><rect x="5" y="7" width="1" height="1" fill="#1a1420"/><rect x="6" y="7" width="3" height="1" fill="#3ae2b0"/><rect x="9" y="7" width="1" height="1" fill="#ffffff"/><rect x="10" y="7" width="1" height="1" fill="#1a1420"/><rect x="11" y="7" width="3" height="1" fill="#3ae2b0"/><rect x="14" y="7" width="1" height="1" fill="#1a1420"/><rect x="0" y="8" width="1" height="1" fill="#1a1420"/><rect x="1" y="8" width="3" height="1" fill="#3ae2b0"/><rect x="4" y="8" width="2" height="1" fill="#ffffff"/><rect x="6" y="8" width="3" height="1" fill="#3ae2b0"/><rect x="9" y="8" width="2" height="1" fill="#ffffff"/><rect x="11" y="8" width="4" height="1" fill="#3ae2b0"/><rect x="15" y="8" width="1" height="1" fill="#1a1420"/><rect x="0" y="9" width="1" height="1" fill="#1a1420"/><rect x="1" y="9" width="14" height="1" fill="#3ae2b0"/><rect x="15" y="9" width="1" height="1" fill="#1a1420"/><rect x="0" y="10" width="1" height="1" fill="#1a1420"/><rect x="1" y="10" width="1" height="1" fill="#3ae2b0"/><rect x="2" y="10" width="1" height="1" fill="#169e76"/><rect x="3" y="10" width="9" height="1" fill="#3ae2b0"/><rect x="12" y="10" width="1" height="1" fill="#169e76"/><rect x="13" y="10" width="2" height="1" fill="#3ae2b0"/><rect x="15" y="10" width="1" height="1" fill="#1a1420"/><rect x="1" y="11" width="1" height="1" fill="#1a1420"/><rect x="2" y="11" width="1" height="1" fill="#3ae2b0"/><rect x="3" y="11" width="1" height="1" fill="#169e76"/><rect x="4" y="11" width="3" height="1" fill="#3ae2b0"/><rect x="7" y="11" width="2" height="1" fill="#169e76"/><rect x="9" y="11" width="2" height="1" fill="#3ae2b0"/><rect x="11" y="11" width="1" height="1" fill="#169e76"/><rect x="12" y="11" width="2" height="1" fill="#3ae2b0"/><rect x="14" y="11" width="1" height="1" fill="#1a1420"/><rect x="1" y="12" width="1" height="1" fill="#1a1420"/><rect x="2" y="12" width="3" height="1" fill="#3ae2b0"/><rect x="5" y="12" width="1" height="1" fill="#169e76"/><rect x="6" y="12" width="3" height="1" fill="#3ae2b0"/><rect x="9" y="12" width="1" height="1" fill="#169e76"/><rect x="10" y="12" width="4" height="1" fill="#3ae2b0"/><rect x="14" y="12" width="1" height="1" fill="#1a1420"/><rect x="2" y="13" width="1" height="1" fill="#1a1420"/><rect x="3" y="13" width="10" height="1" fill="#3ae2b0"/><rect x="13" y="13" width="1" height="1" fill="#1a1420"/><rect x="3" y="14" width="2" height="1" fill="#1a1420"/><rect x="5" y="14" width="6" height="1" fill="#3ae2b0"/><rect x="11" y="14" width="2" height="1" fill="#1a1420"/><rect x="5" y="15" width="6" height="1" fill="#1a1420"/></svg><span class="nm"><span class="cur">▶</span>이브<span class="en">EVE</span></span>
+                </button>
+                <button type="button" class="mon" data-id="bossa" data-name="보사" aria-pressed="false">
+                  <svg class="sprite bossa" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="0" width="1" height="1" fill="#1a1420"/><rect x="8" y="0" width="1" height="1" fill="#ffce3c"/><rect x="9" y="0" width="1" height="1" fill="#1a1420"/><rect x="6" y="1" width="1" height="1" fill="#1a1420"/><rect x="7" y="1" width="3" height="1" fill="#ffce3c"/><rect x="10" y="1" width="1" height="1" fill="#1a1420"/><rect x="5" y="2" width="1" height="1" fill="#1a1420"/><rect x="6" y="2" width="5" height="1" fill="#ffce3c"/><rect x="11" y="2" width="1" height="1" fill="#1a1420"/><rect x="4" y="3" width="3" height="1" fill="#1a1420"/><rect x="7" y="3" width="3" height="1" fill="#ffce3c"/><rect x="10" y="3" width="2" height="1" fill="#1a1420"/><rect x="3" y="4" width="1" height="1" fill="#1a1420"/><rect x="4" y="4" width="1" height="1" fill="#fadebc"/><rect x="5" y="4" width="6" height="1" fill="#683626"/><rect x="11" y="4" width="1" height="1" fill="#fadebc"/><rect x="12" y="4" width="1" height="1" fill="#1a1420"/><rect x="3" y="5" width="1" height="1" fill="#1a1420"/><rect x="4" y="5" width="8" height="1" fill="#fadebc"/><rect x="12" y="5" width="1" height="1" fill="#1a1420"/><rect x="3" y="6" width="1" height="1" fill="#1a1420"/><rect x="4" y="6" width="8" height="1" fill="#fadebc"/><rect x="12" y="6" width="1" height="1" fill="#1a1420"/><rect x="3" y="7" width="1" height="1" fill="#1a1420"/><rect x="4" y="7" width="8" height="1" fill="#fadebc"/><rect x="12" y="7" width="1" height="1" fill="#1a1420"/><rect x="2" y="8" width="1" height="1" fill="#1a1420"/><rect x="3" y="8" width="1" height="1" fill="#fadebc"/><rect x="4" y="8" width="2" height="1" fill="#ffffff"/><rect x="6" y="8" width="3" height="1" fill="#fadebc"/><rect x="9" y="8" width="2" height="1" fill="#ffffff"/><rect x="11" y="8" width="2" height="1" fill="#fadebc"/><rect x="13" y="8" width="1" height="1" fill="#1a1420"/><rect x="2" y="9" width="1" height="1" fill="#1a1420"/><rect x="3" y="9" width="1" height="1" fill="#fadebc"/><rect x="4" y="9" width="1" height="1" fill="#ffffff"/><rect x="5" y="9" width="1" height="1" fill="#1a1420"/><rect x="6" y="9" width="3" height="1" fill="#fadebc"/><rect x="9" y="9" width="1" height="1" fill="#ffffff"/><rect x="10" y="9" width="1" height="1" fill="#1a1420"/><rect x="11" y="9" width="2" height="1" fill="#fadebc"/><rect x="13" y="9" width="1" height="1" fill="#1a1420"/><rect x="2" y="10" width="1" height="1" fill="#1a1420"/><rect x="3" y="10" width="3" height="1" fill="#fadebc"/><rect x="6" y="10" width="1" height="1" fill="#1a1420"/><rect x="7" y="10" width="2" height="1" fill="#fadebc"/><rect x="9" y="10" width="1" height="1" fill="#1a1420"/><rect x="10" y="10" width="3" height="1" fill="#fadebc"/><rect x="13" y="10" width="1" height="1" fill="#1a1420"/><rect x="2" y="11" width="1" height="1" fill="#1a1420"/><rect x="3" y="11" width="1" height="1" fill="#ff9ebe"/><rect x="4" y="11" width="3" height="1" fill="#fadebc"/><rect x="7" y="11" width="2" height="1" fill="#1a1420"/><rect x="9" y="11" width="2" height="1" fill="#fadebc"/><rect x="11" y="11" width="1" height="1" fill="#ff9ebe"/><rect x="12" y="11" width="1" height="1" fill="#fadebc"/><rect x="13" y="11" width="1" height="1" fill="#1a1420"/><rect x="3" y="12" width="1" height="1" fill="#1a1420"/><rect x="4" y="12" width="8" height="1" fill="#fadebc"/><rect x="12" y="12" width="1" height="1" fill="#1a1420"/><rect x="4" y="13" width="2" height="1" fill="#1a1420"/><rect x="6" y="13" width="4" height="1" fill="#fadebc"/><rect x="10" y="13" width="2" height="1" fill="#1a1420"/><rect x="6" y="14" width="4" height="1" fill="#1a1420"/></svg><span class="nm"><span class="cur">▶</span>보사<span class="en">BOSSA</span></span>
+                </button>
+                <button type="button" class="mon" data-id="house" data-name="하우스" aria-pressed="false">
+                  <svg class="sprite house" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="9" y="1" width="1" height="1" fill="#1a1420"/><rect x="8" y="2" width="1" height="1" fill="#1a1420"/><rect x="9" y="2" width="1" height="1" fill="#cb1264"/><rect x="10" y="2" width="1" height="1" fill="#1a1420"/><rect x="8" y="3" width="1" height="1" fill="#1a1420"/><rect x="9" y="3" width="2" height="1" fill="#cb1264"/><rect x="11" y="3" width="1" height="1" fill="#1a1420"/><rect x="4" y="4" width="1" height="1" fill="#1a1420"/><rect x="8" y="4" width="1" height="1" fill="#1a1420"/><rect x="9" y="4" width="3" height="1" fill="#cb1264"/><rect x="12" y="4" width="2" height="1" fill="#1a1420"/><rect x="1" y="5" width="1" height="1" fill="#1a1420"/><rect x="3" y="5" width="3" height="1" fill="#1a1420"/><rect x="8" y="5" width="1" height="1" fill="#1a1420"/><rect x="9" y="5" width="5" height="1" fill="#cb1264"/><rect x="14" y="5" width="1" height="1" fill="#1a1420"/><rect x="0" y="6" width="4" height="1" fill="#1a1420"/><rect x="4" y="6" width="1" height="1" fill="#3ae2b0"/><rect x="5" y="6" width="1" height="1" fill="#1a1420"/><rect x="8" y="6" width="1" height="1" fill="#1a1420"/><rect x="9" y="6" width="6" height="1" fill="#cb1264"/><rect x="15" y="6" width="1" height="1" fill="#1a1420"/><rect x="0" y="7" width="1" height="1" fill="#1a1420"/><rect x="1" y="7" width="1" height="1" fill="#3ae2b0"/><rect x="2" y="7" width="2" height="1" fill="#1a1420"/><rect x="4" y="7" width="1" height="1" fill="#3ae2b0"/><rect x="5" y="7" width="1" height="1" fill="#1a1420"/><rect x="8" y="7" width="1" height="1" fill="#1a1420"/><rect x="9" y="7" width="6" height="1" fill="#ff2f92"/><rect x="15" y="7" width="1" height="1" fill="#cb1264"/><rect x="0" y="8" width="1" height="1" fill="#1a1420"/><rect x="1" y="8" width="1" height="1" fill="#3ae2b0"/><rect x="2" y="8" width="2" height="1" fill="#1a1420"/><rect x="4" y="8" width="1" height="1" fill="#3ae2b0"/><rect x="5" y="8" width="4" height="1" fill="#1a1420"/><rect x="9" y="8" width="2" height="1" fill="#ff2f92"/><rect x="11" y="8" width="2" height="1" fill="#fff6dc"/><rect x="13" y="8" width="2" height="1" fill="#ff2f92"/><rect x="15" y="8" width="1" height="1" fill="#1a1420"/><rect x="0" y="9" width="1" height="1" fill="#1a1420"/><rect x="1" y="9" width="1" height="1" fill="#3ae2b0"/><rect x="2" y="9" width="2" height="1" fill="#1a1420"/><rect x="4" y="9" width="1" height="1" fill="#3ae2b0"/><rect x="5" y="9" width="1" height="1" fill="#1a1420"/><rect x="6" y="9" width="3" height="1" fill="#3ae2b0"/><rect x="9" y="9" width="2" height="1" fill="#ff2f92"/><rect x="11" y="9" width="2" height="1" fill="#fff6dc"/><rect x="13" y="9" width="2" height="1" fill="#ff2f92"/><rect x="15" y="9" width="1" height="1" fill="#1a1420"/><rect x="0" y="10" width="1" height="1" fill="#1a1420"/><rect x="1" y="10" width="1" height="1" fill="#3ae2b0"/><rect x="2" y="10" width="1" height="1" fill="#1a1420"/><rect x="3" y="10" width="6" height="1" fill="#3ae2b0"/><rect x="9" y="10" width="6" height="1" fill="#ff2f92"/><rect x="15" y="10" width="1" height="1" fill="#1a1420"/><rect x="0" y="11" width="1" height="1" fill="#1a1420"/><rect x="1" y="11" width="10" height="1" fill="#3ae2b0"/><rect x="11" y="11" width="4" height="1" fill="#ff2f92"/><rect x="15" y="11" width="1" height="1" fill="#1a1420"/><rect x="0" y="12" width="12" height="1" fill="#3ae2b0"/><rect x="12" y="12" width="3" height="1" fill="#1a1420"/><rect x="0" y="13" width="1" height="1" fill="#169e76"/><rect x="1" y="13" width="11" height="1" fill="#3ae2b0"/><rect x="12" y="13" width="1" height="1" fill="#1a1420"/><rect x="0" y="14" width="1" height="1" fill="#1a1420"/><rect x="1" y="14" width="1" height="1" fill="#169e76"/><rect x="2" y="14" width="9" height="1" fill="#3ae2b0"/><rect x="11" y="14" width="1" height="1" fill="#1a1420"/><rect x="1" y="15" width="2" height="1" fill="#1a1420"/><rect x="3" y="15" width="6" height="1" fill="#3ae2b0"/><rect x="9" y="15" width="2" height="1" fill="#1a1420"/></svg><span class="nm"><span class="cur">▶</span>하우스<span class="en">HOUSE</span></span>
+                </button>
+              </div>
+              <div class="nameline">
+                <span class="lab b">NAME</span>
+                <input id="nick" type="text" maxlength="8" placeholder="닉네임 8자" aria-label="닉네임">
+              </div>
+              <p class="hint" id="hint">십자키로 이동 · A 버튼으로 시작</p>
+            </div>
+
+            <!-- 가챠 -->
+            <div class="scr" id="scr-gacha" hidden>
+              <p class="hdr b">▶ GACHA</p>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center">
+                <div class="gstage">
+                  <div class="cap" id="cap">
+                    <span class="cap-bottom"><svg class="sprite cap-bottom" viewBox="0 0 22 22" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="10" width="20" height="1" fill="#2b1b2e"/><rect x="0" y="11" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="11" width="2" height="1" fill="#fff5e6"/><rect x="3" y="11" width="16" height="1" fill="#e26096"/><rect x="19" y="11" width="2" height="1" fill="#fff5e6"/><rect x="21" y="11" width="1" height="1" fill="#2b1b2e"/><rect x="0" y="12" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="12" width="20" height="1" fill="#fff5e6"/><rect x="21" y="12" width="1" height="1" fill="#2b1b2e"/><rect x="0" y="13" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="13" width="20" height="1" fill="#fff5e6"/><rect x="21" y="13" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="14" width="1" height="1" fill="#2b1b2e"/><rect x="2" y="14" width="18" height="1" fill="#fff5e6"/><rect x="20" y="14" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="15" width="1" height="1" fill="#2b1b2e"/><rect x="2" y="15" width="18" height="1" fill="#fff5e6"/><rect x="20" y="15" width="1" height="1" fill="#2b1b2e"/><rect x="2" y="16" width="1" height="1" fill="#2b1b2e"/><rect x="3" y="16" width="16" height="1" fill="#fff5e6"/><rect x="19" y="16" width="1" height="1" fill="#2b1b2e"/><rect x="3" y="17" width="1" height="1" fill="#2b1b2e"/><rect x="4" y="17" width="14" height="1" fill="#fff5e6"/><rect x="18" y="17" width="1" height="1" fill="#2b1b2e"/><rect x="4" y="18" width="1" height="1" fill="#2b1b2e"/><rect x="5" y="18" width="12" height="1" fill="#fff5e6"/><rect x="17" y="18" width="1" height="1" fill="#2b1b2e"/><rect x="5" y="19" width="1" height="1" fill="#2b1b2e"/><rect x="6" y="19" width="10" height="1" fill="#fff5e6"/><rect x="16" y="19" width="1" height="1" fill="#2b1b2e"/><rect x="6" y="20" width="2" height="1" fill="#2b1b2e"/><rect x="8" y="20" width="6" height="1" fill="#fff5e6"/><rect x="14" y="20" width="2" height="1" fill="#2b1b2e"/><rect x="8" y="21" width="6" height="1" fill="#2b1b2e"/></svg></span>
+                    <span class="cap-top"><svg class="sprite cap-top" viewBox="0 0 22 22" shape-rendering="crispEdges" aria-hidden="true"><rect x="8" y="0" width="6" height="1" fill="#2b1b2e"/><rect x="6" y="1" width="2" height="1" fill="#2b1b2e"/><rect x="8" y="1" width="6" height="1" fill="#ff96c4"/><rect x="14" y="1" width="2" height="1" fill="#2b1b2e"/><rect x="5" y="2" width="1" height="1" fill="#2b1b2e"/><rect x="6" y="2" width="10" height="1" fill="#ff96c4"/><rect x="16" y="2" width="1" height="1" fill="#2b1b2e"/><rect x="4" y="3" width="1" height="1" fill="#2b1b2e"/><rect x="5" y="3" width="12" height="1" fill="#ff96c4"/><rect x="17" y="3" width="1" height="1" fill="#2b1b2e"/><rect x="3" y="4" width="1" height="1" fill="#2b1b2e"/><rect x="4" y="4" width="14" height="1" fill="#ff96c4"/><rect x="18" y="4" width="1" height="1" fill="#2b1b2e"/><rect x="2" y="5" width="1" height="1" fill="#2b1b2e"/><rect x="3" y="5" width="3" height="1" fill="#ff96c4"/><rect x="6" y="5" width="2" height="1" fill="#ffffff"/><rect x="8" y="5" width="11" height="1" fill="#ff96c4"/><rect x="19" y="5" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="6" width="1" height="1" fill="#2b1b2e"/><rect x="2" y="6" width="3" height="1" fill="#ff96c4"/><rect x="5" y="6" width="2" height="1" fill="#ffffff"/><rect x="7" y="6" width="13" height="1" fill="#ff96c4"/><rect x="20" y="6" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="7" width="1" height="1" fill="#2b1b2e"/><rect x="2" y="7" width="18" height="1" fill="#ff96c4"/><rect x="20" y="7" width="1" height="1" fill="#2b1b2e"/><rect x="0" y="8" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="8" width="20" height="1" fill="#ff96c4"/><rect x="21" y="8" width="1" height="1" fill="#2b1b2e"/><rect x="0" y="9" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="9" width="20" height="1" fill="#ff96c4"/><rect x="21" y="9" width="1" height="1" fill="#2b1b2e"/><rect x="0" y="10" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="10" width="20" height="1" fill="#ff96c4"/><rect x="21" y="10" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="11" width="20" height="1" fill="#2b1b2e"/></svg></span>
+                  </div>
+                  <div class="flash" id="flash"></div>
+                </div>
+                <p class="gtxt" id="gachaText">캡슐을 여는 중</p>
+                <div class="gdots" aria-hidden="true"><i></i><i></i><i></i></div>
+              </div>
+            </div>
+
+            <!-- 결과 -->
+            <div class="scr" id="scr-result" hidden>
+              <p class="hdr">▶ COUPON GET!</p>
+              <div class="res-top">
+                <span id="winSprite"><svg class="sprite aka" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="9" y="0" width="6" height="1" fill="#1a1420"/><rect x="8" y="1" width="1" height="1" fill="#1a1420"/><rect x="9" y="1" width="6" height="1" fill="#ff2f92"/><rect x="15" y="1" width="1" height="1" fill="#1a1420"/><rect x="7" y="2" width="1" height="1" fill="#1a1420"/><rect x="8" y="2" width="7" height="1" fill="#ff2f92"/><rect x="15" y="2" width="1" height="1" fill="#1a1420"/><rect x="7" y="3" width="1" height="1" fill="#1a1420"/><rect x="8" y="3" width="4" height="1" fill="#ff2f92"/><rect x="12" y="3" width="3" height="1" fill="#1a1420"/><rect x="7" y="4" width="1" height="1" fill="#1a1420"/><rect x="8" y="4" width="4" height="1" fill="#ff2f92"/><rect x="12" y="4" width="1" height="1" fill="#1a1420"/><rect x="7" y="5" width="1" height="1" fill="#1a1420"/><rect x="8" y="5" width="4" height="1" fill="#ff2f92"/><rect x="12" y="5" width="1" height="1" fill="#1a1420"/><rect x="7" y="6" width="1" height="1" fill="#1a1420"/><rect x="8" y="6" width="2" height="1" fill="#ff2f92"/><rect x="10" y="6" width="2" height="1" fill="#1a1420"/><rect x="3" y="7" width="3" height="1" fill="#1a1420"/><rect x="7" y="7" width="1" height="1" fill="#1a1420"/><rect x="8" y="7" width="2" height="1" fill="#ff2f92"/><rect x="10" y="7" width="1" height="1" fill="#1a1420"/><rect x="2" y="8" width="1" height="1" fill="#1a1420"/><rect x="3" y="8" width="3" height="1" fill="#ff2f92"/><rect x="6" y="8" width="2" height="1" fill="#1a1420"/><rect x="8" y="8" width="2" height="1" fill="#ff2f92"/><rect x="10" y="8" width="1" height="1" fill="#1a1420"/><rect x="1" y="9" width="1" height="1" fill="#1a1420"/><rect x="2" y="9" width="1" height="1" fill="#ffaad0"/><rect x="3" y="9" width="4" height="1" fill="#ff2f92"/><rect x="7" y="9" width="1" height="1" fill="#1a1420"/><rect x="8" y="9" width="2" height="1" fill="#ff2f92"/><rect x="10" y="9" width="1" height="1" fill="#1a1420"/><rect x="0" y="10" width="1" height="1" fill="#1a1420"/><rect x="1" y="10" width="1" height="1" fill="#ffaad0"/><rect x="2" y="10" width="2" height="1" fill="#ffffff"/><rect x="4" y="10" width="1" height="1" fill="#ff2f92"/><rect x="5" y="10" width="2" height="1" fill="#ffffff"/><rect x="7" y="10" width="1" height="1" fill="#ff2f92"/><rect x="8" y="10" width="2" height="1" fill="#1a1420"/><rect x="0" y="11" width="1" height="1" fill="#1a1420"/><rect x="1" y="11" width="1" height="1" fill="#ff2f92"/><rect x="2" y="11" width="1" height="1" fill="#1a1420"/><rect x="3" y="11" width="1" height="1" fill="#ffffff"/><rect x="4" y="11" width="1" height="1" fill="#ff2f92"/><rect x="5" y="11" width="1" height="1" fill="#1a1420"/><rect x="6" y="11" width="1" height="1" fill="#ffffff"/><rect x="7" y="11" width="1" height="1" fill="#ff2f92"/><rect x="8" y="11" width="1" height="1" fill="#1a1420"/><rect x="0" y="12" width="1" height="1" fill="#1a1420"/><rect x="1" y="12" width="7" height="1" fill="#ff2f92"/><rect x="8" y="12" width="1" height="1" fill="#1a1420"/><rect x="1" y="13" width="1" height="1" fill="#1a1420"/><rect x="2" y="13" width="2" height="1" fill="#ff2f92"/><rect x="4" y="13" width="1" height="1" fill="#cb1264"/><rect x="5" y="13" width="2" height="1" fill="#ff2f92"/><rect x="7" y="13" width="1" height="1" fill="#1a1420"/><rect x="2" y="14" width="1" height="1" fill="#1a1420"/><rect x="3" y="14" width="3" height="1" fill="#ff2f92"/><rect x="6" y="14" width="1" height="1" fill="#1a1420"/><rect x="3" y="15" width="3" height="1" fill="#1a1420"/></svg></span>
+                <div>
+                  <p class="pct b" id="pct">10<small>%</small></p>
+                  <p class="res-word">DISCOUNT COUPON</p>
+                </div>
+              </div>
+              <p class="winsub" id="winsub">아카 파트너가 뽑았습니다.</p>
+
+              <div class="codewrap">
+                <span class="code b" id="code">AKABOSSA10</span>
+              </div>
+              <button type="button" class="lcdbtn" id="copy">▶ 코드 복사</button>
+              <p class="tiny">발급일로부터 30일 · 주문할 때 코드를 입력해 주세요.</p>
+              <p class="tinydim">B: 다시 뽑기 · START: 처음으로 · <a class="shoplink" href="https://archivebossahouse.com/" target="_blank" rel="noopener">아카보사하우스 둘러보기</a></p>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <button class="btn-main" onclick="goToRoulette()">캐릭터 확정하고 룰렛 돌리기 ➔</button>
-  </div>
-
-  <!-- STEP 2: 웰컴 룰렛 화면 -->
-  <div class="screen-content" id="rouletteScreen">
-    <div class="title-box">
-      <span class="brand-tag">LUCKY ROULETTE</span>
-      <h2 class="main-title" id="welcomeUserTitle">○○님의 웰컴 룰렛</h2>
-      <p class="sub-title">10%부터 극악 확률 40% 쿠폰까지! (유효기간: 1달)</p>
+    <div class="controls">
+      <div class="dpad" role="group" aria-label="방향키">
+        <svg class="dpadart" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="0" width="1" height="1" fill="#2b1b2e"/><rect x="5" y="0" width="6" height="1" fill="#bab2dc"/><rect x="11" y="0" width="1" height="1" fill="#2b1b2e"/><rect x="4" y="1" width="1" height="1" fill="#2b1b2e"/><rect x="5" y="1" width="6" height="1" fill="#968cbe"/><rect x="11" y="1" width="1" height="1" fill="#2b1b2e"/><rect x="4" y="2" width="1" height="1" fill="#2b1b2e"/><rect x="5" y="2" width="6" height="1" fill="#968cbe"/><rect x="11" y="2" width="1" height="1" fill="#2b1b2e"/><rect x="4" y="3" width="1" height="1" fill="#2b1b2e"/><rect x="5" y="3" width="2" height="1" fill="#968cbe"/><rect x="7" y="3" width="2" height="1" fill="#6c6298"/><rect x="9" y="3" width="2" height="1" fill="#968cbe"/><rect x="11" y="3" width="1" height="1" fill="#2b1b2e"/><rect x="0" y="4" width="5" height="1" fill="#2b1b2e"/><rect x="5" y="4" width="6" height="1" fill="#968cbe"/><rect x="11" y="4" width="5" height="1" fill="#2b1b2e"/><rect x="0" y="5" width="1" height="1" fill="#bab2dc"/><rect x="1" y="5" width="14" height="1" fill="#968cbe"/><rect x="15" y="5" width="1" height="1" fill="#6c6298"/><rect x="0" y="6" width="1" height="1" fill="#bab2dc"/><rect x="1" y="6" width="14" height="1" fill="#968cbe"/><rect x="15" y="6" width="1" height="1" fill="#6c6298"/><rect x="0" y="7" width="1" height="1" fill="#bab2dc"/><rect x="1" y="7" width="2" height="1" fill="#968cbe"/><rect x="3" y="7" width="1" height="1" fill="#6c6298"/><rect x="4" y="7" width="8" height="1" fill="#968cbe"/><rect x="12" y="7" width="1" height="1" fill="#6c6298"/><rect x="13" y="7" width="2" height="1" fill="#968cbe"/><rect x="15" y="7" width="1" height="1" fill="#6c6298"/><rect x="0" y="8" width="1" height="1" fill="#bab2dc"/><rect x="1" y="8" width="2" height="1" fill="#968cbe"/><rect x="3" y="8" width="1" height="1" fill="#6c6298"/><rect x="4" y="8" width="8" height="1" fill="#968cbe"/><rect x="12" y="8" width="1" height="1" fill="#6c6298"/><rect x="13" y="8" width="2" height="1" fill="#968cbe"/><rect x="15" y="8" width="1" height="1" fill="#6c6298"/><rect x="0" y="9" width="1" height="1" fill="#bab2dc"/><rect x="1" y="9" width="14" height="1" fill="#968cbe"/><rect x="15" y="9" width="1" height="1" fill="#6c6298"/><rect x="0" y="10" width="1" height="1" fill="#bab2dc"/><rect x="1" y="10" width="14" height="1" fill="#968cbe"/><rect x="15" y="10" width="1" height="1" fill="#6c6298"/><rect x="0" y="11" width="5" height="1" fill="#2b1b2e"/><rect x="5" y="11" width="6" height="1" fill="#968cbe"/><rect x="11" y="11" width="5" height="1" fill="#2b1b2e"/><rect x="4" y="12" width="1" height="1" fill="#2b1b2e"/><rect x="5" y="12" width="2" height="1" fill="#968cbe"/><rect x="7" y="12" width="2" height="1" fill="#6c6298"/><rect x="9" y="12" width="2" height="1" fill="#968cbe"/><rect x="11" y="12" width="1" height="1" fill="#2b1b2e"/><rect x="4" y="13" width="1" height="1" fill="#2b1b2e"/><rect x="5" y="13" width="6" height="1" fill="#968cbe"/><rect x="11" y="13" width="1" height="1" fill="#2b1b2e"/><rect x="4" y="14" width="1" height="1" fill="#2b1b2e"/><rect x="5" y="14" width="6" height="1" fill="#968cbe"/><rect x="11" y="14" width="1" height="1" fill="#2b1b2e"/><rect x="4" y="15" width="1" height="1" fill="#2b1b2e"/><rect x="5" y="15" width="6" height="1" fill="#6c6298"/><rect x="11" y="15" width="1" height="1" fill="#2b1b2e"/></svg>
+        <button type="button" class="dpu" data-dir="up" aria-label="위"></button>
+        <button type="button" class="dpl" data-dir="left" aria-label="왼쪽"></button>
+        <button type="button" class="dpr" data-dir="right" aria-label="오른쪽"></button>
+        <button type="button" class="dpd" data-dir="down" aria-label="아래"></button>
+      </div>
+      <div class="ab">
+        <span class="rlabel b">B</span>
+        <button type="button" class="rbtn b" id="btnB" aria-label="B 버튼"><svg class="btnart" viewBox="0 0 20 20" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="2" height="1" fill="#2b1b2e"/><rect x="7" y="0" width="6" height="1" fill="#c196cd"/><rect x="13" y="0" width="2" height="1" fill="#2b1b2e"/><rect x="4" y="1" width="1" height="1" fill="#2b1b2e"/><rect x="5" y="1" width="10" height="1" fill="#c196cd"/><rect x="15" y="1" width="1" height="1" fill="#2b1b2e"/><rect x="3" y="2" width="1" height="1" fill="#2b1b2e"/><rect x="4" y="2" width="3" height="1" fill="#c196cd"/><rect x="7" y="2" width="6" height="1" fill="#e2beeb"/><rect x="13" y="2" width="3" height="1" fill="#c196cd"/><rect x="16" y="2" width="1" height="1" fill="#2b1b2e"/><rect x="2" y="3" width="1" height="1" fill="#2b1b2e"/><rect x="3" y="3" width="2" height="1" fill="#c196cd"/><rect x="5" y="3" width="10" height="1" fill="#e2beeb"/><rect x="15" y="3" width="2" height="1" fill="#c196cd"/><rect x="17" y="3" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="4" width="1" height="1" fill="#2b1b2e"/><rect x="2" y="4" width="2" height="1" fill="#c196cd"/><rect x="4" y="4" width="4" height="1" fill="#e2beeb"/><rect x="8" y="4" width="4" height="1" fill="#c196cd"/><rect x="12" y="4" width="4" height="1" fill="#e2beeb"/><rect x="16" y="4" width="2" height="1" fill="#c196cd"/><rect x="18" y="4" width="1" height="1" fill="#2b1b2e"/><rect x="0" y="5" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="5" width="3" height="1" fill="#c196cd"/><rect x="4" y="5" width="2" height="1" fill="#e2beeb"/><rect x="6" y="5" width="8" height="1" fill="#c196cd"/><rect x="14" y="5" width="2" height="1" fill="#e2beeb"/><rect x="16" y="5" width="3" height="1" fill="#c196cd"/><rect x="19" y="5" width="1" height="1" fill="#2b1b2e"/><rect x="0" y="6" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="6" width="2" height="1" fill="#c196cd"/><rect x="3" y="6" width="2" height="1" fill="#e2beeb"/><rect x="5" y="6" width="10" height="1" fill="#c196cd"/><rect x="15" y="6" width="2" height="1" fill="#e2beeb"/><rect x="17" y="6" width="2" height="1" fill="#c196cd"/><rect x="19" y="6" width="1" height="1" fill="#2b1b2e"/><rect x="0" y="7" width="3" height="1" fill="#c196cd"/><rect x="3" y="7" width="2" height="1" fill="#e2beeb"/><rect x="5" y="7" width="10" height="1" fill="#c196cd"/><rect x="15" y="7" width="2" height="1" fill="#e2beeb"/><rect x="17" y="7" width="3" height="1" fill="#c196cd"/><rect x="0" y="8" width="3" height="1" fill="#c196cd"/><rect x="3" y="8" width="2" height="1" fill="#e2beeb"/><rect x="5" y="8" width="10" height="1" fill="#c196cd"/><rect x="15" y="8" width="2" height="1" fill="#e2beeb"/><rect x="17" y="8" width="3" height="1" fill="#c196cd"/><rect x="0" y="9" width="4" height="1" fill="#c196cd"/><rect x="4" y="9" width="2" height="1" fill="#e2beeb"/><rect x="6" y="9" width="8" height="1" fill="#c196cd"/><rect x="14" y="9" width="2" height="1" fill="#e2beeb"/><rect x="16" y="9" width="4" height="1" fill="#c196cd"/><rect x="0" y="10" width="4" height="1" fill="#c196cd"/><rect x="4" y="10" width="4" height="1" fill="#e2beeb"/><rect x="8" y="10" width="4" height="1" fill="#c196cd"/><rect x="12" y="10" width="4" height="1" fill="#e2beeb"/><rect x="16" y="10" width="4" height="1" fill="#c196cd"/><rect x="0" y="11" width="5" height="1" fill="#c196cd"/><rect x="5" y="11" width="10" height="1" fill="#e2beeb"/><rect x="15" y="11" width="5" height="1" fill="#c196cd"/><rect x="0" y="12" width="7" height="1" fill="#c196cd"/><rect x="7" y="12" width="1" height="1" fill="#9a6ea8"/><rect x="8" y="12" width="5" height="1" fill="#c196cd"/><rect x="13" y="12" width="1" height="1" fill="#9a6ea8"/><rect x="14" y="12" width="6" height="1" fill="#c196cd"/><rect x="0" y="13" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="13" width="4" height="1" fill="#c196cd"/><rect x="5" y="13" width="2" height="1" fill="#9a6ea8"/><rect x="7" y="13" width="7" height="1" fill="#c196cd"/><rect x="14" y="13" width="2" height="1" fill="#9a6ea8"/><rect x="16" y="13" width="3" height="1" fill="#c196cd"/><rect x="19" y="13" width="1" height="1" fill="#2b1b2e"/><rect x="0" y="14" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="14" width="3" height="1" fill="#c196cd"/><rect x="4" y="14" width="2" height="1" fill="#9a6ea8"/><rect x="6" y="14" width="9" height="1" fill="#c196cd"/><rect x="15" y="14" width="2" height="1" fill="#9a6ea8"/><rect x="17" y="14" width="2" height="1" fill="#c196cd"/><rect x="19" y="14" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="15" width="1" height="1" fill="#2b1b2e"/><rect x="2" y="15" width="2" height="1" fill="#c196cd"/><rect x="4" y="15" width="3" height="1" fill="#9a6ea8"/><rect x="7" y="15" width="7" height="1" fill="#c196cd"/><rect x="14" y="15" width="3" height="1" fill="#9a6ea8"/><rect x="17" y="15" width="1" height="1" fill="#c196cd"/><rect x="18" y="15" width="1" height="1" fill="#2b1b2e"/><rect x="2" y="16" width="1" height="1" fill="#2b1b2e"/><rect x="3" y="16" width="1" height="1" fill="#c196cd"/><rect x="4" y="16" width="4" height="1" fill="#9a6ea8"/><rect x="8" y="16" width="5" height="1" fill="#c196cd"/><rect x="13" y="16" width="4" height="1" fill="#9a6ea8"/><rect x="17" y="16" width="1" height="1" fill="#2b1b2e"/><rect x="3" y="17" width="1" height="1" fill="#2b1b2e"/><rect x="4" y="17" width="1" height="1" fill="#c196cd"/><rect x="5" y="17" width="11" height="1" fill="#9a6ea8"/><rect x="16" y="17" width="1" height="1" fill="#2b1b2e"/><rect x="4" y="18" width="1" height="1" fill="#2b1b2e"/><rect x="5" y="18" width="2" height="1" fill="#c196cd"/><rect x="7" y="18" width="7" height="1" fill="#9a6ea8"/><rect x="14" y="18" width="1" height="1" fill="#c196cd"/><rect x="15" y="18" width="1" height="1" fill="#2b1b2e"/><rect x="5" y="19" width="2" height="1" fill="#2b1b2e"/><rect x="7" y="19" width="6" height="1" fill="#c196cd"/><rect x="13" y="19" width="2" height="1" fill="#2b1b2e"/></svg><span>B</span></button>
+        <span class="rlabel a">A</span>
+        <button type="button" class="rbtn a" id="btnA" aria-label="A 버튼"><svg class="btnart" viewBox="0 0 20 20" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="2" height="1" fill="#2b1b2e"/><rect x="7" y="0" width="6" height="1" fill="#ef7fa6"/><rect x="13" y="0" width="2" height="1" fill="#2b1b2e"/><rect x="4" y="1" width="1" height="1" fill="#2b1b2e"/><rect x="5" y="1" width="10" height="1" fill="#ef7fa6"/><rect x="15" y="1" width="1" height="1" fill="#2b1b2e"/><rect x="3" y="2" width="1" height="1" fill="#2b1b2e"/><rect x="4" y="2" width="3" height="1" fill="#ef7fa6"/><rect x="7" y="2" width="6" height="1" fill="#ffb8d0"/><rect x="13" y="2" width="3" height="1" fill="#ef7fa6"/><rect x="16" y="2" width="1" height="1" fill="#2b1b2e"/><rect x="2" y="3" width="1" height="1" fill="#2b1b2e"/><rect x="3" y="3" width="2" height="1" fill="#ef7fa6"/><rect x="5" y="3" width="10" height="1" fill="#ffb8d0"/><rect x="15" y="3" width="2" height="1" fill="#ef7fa6"/><rect x="17" y="3" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="4" width="1" height="1" fill="#2b1b2e"/><rect x="2" y="4" width="2" height="1" fill="#ef7fa6"/><rect x="4" y="4" width="4" height="1" fill="#ffb8d0"/><rect x="8" y="4" width="4" height="1" fill="#ef7fa6"/><rect x="12" y="4" width="4" height="1" fill="#ffb8d0"/><rect x="16" y="4" width="2" height="1" fill="#ef7fa6"/><rect x="18" y="4" width="1" height="1" fill="#2b1b2e"/><rect x="0" y="5" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="5" width="3" height="1" fill="#ef7fa6"/><rect x="4" y="5" width="2" height="1" fill="#ffb8d0"/><rect x="6" y="5" width="8" height="1" fill="#ef7fa6"/><rect x="14" y="5" width="2" height="1" fill="#ffb8d0"/><rect x="16" y="5" width="3" height="1" fill="#ef7fa6"/><rect x="19" y="5" width="1" height="1" fill="#2b1b2e"/><rect x="0" y="6" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="6" width="2" height="1" fill="#ef7fa6"/><rect x="3" y="6" width="2" height="1" fill="#ffb8d0"/><rect x="5" y="6" width="10" height="1" fill="#ef7fa6"/><rect x="15" y="6" width="2" height="1" fill="#ffb8d0"/><rect x="17" y="6" width="2" height="1" fill="#ef7fa6"/><rect x="19" y="6" width="1" height="1" fill="#2b1b2e"/><rect x="0" y="7" width="3" height="1" fill="#ef7fa6"/><rect x="3" y="7" width="2" height="1" fill="#ffb8d0"/><rect x="5" y="7" width="10" height="1" fill="#ef7fa6"/><rect x="15" y="7" width="2" height="1" fill="#ffb8d0"/><rect x="17" y="7" width="3" height="1" fill="#ef7fa6"/><rect x="0" y="8" width="3" height="1" fill="#ef7fa6"/><rect x="3" y="8" width="2" height="1" fill="#ffb8d0"/><rect x="5" y="8" width="10" height="1" fill="#ef7fa6"/><rect x="15" y="8" width="2" height="1" fill="#ffb8d0"/><rect x="17" y="8" width="3" height="1" fill="#ef7fa6"/><rect x="0" y="9" width="4" height="1" fill="#ef7fa6"/><rect x="4" y="9" width="2" height="1" fill="#ffb8d0"/><rect x="6" y="9" width="8" height="1" fill="#ef7fa6"/><rect x="14" y="9" width="2" height="1" fill="#ffb8d0"/><rect x="16" y="9" width="4" height="1" fill="#ef7fa6"/><rect x="0" y="10" width="4" height="1" fill="#ef7fa6"/><rect x="4" y="10" width="4" height="1" fill="#ffb8d0"/><rect x="8" y="10" width="4" height="1" fill="#ef7fa6"/><rect x="12" y="10" width="4" height="1" fill="#ffb8d0"/><rect x="16" y="10" width="4" height="1" fill="#ef7fa6"/><rect x="0" y="11" width="5" height="1" fill="#ef7fa6"/><rect x="5" y="11" width="10" height="1" fill="#ffb8d0"/><rect x="15" y="11" width="5" height="1" fill="#ef7fa6"/><rect x="0" y="12" width="7" height="1" fill="#ef7fa6"/><rect x="7" y="12" width="1" height="1" fill="#d05882"/><rect x="8" y="12" width="5" height="1" fill="#ef7fa6"/><rect x="13" y="12" width="1" height="1" fill="#d05882"/><rect x="14" y="12" width="6" height="1" fill="#ef7fa6"/><rect x="0" y="13" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="13" width="4" height="1" fill="#ef7fa6"/><rect x="5" y="13" width="2" height="1" fill="#d05882"/><rect x="7" y="13" width="7" height="1" fill="#ef7fa6"/><rect x="14" y="13" width="2" height="1" fill="#d05882"/><rect x="16" y="13" width="3" height="1" fill="#ef7fa6"/><rect x="19" y="13" width="1" height="1" fill="#2b1b2e"/><rect x="0" y="14" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="14" width="3" height="1" fill="#ef7fa6"/><rect x="4" y="14" width="2" height="1" fill="#d05882"/><rect x="6" y="14" width="9" height="1" fill="#ef7fa6"/><rect x="15" y="14" width="2" height="1" fill="#d05882"/><rect x="17" y="14" width="2" height="1" fill="#ef7fa6"/><rect x="19" y="14" width="1" height="1" fill="#2b1b2e"/><rect x="1" y="15" width="1" height="1" fill="#2b1b2e"/><rect x="2" y="15" width="2" height="1" fill="#ef7fa6"/><rect x="4" y="15" width="3" height="1" fill="#d05882"/><rect x="7" y="15" width="7" height="1" fill="#ef7fa6"/><rect x="14" y="15" width="3" height="1" fill="#d05882"/><rect x="17" y="15" width="1" height="1" fill="#ef7fa6"/><rect x="18" y="15" width="1" height="1" fill="#2b1b2e"/><rect x="2" y="16" width="1" height="1" fill="#2b1b2e"/><rect x="3" y="16" width="1" height="1" fill="#ef7fa6"/><rect x="4" y="16" width="4" height="1" fill="#d05882"/><rect x="8" y="16" width="5" height="1" fill="#ef7fa6"/><rect x="13" y="16" width="4" height="1" fill="#d05882"/><rect x="17" y="16" width="1" height="1" fill="#2b1b2e"/><rect x="3" y="17" width="1" height="1" fill="#2b1b2e"/><rect x="4" y="17" width="1" height="1" fill="#ef7fa6"/><rect x="5" y="17" width="11" height="1" fill="#d05882"/><rect x="16" y="17" width="1" height="1" fill="#2b1b2e"/><rect x="4" y="18" width="1" height="1" fill="#2b1b2e"/><rect x="5" y="18" width="2" height="1" fill="#ef7fa6"/><rect x="7" y="18" width="7" height="1" fill="#d05882"/><rect x="14" y="18" width="1" height="1" fill="#ef7fa6"/><rect x="15" y="18" width="1" height="1" fill="#2b1b2e"/><rect x="5" y="19" width="2" height="1" fill="#2b1b2e"/><rect x="7" y="19" width="6" height="1" fill="#ef7fa6"/><rect x="13" y="19" width="2" height="1" fill="#2b1b2e"/></svg><span>A</span></button>
+      </div>
     </div>
 
-    <div class="roulette-box">
-      <div class="pointer"></div>
-      <canvas id="rouletteCanvas" width="250" height="250"></canvas>
+    <div class="bottom">
+      <div class="ss">
+        <button type="button" class="px-cut" id="btnSelect">SELECT</button>
+        <button type="button" class="px-cut" id="btnStart">START</button>
+      </div>
+      <div class="grille"><svg class="grilleart" viewBox="0 0 16 10" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="2" height="1" fill="#2b1b2e"/><rect x="4" y="0" width="2" height="1" fill="#2b1b2e"/><rect x="7" y="0" width="2" height="1" fill="#2b1b2e"/><rect x="10" y="0" width="2" height="1" fill="#2b1b2e"/><rect x="13" y="0" width="2" height="1" fill="#2b1b2e"/><rect x="1" y="1" width="2" height="1" fill="#2b1b2e"/><rect x="4" y="1" width="2" height="1" fill="#2b1b2e"/><rect x="7" y="1" width="2" height="1" fill="#2b1b2e"/><rect x="10" y="1" width="2" height="1" fill="#2b1b2e"/><rect x="13" y="1" width="2" height="1" fill="#2b1b2e"/><rect x="2" y="2" width="2" height="1" fill="#2b1b2e"/><rect x="5" y="2" width="2" height="1" fill="#2b1b2e"/><rect x="8" y="2" width="2" height="1" fill="#2b1b2e"/><rect x="11" y="2" width="2" height="1" fill="#2b1b2e"/><rect x="14" y="2" width="2" height="1" fill="#2b1b2e"/><rect x="2" y="3" width="2" height="1" fill="#2b1b2e"/><rect x="5" y="3" width="2" height="1" fill="#2b1b2e"/><rect x="8" y="3" width="2" height="1" fill="#2b1b2e"/><rect x="11" y="3" width="2" height="1" fill="#2b1b2e"/><rect x="14" y="3" width="2" height="1" fill="#2b1b2e"/><rect x="3" y="4" width="2" height="1" fill="#2b1b2e"/><rect x="6" y="4" width="2" height="1" fill="#2b1b2e"/><rect x="9" y="4" width="2" height="1" fill="#2b1b2e"/><rect x="12" y="4" width="2" height="1" fill="#2b1b2e"/><rect x="15" y="4" width="1" height="1" fill="#2b1b2e"/><rect x="3" y="5" width="2" height="1" fill="#2b1b2e"/><rect x="6" y="5" width="2" height="1" fill="#2b1b2e"/><rect x="9" y="5" width="2" height="1" fill="#2b1b2e"/><rect x="12" y="5" width="2" height="1" fill="#2b1b2e"/><rect x="15" y="5" width="1" height="1" fill="#2b1b2e"/><rect x="4" y="6" width="2" height="1" fill="#2b1b2e"/><rect x="7" y="6" width="2" height="1" fill="#2b1b2e"/><rect x="10" y="6" width="2" height="1" fill="#2b1b2e"/><rect x="13" y="6" width="2" height="1" fill="#2b1b2e"/><rect x="4" y="7" width="2" height="1" fill="#2b1b2e"/><rect x="7" y="7" width="2" height="1" fill="#2b1b2e"/><rect x="10" y="7" width="2" height="1" fill="#2b1b2e"/><rect x="13" y="7" width="2" height="1" fill="#2b1b2e"/><rect x="5" y="8" width="2" height="1" fill="#2b1b2e"/><rect x="8" y="8" width="2" height="1" fill="#2b1b2e"/><rect x="11" y="8" width="2" height="1" fill="#2b1b2e"/><rect x="14" y="8" width="2" height="1" fill="#2b1b2e"/><rect x="5" y="9" width="2" height="1" fill="#2b1b2e"/><rect x="8" y="9" width="2" height="1" fill="#2b1b2e"/><rect x="11" y="9" width="2" height="1" fill="#2b1b2e"/><rect x="14" y="9" width="2" height="1" fill="#2b1b2e"/></svg></div>
     </div>
 
-    <button class="btn-main" id="spinBtn" onclick="spinRoulette()">SPIN! 룰렛 돌리기 🎲</button>
+    <p class="brandline">ARCHIVE BOSSAHOUSE · 2026</p>
   </div>
 </div>
 
-<!-- 당첨 모달 팝업 -->
-<div class="modal-overlay" id="rewardModal">
-  <div class="modal-content">
-    <div style="font-size: 38px; margin-bottom: 6px;">🎉</div>
-    <h3 style="font-size: 16px; font-weight: 900; color: var(--hot-pink);">시크릿 할인 쿠폰 당첨!</h3>
-    <p style="font-size: 11px; color: #555; margin-top: 4px;" id="modalCharMessage">
-      아카쨩이 10% 쿠폰을 물어왔어요! 🍼
-    </p>
-
-    <div class="coupon-code-box" id="couponCodeText">AKABOSSA10</div>
-    <p style="font-size: 10px; color: #888; margin-bottom: 12px;">📅 발급일로부터 1개월(30일) 내 사용 가능</p>
-
-    <button class="btn-main" onclick="copyCouponCode()" style="margin-bottom: 8px;">쿠폰 코드 복사하기 📋</button>
-    <button class="btn-main" onclick="finishSetup()" style="background: var(--mint); color: var(--border-dark);">아카보사 구경하러 가기 🛍️</button>
-  </div>
-</div>
+<p id="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p>
 
 <script>
-  let selectedCharName = '아카';
-  let userName = '';
-
-  // 1. 캐릭터 선택 토글
-  function selectChar(element, name) {
-    document.querySelectorAll('.char-card').forEach(el => el.classList.remove('active'));
-    element.classList.add('active');
-    selectedCharName = name;
-  }
-
-  // 2. 룰렛 화면으로 전환
-  function goToRoulette() {
-    const nick = document.getElementById('nickInput').value.trim();
-    if (!nick) {
-      alert('귀여운 닉네임을 입력해 주세요! 💖');
-      return;
-    }
-    userName = nick;
-    document.getElementById('welcomeUserTitle').innerText = `${userName}님의 웰컴 룰렛`;
-    document.getElementById('onboardingScreen').style.display = 'none';
-    document.getElementById('rouletteScreen').style.display = 'flex';
-    drawRoulette();
-  }
-
-  // 3. 룰렛 캔버스 그리기 (10%, 20%, 30%, 40%)
-  const segments = [
-    { label: '10% 할인', code: 'AKABOSSA10', prob: 60, color: '#ffe6f0' },
-    { label: '20% 할인', code: 'AKABOSSA20', prob: 30, color: '#e8fdf6' },
-    { label: '30% 할인', code: 'AKABOSSA30', prob: 9,  color: '#ffd1e3' },
-    { label: '40% 대박🔥', code: 'AKABOSSA40', prob: 1,  color: '#38e4ae' }
+(function(){
+  var SEGMENTS=[
+    {label:'10', code:'AKABOSSA10', prob:60},
+    {label:'20', code:'AKABOSSA20', prob:30},
+    {label:'30', code:'AKABOSSA30', prob:9},
+    {label:'40', code:'AKABOSSA40', prob:1}
   ];
 
-  const canvas = document.getElementById('rouletteCanvas');
-  const ctx = canvas.getContext('2d');
-  let currentAngle = 0;
-  let isSpinning = false;
+  var screens={title:'scr-title',select:'scr-select',gacha:'scr-gacha',result:'scr-result'};
+  var stage='title';
+  var idx=0, spinning=false;
+  var charName='아카', charId='aka', nick='';
 
-  function drawRoulette() {
-    const numSegments = segments.length;
-    const arcSize = (2 * Math.PI) / numSegments;
-    const radius = canvas.width / 2;
+  var mons=Array.prototype.slice.call(document.querySelectorAll('.mon'));
+  var nickInput=document.getElementById('nick');
+  var hint=document.getElementById('hint');
+  var live=document.getElementById('live');
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  function say(msg){ live.textContent=msg; }
 
-    segments.forEach((seg, i) => {
-      const angle = currentAngle + i * arcSize;
-      ctx.beginPath();
-      ctx.fillStyle = seg.color;
-      ctx.moveTo(radius, radius);
-      ctx.arc(radius, radius, radius, angle, angle + arcSize);
-      ctx.lineTo(radius, radius);
-      ctx.fill();
-      ctx.strokeStyle = '#2a2226';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // 텍스트 그리기
-      ctx.save();
-      ctx.translate(radius, radius);
-      ctx.rotate(angle + arcSize / 2);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#2a2226';
-      ctx.font = 'bold 12px Pretendard';
-      ctx.fillText(seg.label, radius - 20, 4);
-      ctx.restore();
-    });
-
-    // 중앙 코어 장식
-    ctx.beginPath();
-    ctx.arc(radius, radius, 18, 0, 2 * Math.PI);
-    ctx.fillStyle = '#ff2a85';
-    ctx.fill();
-    ctx.strokeStyle = '#2a2226';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-  }
-
-  // 4. 확률 기반 룰렛 돌리기
-  function spinRoulette() {
-    if (isSpinning) return;
-    isSpinning = true;
-    document.getElementById('spinBtn').disabled = true;
-
-    // 가중치 확률 추첨
-    const rand = Math.random() * 100;
-    let chosenIndex = 0;
-    let cum = 0;
-    for (let i = 0; i < segments.length; i++) {
-      cum += segments[i].prob;
-      if (rand <= cum) {
-        chosenIndex = i;
-        break;
-      }
-    }
-
-    // 핀 위치가 상단(3 * PI / 2)에 멈추도록 각도 계산
-    const numSegments = segments.length;
-    const arcSize = (2 * Math.PI) / numSegments;
-    const targetSegmentCenter = chosenIndex * arcSize + (arcSize / 2);
-    const stopAngle = (3 * Math.PI / 2) - targetSegmentCenter;
-
-    // 최소 5회전(10 * PI) + 목표 각도
-    const totalRotation = 10 * Math.PI + (stopAngle - (currentAngle % (2 * Math.PI)));
-    const duration = 3500;
-    const start = performance.now();
-    const initialAngle = currentAngle;
-
-    function animate(time) {
-      const elapsed = time - start;
-      const progress = Math.min(elapsed / duration, 1);
-      // easeOutCubic
-      const ease = 1 - Math.pow(1 - progress, 3);
-      currentAngle = initialAngle + totalRotation * ease;
-      drawRoulette();
-
-      if (progress < 1) {
-        requestAnimationFrame(animate);
-      } else {
-        isSpinning = false;
-        showResult(segments[chosenIndex]);
-      }
-    }
-    requestAnimationFrame(animate);
-  }
-
-  // 5. 결과 모달 노출
-  function showResult(winningSegment) {
-    document.getElementById('modalCharMessage').innerText =
-      `${selectedCharName}(이)가 ${winningSegment.label} 쿠폰을 뽑아왔어요! 🍼✨`;
-    document.getElementById('couponCodeText').innerText = winningSegment.code;
-    document.getElementById('rewardModal').style.display = 'flex';
-
-    // 로컬스토리지에 저장 (쇼핑몰 연동용)
-    localStorage.setItem('akabossa_user_nick', userName);
-    localStorage.setItem('akabossa_user_char', selectedCharName);
-    localStorage.setItem('akabossa_welcome_coupon', winningSegment.code);
-  }
-
-  // 6. 쿠폰 복사
-  function copyCouponCode() {
-    const code = document.getElementById('couponCodeText').innerText;
-    navigator.clipboard.writeText(code).then(() => {
-      alert(`쿠폰 코드 [ ${code} ] 가 복사되었어요! 주문 시 붙여넣어 주세요 💖`);
+  function show(name){
+    stage=name;
+    Object.keys(screens).forEach(function(k){
+      document.getElementById(screens[k]).hidden=(k!==name);
     });
   }
 
-  function finishSetup() {
-    alert(`환영해요, ${userName}님! 마이페이지에 ${selectedCharName}(이)가 Cutie 모드로 등록되었습니다 🍼`);
-    document.getElementById('rewardModal').style.display = 'none';
+  function selectIndex(i){
+    idx=(i+mons.length)%mons.length;
+    mons.forEach(function(el,n){ el.setAttribute('aria-pressed', n===idx?'true':'false'); });
+    charId=mons[idx].getAttribute('data-id');
+    charName=mons[idx].getAttribute('data-name');
+    say(charName+' 선택');
   }
+
+  mons.forEach(function(el,n){ el.addEventListener('click',function(){ selectIndex(n); }); });
+
+  function pick(){
+    var r=Math.random()*100, cum=0;
+    for(var i=0;i<SEGMENTS.length;i++){ cum+=SEGMENTS[i].prob; if(r<=cum) return SEGMENTS[i]; }
+    return SEGMENTS[0];
+  }
+
+  function startGacha(){
+    if(spinning) return;
+    var v=nickInput.value.trim();
+    if(!v){
+      hint.textContent='닉네임을 먼저 입력해 주세요.';
+      hint.className='hint err';
+      nickInput.focus();
+      say('닉네임을 입력해 주세요');
+      return;
+    }
+    nick=v;
+    hint.textContent='십자키로 이동 · A 버튼으로 시작';
+    hint.className='hint';
+
+    spinning=true;
+    var seg=pick();
+    show('gacha');
+
+    var cap=document.getElementById('cap');
+    var flash=document.getElementById('flash');
+    var txt=document.getElementById('gachaText');
+    cap.className='cap drop';
+    txt.textContent='캡슐이 떨어지는 중';
+    flash.classList.remove('on');
+
+    setTimeout(function(){
+      cap.className='cap shake';
+      txt.textContent='캡슐을 여는 중';
+    },820);
+    setTimeout(function(){
+      cap.className='cap open';
+      flash.classList.add('on');
+      txt.textContent='두근';
+    },1620);
+    setTimeout(function(){
+      flash.classList.remove('on');
+      renderResult(seg);
+    },1860);
+  }
+
+  function renderResult(seg){
+    document.getElementById('pct').innerHTML=seg.label+'<small>%</small>';
+    document.getElementById('winsub').textContent=charName+' 파트너가 뽑았습니다.';
+    document.getElementById('code').textContent=seg.code;
+
+    var src=document.querySelector('.mon[data-id="'+charId+'"] .sprite');
+    var holder=document.getElementById('winSprite');
+    if(src){
+      holder.innerHTML='';
+      var s=src.cloneNode(true);
+      s.setAttribute('width','34'); s.setAttribute('height','34');
+      holder.appendChild(s);
+    }
+    var cp=document.getElementById('copy');
+    cp.textContent='▶ 코드 복사'; cp.disabled=false;
+
+    show('result');
+    spinning=false;
+    say(charName+' 파트너가 '+seg.label+'% 쿠폰을 뽑았습니다. 코드 '+seg.code);
+
+    try{
+      localStorage.setItem('akabossa_user_nick',nick);
+      localStorage.setItem('akabossa_user_char',charName);
+      localStorage.setItem('akabossa_welcome_coupon',seg.code);
+    }catch(e){}
+  }
+
+  function copyCode(){
+    var code=document.getElementById('code').textContent;
+    var btn=document.getElementById('copy');
+    function done(){ btn.textContent='복사되었습니다'; setTimeout(function(){btn.textContent='▶ 코드 복사';},1800); }
+    function fallback(){
+      try{
+        var ta=document.createElement('textarea');
+        ta.value=code; ta.setAttribute('readonly','');
+        ta.style.position='fixed'; ta.style.top='-100px';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+        done();
+      }catch(e){ btn.textContent='길게 눌러 복사'; }
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(code).then(done,fallback);
+    } else { fallback(); }
+  }
+
+  function pressA(){
+    if(stage==='title'){ show('select'); say('파트너를 고르고 닉네임을 입력하세요'); }
+    else if(stage==='select'){ startGacha(); }
+    else if(stage==='result'){ copyCode(); }
+  }
+  function pressB(){
+    if(stage==='select'){ show('title'); say('타이틀'); }
+    else if(stage==='result'){ show('select'); say('다시 뽑을 준비'); }
+  }
+
+  document.getElementById('btnA').addEventListener('click',pressA);
+  document.getElementById('btnB').addEventListener('click',pressB);
+  document.getElementById('copy').addEventListener('click',copyCode);
+
+  document.getElementById('btnStart').addEventListener('click',function(){
+    if(spinning) return;
+    show('title'); say('처음으로');
+  });
+  document.getElementById('btnSelect').addEventListener('click',function(){
+    if(spinning) return;
+    show(stage==='title'?'select':'title');
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.dpad button'),function(btn){
+    btn.addEventListener('click',function(){
+      if(stage!=='select') return;
+      if(document.activeElement===nickInput) nickInput.blur();
+      var d=btn.getAttribute('data-dir');
+      if(d==='left'){ if(idx%2===1) selectIndex(idx-1); }
+      else if(d==='right'){ if(idx%2===0) selectIndex(idx+1); }
+      else { selectIndex((idx+2)%4); }
+    });
+  });
+
+  document.addEventListener('keydown',function(e){
+    var typing=document.activeElement===nickInput;
+    var k=e.key;
+    if(k==='Enter'){ e.preventDefault(); pressA(); return; }
+    if(k==='Escape'){ pressB(); return; }
+    if(typing) return;
+    if(k==='ArrowLeft'){ e.preventDefault(); if(stage==='select'&&idx%2===1) selectIndex(idx-1); }
+    else if(k==='ArrowRight'){ e.preventDefault(); if(stage==='select'&&idx%2===0) selectIndex(idx+1); }
+    else if(k==='ArrowUp'||k==='ArrowDown'){ e.preventDefault(); if(stage==='select') selectIndex((idx+2)%4); }
+    else if(k===' '){ e.preventDefault(); pressA(); }
+    else if(k==='b'||k==='B'){ pressB(); }
+  });
+
+  selectIndex(0);
+  show('title');
+})();
 </script>
-
 </body>
 </html>
