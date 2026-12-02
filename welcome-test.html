@@ -337,6 +337,7 @@ body{
   -webkit-user-select:none; user-select:none;
   -webkit-tap-highlight-color:transparent;
 }
+.arena picture{display:block;}
 .arena-img{
   display:block; width:100%; height:auto;
   filter:drop-shadow(0 16px 22px rgba(74,10,56,.26)) drop-shadow(0 3px 0 rgba(74,10,56,.12));
@@ -472,7 +473,10 @@ body{
 <body>
 
 <div class="arena" id="device">
-  <img class="arena-img" src="welcome/aqua-device.png" alt="아카보사하우스 아쿠아 게임기" width="675" height="1158">
+  <picture>
+    <source srcset="welcome/aqua-device.webp" type="image/webp">
+    <img class="arena-img" src="welcome/aqua-device.png" alt="아카보사하우스 아쿠아 게임기" width="675" height="1158">
+  </picture>
 
   <div class="screen" id="screen">
     <div class="lcd" id="lcd">
