@@ -1259,19 +1259,19 @@ var SOCK_ROWS = [
   '.....Bbbbbbbbbbbbbbbd.....',
   '.....Bbbbbbbbbbbbbbbd.....',
   '.....Bbbbbbbbbbbbbbbd.....',
-  '.....Bbbbbwbbbbbbbbbd.....',
   '.....Bbbbbbbbbbbbbbbd.....',
   '.....Bbbbbbbbbbbbbbbd.....',
-  '.....Bbbbbbbbwbbbbbbd.....',
+  '.....Bbbbbbbbbbbbbbbd.....',
+  '.....Bbbbbbbbbbbbbbbd.....',
   '.....Bbbbbbbbbbbbbbbd.....',
   '.....Bbbbbbbbbbbbbbbbbd...',
   '.....Bbbbbbbbbbbbbbbbbbd..',
-  '.....Bbbbbbwbbbbbbbbbbbd..',
-  '....Bbccccccbbbbbbbbbbbbd.',
-  '....bccccccccbbbbbbbbbbdd.',
-  '....cccCCCCcccbwbbbbbbbdd.',
-  '....ccCCCCCCccbbbbbbbbbdd.',
-  '....ccCCCCCCccbbbbbbbbbdd.',
+  '.....Bbbbbbbbbbbbbbbbbbd..',
+  '.....bccccccbbbbbbbbbbbd..',
+  '.....ccccccccbbbbbbbbbbdd.',
+  '.....ccCCCCcccbbbbbbbbbdd.',
+  '.....cCCCCCCCCccbbbbbbbdd.',
+  '.....cCCCCCCCCccbbbbbbbdd.',
   '.....cCCCCCCccbbbbbbbbdd..',
   '.....cCCCCCCccbbbbbbbbdd..',
   '......cCCCCcccbbbbbbbdd...',
@@ -1280,7 +1280,7 @@ var SOCK_ROWS = [
 ];
 function sockArt(){
   var c = SOCK_COLORS[S.sock % SOCK_COLORS.length] || SOCK_COLORS[0];
-  var pal = {b:c.base, B:c.lt, d:c.dk, c:'#F3E4C8', C:'#FFFCF2', k:'#DCC6A2', w:'#FFFFFF'};
+  var pal = {b:c.base, B:c.lt, d:c.dk, c:'#F3E4C8', C:'#FFFCF2', k:'#DCC6A2'};
   var s = art(dilateRows(SOCK_ROWS), {o:'#4A3A2E'});
   s += art(SOCK_ROWS, pal);
   return '<g transform="translate(120,26)">' + s + '</g>';
@@ -1340,11 +1340,21 @@ function treeStar(cx, y0){
 function treeArt(){
   var s = '', CX = 136;
   var DK = '#2E8F76', MD = '#55C4A4', LT = '#93E6CC', HL = '#CBF7E9', SH = '#1F7361';
-  s += R(116, 155, 40, 2, '#E7C8AE', .65);
+  s += R(116, 156, 40, 2, '#E7C8AE', .65);
   /* 줄기 */
   s += R(CX - 2, 140, 4, 8, '#8C5A2A');
   s += R(CX - 2, 140, 1, 8, '#A8783E');
 
+  /* 잎사귀 끝단(들쭉날쭉 물결) — 화분 위로 나오도록 따로 그린다 */
+  function foliageFringe(yBot, hw1){
+    var o = '';
+    for(var x = CX - hw1 + 0.8; x <= CX + hw1 - 3.2; x += 3.8){
+      o += R(x, yBot - 0.4, 3, 1.1, MD);
+      o += R(x + 0.6, yBot + 0.7, 1.8, 1, MD);
+      o += R(x, yBot - 0.4, 1.1, 0.9, LT, .5);
+    }
+    return o;
+  }
   function tier(yTop, yBot, hw0, hw1){
     var o = '', h = yBot - yTop;
     for(var i = 0; i < h; i++){
@@ -1360,35 +1370,33 @@ function treeArt(){
     }
     o += R(CX - hw1, yBot - 1.6, hw1 * 2, 1.4, SH, .45);
     o += R(CX - hw1 * 0.86, yBot - 4, hw1 * 1.72, 0.8, LT, .4);
-    for(var x = CX - hw1 + 0.8; x <= CX + hw1 - 3.2; x += 3.8){
-      o += R(x, yBot - 0.4, 3, 1.1, MD);
-      o += R(x + 0.6, yBot + 0.7, 1.8, 1, MD);
-      o += R(x, yBot - 0.4, 1.1, 0.9, LT, .5);
-    }
+    o += foliageFringe(yBot, hw1);
     return o;
   }
 
-  s += tier(120, 144, 14, 21);
   s += tier(109, 130, 11, 18);
   s += tier(100, 118, 7, 15);
   s += tier(92, 106, 4, 11);
   s += tier(86, 96, 2, 6);
 
+  /* 바구니 화분 — 윗부분은 잎사귀 끝단이 덮고, 그 아래로 테두리(입구)가 보이게 */
+  var PY = 0.25, RIMT = 143.4 + PY, RIMH = 3.35, POTY = RIMT + RIMH;
+  s += R(CX - 9, RIMT, 18, RIMH, '#D9A96A');
+  s += BOX(CX - 9, RIMT, 18, RIMH, '#8C5A2A', .45);
+  for(var p = 0; p < 10; p++){
+    var pw = 18 - p;
+    s += R(CX - pw / 2, POTY + p, pw, 1, p % 2 ? '#C08A4E' : '#B57F46');
+    s += R(CX - pw / 2, POTY + p, 0.8, 1, '#8C5A2A');
+    s += R(CX + pw / 2 - 0.8, POTY + p, 0.8, 1, '#8C5A2A');
+    if(p % 3 === 1) s += R(CX - pw / 2 + 1, POTY + p, pw - 2, 0.6, '#D9A96A', .5);
+  }
+  s += R(CX - 4.5, POTY + 9.2, 9, 0.8, '#8C5A2A');
+  /* 맨 아랫단 — 화분보다 위 레이어로 그려 잎사귀 끝단이 화분 윗부분을 덮는다 */
+  s += tier(120, 144, 14, 21);
+
   /* 잎결 하이라이트 */
   var gl = [[CX - 8, 113], [CX + 6, 112], [CX - 12, 126], [CX + 4, 124], [CX + 13, 131], [CX - 4, 137]];
   for(var g = 0; g < gl.length; g++) s += R(gl[g][0], gl[g][1], 1.1, 1.1, HL, .75);
-
-  /* 바구니 화분 */
-  s += R(CX - 9, 143.4, 18, 2.6, '#D9A96A');
-  s += BOX(CX - 9, 143.4, 18, 2.6, '#8C5A2A', .45);
-  for(var p = 0; p < 10; p++){
-    var pw = 18 - p;
-    s += R(CX - pw / 2, 146 + p, pw, 1, p % 2 ? '#C08A4E' : '#B57F46');
-    s += R(CX - pw / 2, 146 + p, 0.8, 1, '#8C5A2A');
-    s += R(CX + pw / 2 - 0.8, 146 + p, 0.8, 1, '#8C5A2A');
-    if(p % 3 === 1) s += R(CX - pw / 2 + 1, 146 + p, pw - 2, 0.6, '#D9A96A', .5);
-  }
-  s += R(CX - 6.5, 154.4, 13, 0.8, '#8C5A2A');
   return s;
 }
 function buildScene(){
