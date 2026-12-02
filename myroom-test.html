@@ -13,6 +13,8 @@
     font-weight:400; font-style:normal; font-display:swap;
   }
   :root{
+    --sat:env(safe-area-inset-top, 0px);
+    --sab:env(safe-area-inset-bottom, 0px);
     --ink:#2C4A2E;
     --ink2:#1F5E52;
     --hot:#FF4D9A;
@@ -29,12 +31,16 @@
   }
   *{box-sizing:border-box;margin:0;padding:0;}
   html{-webkit-text-size-adjust:100%;}
-  html,body{height:100%;}
+  html{height:100%;}
+  /* 짧은 화면(사파리 주소창·인앱 브라우저)에서도 위쪽이 잘리지 않게:
+     세로 중앙 정렬은 .phone 의 margin:auto 로 하고(넘치면 자동으로 0),
+     본문 높이는 100dvh 이상으로 늘어나 페이지가 스크롤된다. */
   body{
     font-family:'ShopPixel',monospace;
     color:var(--ink);
     background:#FFFFFF;
-    display:flex; align-items:center; justify-content:center;
+    display:flex; align-items:flex-start; justify-content:center;
+    min-height:100vh;
     min-height:100dvh;
     overflow-x:hidden;
     -webkit-user-select:none; user-select:none;
@@ -45,8 +51,10 @@
   .phone{
     position:relative;
     width:100%; max-width:390px;
+    margin:auto 0;
+    min-height:100vh;
     min-height:100dvh;
-    padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+    padding:calc(10px + var(--sat)) 8px calc(8px + var(--sab));
     display:flex; flex-direction:column; gap:7px;
     justify-content:space-between;
     background:#FFFFFF;
@@ -262,7 +270,9 @@
 
   /* ── 모달 ──────────────────────────────────────────────── */
   .sheet{
-    position:absolute; inset:0; z-index:30; overflow:hidden;
+    position:fixed; top:0; bottom:0; left:50%; transform:translateX(-50%);
+    width:100%; max-width:390px;
+    z-index:30; overflow:hidden;
     display:flex; align-items:flex-end; justify-content:center;
     background:rgba(44,74,46,.32);
     opacity:0; pointer-events:none; transition:opacity .16s;

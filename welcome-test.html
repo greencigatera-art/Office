@@ -12,6 +12,8 @@
     font-weight:400; font-style:normal; font-display:swap;
   }
   :root{
+    --sat:env(safe-area-inset-top, 0px);
+    --sab:env(safe-area-inset-bottom, 0px);
     --ink:#2C4A2E;
     --mist:#6C8A5A;
     --hot:#FF2A85;
@@ -22,13 +24,17 @@
   }
   *{box-sizing:border-box;margin:0;padding:0;}
   html{-webkit-text-size-adjust:100%;}
-  html,body{height:100%;}
+  html{height:100%;}
+  /* 상단 볼륨 안내가 어떤 화면에서도 잘리지 않게: 세로 중앙은 .frame 의
+     margin:auto 로 두어 넘칠 때는 위로 밀리지 않고 첫 요소부터 보인다. */
   body{
     font-family:'ShopPixel',monospace;
     color:var(--ink);
     background:#FFFFFF;
-    display:flex; align-items:center; justify-content:center;
+    display:flex; align-items:flex-start; justify-content:center;
+    min-height:100vh;
     min-height:100dvh;
+    padding:calc(8px + var(--sat)) 0 calc(8px + var(--sab));
     overflow-x:hidden;
     -webkit-user-select:none; user-select:none;
     -webkit-tap-highlight-color:transparent;
@@ -38,7 +44,9 @@
   .frame{
     display:flex; flex-direction:column; align-items:center; gap:9px;
     width:100%;
-    max-width:min(calc(100vw - 8px), calc((100dvh - 62px) * 0.5357), 430px);
+    margin:auto 0;
+    max-width:min(calc(100vw - 8px), calc((100vh - 62px) * 0.5357), 430px);
+    max-width:min(calc(100vw - 8px), calc((100dvh - 62px - var(--sat) - var(--sab)) * 0.5357), 430px);
   }
   .volnote{
     display:inline-flex; align-items:center; gap:5px;
