@@ -774,6 +774,25 @@ function art(rows, pal, unit){
   return out;
 }
 
+/* 채워진 칸 둘레에 t 두께의 외곽선 — 칸 크기(unit)보다 얇은 선을 그린다 */
+function artHalo(rows, color, unit, t){
+  unit = unit || 1; t = (t == null) ? 0.5 : t;
+  var out = '';
+  for(var y = 0; y < rows.length; y++){
+    var row = rows[y], run = null, start = 0;
+    for(var x = 0; x <= row.length; x++){
+      var c = x < row.length ? row.charAt(x) : '.';
+      if(c !== run){
+        if(run && run !== '.'){
+          out += '<rect x="' + (start * unit - t) + '" y="' + (y * unit - t) + '" width="' + ((x - start) * unit + 2 * t) + '" height="' + (unit + 2 * t) + '" fill="' + color + '"/>';
+        }
+        run = c; start = x;
+      }
+    }
+  }
+  return out;
+}
+
 function R(x, y, w, h, f, op){
   return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + f + '"' + (op != null ? ' opacity="' + op + '"' : '') + '/>';
 }
@@ -1214,28 +1233,40 @@ function cushPix(x, y, w, h, base, edge, hi){
   s += R(x + 2.6, y + 1.2, Math.max(0, w - 5.6), .9, hi, .85);
   return s;
 }
+/* 납작한 네모 쿠션 — 모서리만 1도트 꾹은 단정한 사각형 */
+function cushFlat(x, y, w, h, base, edge, hi){
+  var s = '';
+  s += R(x + 1, y, w - 2, 1, edge);
+  s += R(x, y + 1, 1, h - 2, edge);
+  s += R(x + w - 1, y + 1, 1, h - 2, edge);
+  s += R(x + 1, y + h - 1, w - 2, 1, edge);
+  s += R(x + 1, y + 1, w - 2, h - 2, base);
+  s += R(x + 1.6, y + 1.15, Math.max(0, w - 3.2), .95, hi, .85);
+  s += R(x + 1.2, y + h - 2.3, Math.max(0, w - 2.4), 1.1, edge, .18);
+  return s;
+}
 function sofaArt(){
   var s = '', pal = {m:'#A2DE45', l:'#C7F180', h:'#E8FFBC', d:'#7CB82C'};
   /* 바닥 그림자 */
   s += R(46, 146.6, 70, 2.4, '#E3C6AB', .45);
   s += R(52, 149, 58, 1.2, '#E3C6AB', .28);
-  /* 소파 본체 (한 칸 = 2) */
-  s += '<g transform="translate(42,96)">' + art(dilateAny(SOFA_ROWS), {o:'#5C8A1E'}, 2) + '</g>';
-  s += '<g transform="translate(44,98)">' + art(SOFA_ROWS, pal, 2) + '</g>';
-  /* 쿠션 3개 — 노랑 점박이 · 분홍 하트 · 흰 연두 점박이 */
-  s += cushPix(61, 112, 12, 16, '#FFD34E', '#E0A612', '#FFF3BF');
-  s += cushPix(72.5, 109, 16.5, 19, '#FFC3D8', '#E884B4', '#FFF0F6');
-  s += cushPix(88.5, 112, 11.5, 16, '#FFFDF2', '#D6E4CC', '#FFFFFF');
+  /* 소파 본체 (한 칸 = 2) — 테두리는 다른 소품과 같은 얇은 1도트 두께 */
+  s += '<g transform="translate(44,98)">';
+  s += artHalo(SOFA_ROWS, '#5C8A1E', 2, 1);
+  s += art(SOFA_ROWS, pal, 2);
+  s += '</g>';
+  /* 쿠션 3개 — 노랑 · 분홍 · 흰색, 모두 가로로 넓고 낮은 납작한 네모 */
+  s += cushFlat(58, 119, 13.5, 11, '#FFD34E', '#E0A612', '#FFF3BF');
+  s += cushFlat(88.5, 119, 11.5, 11, '#FFFDF2', '#D6E4CC', '#FFFFFF');
+  s += cushFlat(72.75, 118.5, 14.5, 11.5, '#FFC3D8', '#E884B4', '#FFF0F6');
   /* 노랑 쿠션 — 크림 점박이 */
-  s += R(64, 116.4, 1.7, 1.7, '#FFF8DC');
-  s += R(67.6, 121, 1.7, 1.7, '#FFF8DC');
-  s += R(63.4, 124, 1.7, 1.7, '#FFF8DC');
-  /* 분홍 쿠션 — 하트 */
-  s += heartMotif(78, 115.5, '#FF4D7A');
+  s += R(61, 121.5, 1.5, 1.5, '#FFF8DC');
+  s += R(65, 124.9, 1.5, 1.5, '#FFF8DC');
+  s += R(61.2, 126.7, 1.5, 1.5, '#FFF8DC');
   /* 흰 쿠션 — 연두 점박이 */
-  s += R(91.4, 116.4, 1.7, 1.7, '#9BDD3C');
-  s += R(95, 120.4, 1.7, 1.7, '#9BDD3C');
-  s += R(91.4, 124, 1.7, 1.7, '#9BDD3C');
+  s += R(91, 121.5, 1.5, 1.5, '#9BDD3C');
+  s += R(95, 123.9, 1.5, 1.5, '#9BDD3C');
+  s += R(90.6, 126.7, 1.5, 1.5, '#9BDD3C');
   return s;
 }
 
@@ -1270,8 +1301,8 @@ var SOCK_ROWS = [
   '.....bccccccbbbbbbbbbbbd..',
   '.....ccccccccbbbbbbbbbbdd.',
   '.....ccCCCCcccbbbbbbbbbdd.',
-  '.....cCCCCCCCCccbbbbbbbdd.',
-  '.....cCCCCCCCCccbbbbbbbdd.',
+  '.....cCCCCCCCCcbbbbbbbbdd.',
+  '.....cCCCCCCCCcbbbbbbbbdd.',
   '.....cCCCCCCccbbbbbbbbdd..',
   '.....cCCCCCCccbbbbbbbbdd..',
   '......cCCCCcccbbbbbbbdd...',
