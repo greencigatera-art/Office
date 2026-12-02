@@ -461,7 +461,7 @@ body{
 #scr-result .tiny{margin-top:4px;line-height:1.45;}
 #scr-result .scrfoot{padding-top:4px;margin-top:4px;}
 
-@media (min-width:900px) and (min-height:900px){ .arena{width:min(100%, 470px);} }
+@media (min-width:900px) and (min-height:1020px){ .arena{width:min(100%, 470px);} }
 
 @media (max-height:720px){
   body{gap:10px; padding-top:8px;}
@@ -1169,9 +1169,7 @@ var Gacha = (function(){
     }
   }
   function enableMotion(){
-    if(motionOn) return;
-    motionOn = true;
-    window.addEventListener('devicemotion', onMotion);
+    startMotion();
     gyroBtn.textContent = '흔들기 ON';
     gyroBtn.classList.add('on');
     dockHint.innerHTML = '<b>폰을 흔들어</b> 물을 출렁여 보세요 · 화면의 버튼도 그대로 동작해요.';
@@ -1179,16 +1177,29 @@ var Gacha = (function(){
   }
 
   var DM = window.DeviceMotionEvent;
-  if(DM && typeof DM.requestPermission === 'function'){
+  var isTouch = (navigator.maxTouchPoints || 0) > 0;
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+              (navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1);
+
+  function startMotion(){
+    if(motionOn) return;
+    motionOn = true;
+    window.addEventListener('devicemotion', onMotion);
+  }
+
+  if(DM && typeof DM.requestPermission === 'function' && isIOS){
+    /* iOS 13+ : 사용자의 손짓 안에서만 센서 권한을 물을 수 있다 */
     gyroBtn.hidden = false;
     gyroBtn.addEventListener('click', function(){
       DM.requestPermission().then(function(res){
-        if(res === 'granted') enableMotion();
-        else { gyroBtn.textContent='흔들기 꺼짐'; gyroBtn.hidden = false; }
-      }).catch(function(){ gyroBtn.textContent='흔들기 꺼짐'; });
+        if(res === 'granted'){ enableMotion(); }
+        else { gyroBtn.textContent = '흔들기 꺼짐'; }
+      }).catch(function(){ gyroBtn.textContent = '흔들기 꺼짐'; });
     });
   } else if(DM){
-    enableMotion();
+    startMotion();
+    gyroBtn.hidden = true;
+    if(isTouch){ dockHint.innerHTML = '<b>폰을 흔들면</b> 물이 출렁여요 · 게임기를 드래그해도 돼요.'; }
   } else {
     gyroBtn.hidden = true;
   }
