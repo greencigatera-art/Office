@@ -560,6 +560,8 @@
   }
   .calgrid .d .stamp{position:absolute; right:1px; bottom:1px; font-size:9px; color:#FFD34E; line-height:1;}
   .calgrid .d.adv.done .stamp{color:#FFD34E;}
+  .calgrid .d.adv.past:not(.done){background:#F2F2EC; border-color:#C9CEC2; color:#8A957F;}
+  .calgrid .d.adv.future:not(.done){background:#FFFDF7; border-color:#E8D6C6; color:#AD8C70;}
   .advwrap{margin-top:10px;}
   .advhead{display:flex; align-items:center; gap:5px; font-size:9.5px; letter-spacing:.2px; color:var(--ink2);}
   .advhead b{color:var(--hot-dk); letter-spacing:.4px;}
@@ -587,6 +589,9 @@
   }
   .advc.done{background:#FFE9F2; border-color:#C30C63; box-shadow:inset 0 0 0 2px #FFC3D8;}
   .advc.done .box{color:#FF2A85; animation:stampin .3s steps(3);}
+  .advc.past:not(.done){background:#F2F2EC; border-color:#C9CEC2; color:#8A957F;}
+  .advc.past:not(.done) span{color:#98A28C;}
+  .advc.future:not(.done){background:#FFFDF7; border-color:#E8D6C6; color:#AD8C70;}
   .advc:active{transform:translateY(1px);}
   @keyframes stampin{0%{transform:scale(1.7); opacity:0}100%{transform:scale(1); opacity:1}}
   .advnote{margin-top:6px; font-size:7.5px; color:#7A8F76; letter-spacing:.1px; text-align:center;}
@@ -605,6 +610,20 @@
     .status{padding:5px;}
     .gacha .big{font-size:14px;}
   }
+  .testtd{display:flex; align-items:center; gap:4px; flex:none; margin-top:5px; font-size:8px; color:#7A8F76; letter-spacing:.2px;}
+  .testtd b{font-size:8.5px; color:var(--hot-dk); letter-spacing:.3px;}
+  .testtd button{
+    border:1px solid #D9CBBF; background:#FFFDF7; color:#7A6A58;
+    font-family:inherit; font-size:8px; padding:2px 5px; cursor:pointer; letter-spacing:.2px;
+  }
+  .testtd button:active{transform:translateY(1px);}
+  .tdrow{display:flex; align-items:center; justify-content:center; gap:5px; margin-top:8px; padding-top:6px; border-top:1px dashed #FFC3D8; font-size:8px; color:#7A8F76; letter-spacing:.2px;}
+  .tdrow b{font-size:9px; color:var(--hot-dk); letter-spacing:.3px;}
+  .tdrow button{
+    border:1px solid #FFC3D8; background:#FFFDF7; color:#B06A8C;
+    font-family:inherit; font-size:8px; padding:2px 5px; cursor:pointer; letter-spacing:.2px;
+  }
+  .tdrow button:active{transform:translateY(1px);}
 </style>
 </head>
 <body>
@@ -614,7 +633,7 @@
 
   <header class="topbar">
     <div class="brand">ARCHIVE <b>BOSSA</b> HOUSE</div>
-    <button type="button" class="xmas" id="adventtop">🎄 D-12 출석체크 <b>12/13~25</b></button>
+    <button type="button" class="xmas" id="adventtop">🎄 어드벤트 출석체크 <b>12/12~25</b></button>
     <button type="button" class="mute" id="mute" aria-label="소리 끄기" aria-pressed="false">🔊</button>
   </header>
 
@@ -671,8 +690,8 @@
   </nav>
 
   <button type="button" class="gacha" id="gachabtn">
-    <div class="big">📅 크리스마스 D-12 출석체크</div>
-    <div class="small">12/13 ~ 12/25 · 매일 아이템 + 완주 시 10~30% 쿠폰</div>
+    <div class="big">📅 크리스마스 출석체크</div>
+    <div class="small">12/12 ~ 12/25 · 매일 소품 + 12/25 마지막 날 10~30% 쿠폰</div>
   </button>
 
   <div class="tiny">
@@ -681,7 +700,15 @@
     <button type="button" id="oldmember">기존 회원 체험</button>
     <button type="button" id="evegift">이브 선물 체험</button>
     <span class="sp"></span>
-    <span class="cnt" id="pulls">출석 0 / 13</span>
+    <span class="cnt" id="pulls">출석 0 / 14</span>
+  </div>
+
+  <div class="testtd" id="testtd" aria-label="테스트 기준 날짜">
+    <span>테스트 기준일</span>
+    <button type="button" id="tdprev" aria-label="하루 앞">◀</button>
+    <b id="tdnow">2026-12-03</b>
+    <button type="button" id="tdnext" aria-label="하루 뒤">▶</button>
+    <button type="button" id="tdreal">실제 오늘</button>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -790,10 +817,10 @@
         </div>
         <div class="gstatus" id="gstatus">선물 상자를 흔드는 중…</div>
         <div class="resultcard" id="resultcard">
-          <div class="kind" id="rkind">COUPON</div>
+          <div class="kind" id="rkind">ITEM</div>
           <div class="bigpic" id="rpic"></div>
-          <div class="ttl" id="rttl">10% 할인 쿠폰</div>
-          <div class="desc" id="rdesc">쿠폰함에 담겼어요.</div>
+          <div class="ttl" id="rttl">크리스마스 소품</div>
+          <div class="desc" id="rdesc">소품함에 담겼어요.</div>
           <div class="codebox" id="rcodebox"><div class="code" id="rcode">XMAS10-0000</div><button type="button" id="rcopy">복사</button></div>
         </div>
         <div class="rbtns" id="rbtns">
@@ -942,10 +969,42 @@ var ITEMS = [
   {id:'hat',    name:'산타모자',       short:'산타모자', where:'캐릭터 머리', desc:'메리 크리스마스!',       kind:'char', special:'eve', art:function(){ return ''; }}
 ];
 
-/* ══ 크리스마스 D-12 어드벤트 출석 (12/13~12/25, 13일) ══ */
-var ADVENT_FROM = 13, ADVENT_TO = 25;
-var ADVENT_DAYS = ADVENT_TO - ADVENT_FROM + 1; /* 13 */
-/* 완주 보상 — 13일 모두 출석하면 10%·20%·30% 세일 쿠폰을 확률(60%·30%·10%)로 지급 */
+/* ══ 크리스마스 어드벤트 출석 (12/12~12/25, 14일) ══ */
+var ADVENT_FROM = 12, ADVENT_TO = 25;
+var ADVENT_DAYS = ADVENT_TO - ADVENT_FROM + 1; /* 14 */
+var EVENT_YEAR = 2026, EVENT_MONTH = 12;
+
+/* 기준일 — 실제 한국 시간(KST). 테스트용으로 주소에 ?date=2026-12-15 를 붙이면 그날로 본다. */
+function kstYMD(){
+  var u = new Date(Date.now() + 9 * 60 * 60 * 1000);
+  return {y:u.getUTCFullYear(), m:u.getUTCMonth() + 1, d:u.getUTCDate()};
+}
+function parseYMD(s){
+  var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s || '');
+  if(!m) return null;
+  var y = +m[1], mo = +m[2], d = +m[3];
+  if(mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  return {y:y, m:mo, d:d};
+}
+function ymdText(t){ return t.y + '-' + ('0' + t.m).slice(-2) + '-' + ('0' + t.d).slice(-2); }
+function dayStamp(y, m, d){ return Date.UTC(y, m - 1, d); }
+var TODAY = (function(){
+  var q = parseYMD((/[?&]date=([\d-]+)/.exec(location.search) || [])[1]);
+  var t = q || kstYMD();
+  t.test = !!q;
+  return t;
+})();
+function todayStamp(){ return dayStamp(TODAY.y, TODAY.m, TODAY.d); }
+function eventStamp(d){ return dayStamp(EVENT_YEAR, EVENT_MONTH, d); }
+/* 그 칸을 지금 받을 수 있는지 — past(지난 날) · today(당일) · future(안 온 날) */
+function claimKind(d){
+  var s = eventStamp(d), t = todayStamp();
+  if(s < t) return 'past';
+  if(s > t) return 'future';
+  return 'today';
+}
+
+/* 마지막 날(12/25) 쿠폰 — 10%·20%·30% 세일 쿠폰을 확률(60%·30%·10%)로 지급 */
 var COMPLETE_COUPONS = [
   {id:'10', label:'10% 할인 쿠폰', code:'XMAS10', prob:60},
   {id:'20', label:'20% 할인 쿠폰', code:'XMAS20', prob:30},
@@ -2155,7 +2214,7 @@ function loadState(){
         st.charChosen = !!p.charChosen;
         st.weather = (p.weather === 'sunny' || p.weather === 'rain' || p.weather === 'night' || p.weather === 'snow') ? p.weather : 'snow';
         st.sock = (typeof p.sock === 'number') ? ((p.sock % 6) + 6) % 6 : 0;
-        st.attended = Array.isArray(p.attended) ? p.attended.filter(function(v){ return typeof v === 'number' && v >= 18 && v <= 25; }) : [];
+        st.attended = Array.isArray(p.attended) ? p.attended.filter(function(v){ return typeof v === 'number' && v >= 12 && v <= 25; }) : [];
         st.eveGift = !!p.eveGift;   /* 12/24 이브 선물 자동 지급 1회 기록 */
       }
     }
@@ -2332,7 +2391,7 @@ var WXLIVE = {temp:null};     /* 실제 관측 기온 */
 var WXTOUCHED = false;        /* 직접 순환했으면 자동 반영을 멈춘다 */
 function monDay(){
   var M = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-  var d = new Date();
+  var d = (typeof TODAY !== 'undefined') ? {getMonth:function(){ return TODAY.m - 1; }, getDate:function(){ return TODAY.d; }} : new Date();
   return M[d.getMonth()] + ' ' + ('0' + d.getDate()).slice(-2);
 }
 function chipText(){
@@ -2432,9 +2491,8 @@ function renderCal(){
   var year = 2026, month = 12;
   var first = new Date(year, month - 1, 1).getDay();
   var days = new Date(year, month, 0).getDate();
-  var now = new Date();
-  var today = (now.getFullYear() === year && now.getMonth() === month - 1) ? now.getDate() : null;
-  var dd = Math.round((Date.UTC(year, month - 1, 25) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+  var today = (TODAY.y === year && TODAY.m === month) ? TODAY.d : null;
+  var dd = Math.round((Date.UTC(year, month - 1, 25) - todayStamp()) / 86400000);
   var att = S.attended || [];
   var h = '';
   h += '<div class="calcard">';
@@ -2453,6 +2511,11 @@ function renderCal(){
     if(dow === 0) cls += ' sun';
     if(dow === 6) cls += ' sat';
     if(today === d) cls += ' today';
+    if(adv && !done){
+      var wn0 = claimKind(d);
+      if(wn0 === 'past') cls += ' past';
+      else if(wn0 === 'future') cls += ' future';
+    }
     if(adv) cls += ' adv' + (done ? ' done' : '');
     if(d === 25) cls += ' xmas';
     var inner = d;
@@ -2464,26 +2527,33 @@ function renderCal(){
   var tail = (7 - ((first + days) % 7)) % 7;
   for(var t2 = 0; t2 < tail; t2++) h += '<div class="d out"></div>';
   h += '</div>';
-  h += '<p class="calnote">🎄 <b>12/13~12/25</b> 어드벤트 · 칸을 눌러 출석 도장을 찍어요!</p>';
+  h += '<p class="calnote">🎄 <b>12/12~12/25</b> 어드벤트 · 그날이 되면 칸을 눌러 출석 도장을 찍어요!</p>';
   h += '</div>';
 
-  /* 어드벤트 13칸 (D-12 ~ D-DAY) */
+  /* 어드벤트 14칸 (12/12 ~ 12/25) */
   h += '<div class="advwrap">';
-  h += '<div class="advhead">📅 크리스마스 D-12 출석체크 <b>12/13 ~ 12/25</b><span>매일 아이템 1개 + 완주 시 10~30% 쿠폰</span></div>';
+  h += '<div class="advhead">📅 크리스마스 어드벤트 출석체크 <b>12/12 ~ 12/25</b><span>매일 소품 1개 + 12/25에 10~30% 쿠폰</span></div>';
   h += '<div class="advgrid">';
   for(var ad = ADVENT_FROM; ad <= ADVENT_TO; ad++){
     var dn = att.indexOf(ad) >= 0;
     var lbl = (ad === ADVENT_TO) ? 'D-DAY' : ('D-' + (ADVENT_TO - ad));
-    h += '<button type="button" class="advc' + (dn ? ' done' : '') + '" data-day="' + ad + '">' +
+    var wn = (!dn) ? claimKind(ad) : '';
+    h += '<button type="button" class="advc' + (dn ? ' done' : '') + (wn ? ' ' + wn : '') + '" data-day="' + ad + '">' +
          '<i class="box">' + (dn ? '★' : '🎁') + '</i>' +
          '<b>' + ad + '</b><span>' + lbl + '</span>' +
          (dn ? '<em>출석</em>' : '') + '</button>';
   }
   h += '</div>';
-  h += '<div class="advrw"><b>🏁 완주 보상</b><span>13일 모두 출석하면</span>' +
+  h += '<div class="advrw"><b>🎟 마지막 날 쿠폰</b><span>12/25 출석하면</span>' +
        '<i>10% 쿠폰 60%</i><i>20% 쿠폰 30%</i><i>30% 쿠폰 10%</i></div>';
-  h += '<p class="advnote">12/' + ADVENT_FROM + '~' + ADVENT_TO + ' 13일을 모두 출석하면 완주 보상으로 <b>10~30% 세일 쿠폰</b>을 쿠폰함에 드려요!</p>';
-  h += '<p class="advnote">테스트용으로 12/' + ADVENT_FROM + '~25 칸을 모두 눌러볼 수 있어요.</p>';
+  h += '<p class="advnote">12/12~12/24는 매일 <b>소품 1개</b>만, 마지막 날 <b>12/25</b>에 <b>10~30% 세일 쿠폰</b>을 확률로 쿠폰함에 드려요!</p>';
+  h += '<p class="advnote">출석 보상은 <b>그날 당일에만</b> 받을 수 있어요. 지난 날은 기간이 끝나고, 아직 오지 않은 날은 그날이 되어야 받아져요.</p>';
+  h += '<p class="advnote">테스트: 아래 <b>테스트 기준일</b>을 바꾸거나 주소에 <b>?date=2026-12-15</b>처럼 날짜를 넣으면 지난 날·당일·안 온 날을 바로 확인할 수 있어요.</p>';
+  h += '<div class="tdrow"><span>테스트 기준일</span>' +
+       '<button type="button" data-td="-1" aria-label="하루 앞">◀</button>' +
+       '<b>' + ymdText(TODAY) + '</b>' +
+       '<button type="button" data-td="1" aria-label="하루 뒤">▶</button>' +
+       '<button type="button" data-td="0">실제 오늘</button></div>';
   h += '</div>';
   h += '<div class="advres' + (LAST_ADVENT ? ' show' : '') + '" id="advres">' + LAST_ADVENT + '</div>';
   box.innerHTML = h;
@@ -2492,7 +2562,23 @@ function attendDay(d){
   if(!S.attended) S.attended = [];
   if(S.attended.indexOf(d) >= 0){
     Sound.sfx('err');
+    LAST_ADVENT = '<b>12/' + d + ' 이미 출석했어요</b><span>이날 보상은 이미 받았어요. 쿠폰함·소품함에서 확인해 보세요.</span>';
+    renderCal();
     toast('12/' + d + ' 이미 출석했어요');
+    return;
+  }
+  /* 출석 보상은 그날 당일에만 — 지난 날/안 온 날은 받을 수 없다 */
+  var kind = claimKind(d);
+  if(kind !== 'today'){
+    Sound.sfx('err');
+    var msg = (kind === 'past') ? '보상 기간이 끝났어요' : '아직 받을 수 없어요';
+    var sub = (kind === 'past')
+      ? '출석 보상은 그날 당일에만 받을 수 있어서 지난 날은 받을 수 없어요.'
+      : '12/' + d + '이 되면 받을 수 있어요. 그날 다시 눌러주세요.';
+    LAST_ADVENT = '<b>12/' + d + ' ' + msg + '</b><span>' + sub + '</span>';
+    renderCal();
+    toast('12/' + d + ' ' + msg);
+    say('12/' + d + ' ' + msg);
     return;
   }
   S.attended.push(d);
@@ -2504,34 +2590,27 @@ function attendDay(d){
     S.items[gotItem.id] = true;
     S.on[gotItem.id] = true;
   }
-  if(Math.random() < 0.45 || !gotItem){
-    var ct = COUPON_TYPES[Math.floor(Math.random() * COUPON_TYPES.length)];
-    var code = couponCode(ct);
-    S.coupons.unshift({label: ct.label, code: code, got: Date.now(), from: 'advent'});
-    gotCoupon = ct.label + ' · ' + code;
-  }
-  /* 완주 보상 — 12/13~12/25 13일을 모두 채우면 10~30% 세일 쿠폰 */
-  var attIn = S.attended.filter(function(x){ return x >= ADVENT_FROM && x <= ADVENT_TO; }).length;
+  /* 쿠폰은 마지막 날(12/25)에만 — 10% 60 · 20% 30 · 30% 10 확률로 1장.
+     12/12~12/24는 소품만 주고 쿠폰을 주지 않는다. */
+  var isLastDay = (d === ADVENT_TO);
   var alreadyDone = S.coupons.some(function(c){ return c.from === 'complete'; });
-  var gotComplete = null;
-  if(attIn >= ADVENT_DAYS && !alreadyDone){
+  if(isLastDay && !alreadyDone){
     var cc = pickCompleteCoupon();
     var ccode = couponCode(cc);
     S.coupons.unshift({label: cc.label, code: ccode, got: Date.now(), from: 'complete'});
-    gotComplete = cc.label + ' · ' + ccode;
+    gotCoupon = cc.label + ' · ' + ccode;
   }
   saveState();
   renderStatus();
   renderRoomItems();
   if(gotItem && gotItem.kind === 'char') setCharacter();
   LAST_ADVENT = '<b>12/' + d + ' 출석 완료! 🎄</b>' +
-    (gotItem ? '<span>🎁 ' + gotItem.name + ' 획득 · ' + (gotItem.desc || '') + '</span>' : '<span>🎄 꾸미기 아이템은 다 모았어요!</span>') +
-    (gotCoupon ? '<span><span class="tki" style="vertical-align:-1px">' + ticketSVG(10) + '</span> 깜짝 쿠폰 ' + gotCoupon + '</span>' : '') +
-    (gotComplete ? '<span class="rwrow"><span class="tki">' + ticketSVG(18) + '</span><span><b style="display:inline">완주 보상!</b> 13일 모두 출석 — ' + gotComplete + '을 쿠폰함에 담았어요</span></span>' : '');
+    (gotItem ? '<span>🎁 ' + gotItem.name + ' 획득 · ' + (gotItem.desc || '') + '</span>' : '<span>🎄 꾸미기 소품은 다 모았어요!</span>') +
+    (gotCoupon ? '<span class="rwrow"><span class="tki">' + ticketSVG(18) + '</span><span><b style="display:inline">마지막 날 쿠폰!</b> ' + gotCoupon + '을 쿠폰함에 담았어요</span></span>' : '');
   renderCal();
   Sound.unlock();
   Sound.sfx('win');
-  toast('12/' + d + ' 출석! ' + (gotItem ? gotItem.name : '쿠폰'));
+  toast('12/' + d + ' 출석! ' + (gotCoupon ? '쿠폰 당첨 🎟' : (gotItem ? gotItem.name : '소품')));
   say('12월 ' + d + '일 출석 완료');
 }
 function openCal(){
@@ -2542,6 +2621,12 @@ function openCal(){
     body.dataset.bound = '1';
     body.addEventListener('click', function(e){
       var t = e.target;
+      var td = (t && t.closest) ? t.closest('[data-td]') : null;
+      if(td){
+        var v = parseInt(td.getAttribute('data-td'), 10);
+        if(v === 0) tdReal(); else tdShift(v);
+        return;
+      }
       var cell = (t && t.closest) ? t.closest('[data-day]') : null;
       if(cell) attendDay(parseInt(cell.getAttribute('data-day'), 10));
     });
@@ -2670,27 +2755,14 @@ function floatHearts(x, y){
 /* ══════════════════════════════════════════════════════════════
    7. 뽑기
    ══════════════════════════════════════════════════════════════ */
-/* 뽑기·출석 깜짝 쿠폰 풀 — 할인 % 쿠폰만 (10% 40 · 20% 15) */
-var COUPON_TYPES = [
-  {id:'10', label:'10% 할인 쿠폰', code:'XMAS10', prob:40},
-  {id:'20', label:'20% 할인 쿠폰', code:'XMAS20', prob:15}
-];
-var ITEM_PROB = 45;
-
+/* 뽑기 — 소품만 나온다. 쿠폰은 마지막 날(12/25) 출석으로만 준다.
+   미보유 소품 우선, 다 모았으면 가진 소품 중 하나가 한 번 더(중복) 나온다. */
 function pickGacha(){
-  var r = Math.random() * 100;
-  if(r < ITEM_PROB){
-    var locked = ITEMS.filter(function(it){ return !S.items[it.id] && (it.kind !== 'char' || it.id === 'lens'); });
-    if(locked.length) return {type:'item', item: locked[Math.floor(Math.random() * locked.length)]};
-  }
-  var total = 0;
-  for(var i = 0; i < COUPON_TYPES.length; i++) total += COUPON_TYPES[i].prob;
-  var roll = Math.random() * total, acc = 0;
-  for(var i = 0; i < COUPON_TYPES.length; i++){
-    acc += COUPON_TYPES[i].prob;
-    if(roll <= acc) return {type:'coupon', coupon: COUPON_TYPES[i]};
-  }
-  return {type:'coupon', coupon: COUPON_TYPES[0]};
+  var pool = ITEMS.filter(function(it){ return it.kind !== 'char' || it.id === 'lens'; });
+  var locked = pool.filter(function(it){ return !S.items[it.id]; });
+  var src = locked.length ? locked : pool;
+  var it = src[Math.floor(Math.random() * src.length)];
+  return {type:'item', item: it, dup: !locked.length};
 }
 function couponCode(t){
   return t.code + '-' + Math.floor(1000 + Math.random() * 9000);
@@ -2727,36 +2799,25 @@ function revealGacha(){
   S.aff = Math.min(100, S.aff + 4);
 
   var kind = el('rkind'), ttl = el('rttl'), desc = el('rdesc'),
-      pic = el('rpic'), codebox = el('rcodebox'), code = el('rcode');
+      pic = el('rpic'), codebox = el('rcodebox');
 
-  if(res.type === 'coupon'){
-    var cc = couponCode(res.coupon);
-    S.coupons.unshift({label: res.coupon.label, code: cc, got: Date.now()});
-    kind.textContent = 'COUPON GET!';
-    ttl.textContent = res.coupon.label;
-    desc.textContent = '쿠폰함에 담았어요. 12/25까지 사용 가능!';
-    pic.innerHTML = '<svg viewBox="0 0 40 40" shape-rendering="crispEdges">' + couponArt() + '</svg>';
-    codebox.style.display = 'flex';
-    code.textContent = cc;
-    Sound.sfx('win');
-  }else{
-    var it = res.item;
-    var dup = !!S.items[it.id];
-    S.items[it.id] = true;
-    S.on[it.id] = true;
-    kind.textContent = dup ? 'ITEM AGAIN!' : 'ITEM GET!';
-    ttl.textContent = it.name;
-    desc.innerHTML = (it.desc || '') + '<br>' +
-      (it.kind === 'char' ? '지금 바로 착용했어요.' : it.where + '에 놓았어요.');
-    pic.innerHTML = '<svg viewBox="0 0 40 40" shape-rendering="crispEdges">' + itemIcon(it.id) + '</svg>';
-    codebox.style.display = 'none';
-    Sound.sfx('open');
-    setTimeout(function(){ Sound.sfx('pop'); }, 260);
-  }
+  var it = res.item;
+  var dup = !!S.items[it.id];
+  S.items[it.id] = true;
+  S.on[it.id] = true;
+  kind.textContent = dup ? 'ITEM AGAIN!' : 'ITEM GET!';
+  ttl.textContent = it.name;
+  desc.innerHTML = (it.desc || '') + '<br>' +
+    (dup ? '이미 가진 소품이라 한 번 더 나왔어요.<br>' : '') +
+    (it.kind === 'char' ? '지금 바로 착용했어요.' : it.where + '에 놓았어요.');
+  pic.innerHTML = '<svg viewBox="0 0 40 40" shape-rendering="crispEdges">' + itemIcon(it.id) + '</svg>';
+  codebox.style.display = 'none';
+  Sound.sfx('open');
+  setTimeout(function(){ Sound.sfx('pop'); }, 260);
   saveState();
   renderStatus();
   renderRoomItems();
-  if(res.type === 'item' && res.item.kind === 'char') setCharacter();
+  if(it.kind === 'char') setCharacter();
   el('resultcard').classList.add('show');
   el('rbtns').style.display = 'flex';
   gachaBusy = false;
@@ -3191,7 +3252,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.menu button'), function
 function renderCoupons(){
   var box = el('couponlist');
   if(!S.coupons.length){
-    box.innerHTML = '<p class="note" style="border:0;margin:0;padding:14px 0;text-align:center;">아직 받은 쿠폰이 없어요.<br>🎁 크리스마스 뽑기를 눌러보세요!</p>';
+    box.innerHTML = '<p class="note" style="border:0;margin:0;padding:14px 0;text-align:center;">아직 받은 쿠폰이 없어요.<br>🎟 쿠폰은 12/25 마지막 날 출석하면 받을 수 있어요!</p>';
     return;
   }
   var h = '';
@@ -3200,7 +3261,7 @@ function renderCoupons(){
     var wel = (c.from === 'welcome');
     h += '<div class="listrow"><div class="thumb' + (wel ? ' wel' : '') + '">' + (wel ? envelopeSVG(26) : ticketSVG(13)) + '</div><div class="tx">' +
          '<div class="t1">' + c.label + (c.from === 'welcome' ? ' <span style="color:#12A97A;font-size:8px">WELCOME</span>' : '') +
-         (c.from === 'complete' ? ' <span style="color:#C30C63;font-size:8px">완주보상</span>' : '') +
+         (c.from === 'complete' ? ' <span style="color:#C30C63;font-size:8px">12/25 쿠폰</span>' : '') +
          '</div>' +
          '<div class="t2">' + c.code + ' · ~12/25</div></div>' +
          '<span class="st">사용가능</span></div>';
@@ -3279,6 +3340,43 @@ el('nextchar').addEventListener('click', function(){ switchChar(1); });
 el('gachabtn').addEventListener('click', function(){ openCal(); });
 el('adventtop').addEventListener('click', function(){ openCal(); });
 el('again').addEventListener('click', function(){ openCal(); });
+
+/* ── 테스트 기준일 (?date=YYYY-MM-DD) ───────────────────
+   기본은 실제 KST 오늘. 테스트 페이지에서 지난 날·당일·안 온 날을 바로 확인하려고 둔다. */
+function tdRender(){
+  if(el('tdnow')) el('tdnow').textContent = ymdText(TODAY);
+  if(el('tdreal')) el('tdreal').style.opacity = TODAY.test ? '1' : '.45';
+}
+function tdSet(t, sync){
+  TODAY = {y:t.y, m:t.m, d:t.d, test:true};
+  if(sync){
+    try{ history.replaceState(null, '', location.pathname + '?date=' + ymdText(TODAY)); }catch(e){}
+  }
+  tdRender();
+  LAST_ADVENT = '';
+  renderCal();
+  renderStatus();
+}
+function tdShift(n){
+  var u = new Date(dayStamp(TODAY.y, TODAY.m, TODAY.d) + n * 86400000);
+  tdSet({y:u.getUTCFullYear(), m:u.getUTCMonth() + 1, d:u.getUTCDate()}, true);
+  Sound.unlock(); Sound.sfx('pop');
+  toast('테스트 기준일 ' + ymdText(TODAY));
+}
+el('tdprev').addEventListener('click', function(){ tdShift(-1); });
+el('tdnext').addEventListener('click', function(){ tdShift(1); });
+function tdReal(){
+  try{ history.replaceState(null, '', location.pathname); }catch(e){}
+  var t = kstYMD();
+  TODAY = {y:t.y, m:t.m, d:t.d, test:false};
+  tdRender();
+  LAST_ADVENT = '';
+  renderCal();
+  renderStatus();
+  toast('실제 오늘 ' + ymdText(TODAY));
+}
+el('tdreal').addEventListener('click', function(){ tdReal(); });
+tdRender();
 el('ragain').addEventListener('click', function(){ runGacha(); });
 el('rclose').addEventListener('click', function(){ closeSheet(el('sh-gacha')); });
 el('rcopy').addEventListener('click', function(){
@@ -3382,6 +3480,7 @@ el('resetok').addEventListener('click', function(){
 
 /* ── 12/24 크리스마스 이브 선물 ──────────────────── */
 function eveGiftToday(){
+  if(typeof TODAY !== 'undefined') return TODAY.m === 12 && TODAY.d === 24;
   var d = new Date();
   return d.getMonth() === 11 && d.getDate() === 24;
 }
