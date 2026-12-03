@@ -2460,6 +2460,32 @@ function bondLine(){
   return arr[Math.floor(Math.random() * arr.length)].replace(/\{닉\}/g, nick);
 }
 
+/* 출석 리액션 — 호감도 구간이 낮을 때와 높을 때 말투를 나눠서
+   출석 직후 "넌 누구세요?" 같은 어색한 인사가 나오지 않게 한다. */
+var ATT_LINES = {
+  aka: [
+    ['출석? ...흥, 왔으면 된 거지.', '도장 찍어. 딱히 기쁘진 않아.', '또 왔네. ...뭐, 나쁘지 않아.'],
+    ['출석 도장! ...오늘도 와줘서, 뭐, 좋아.', '네가 오니까 방이 좀 낫네. 출석 확인.', '하루 한 번은 꼭 오는 거야. 알지?']
+  ],
+  eve: [
+    ['출석이요...! 저, 도장 찍었어요!', '와, 오늘도 오셨네요... 감사해요!', '출석... 잘 찍혔어요. 헤헤.'],
+    ['출석 도장! 저 오늘 하루 종일 기다렸어요!', '와줘서 고마워요... 진짜 많이 기다렸어요!', '출석 완료! 오늘도 만나서 행복해요!']
+  ],
+  bossa: [
+    ['출석 확인. 오늘도 왔군.', '도장 찍었어. 성실한 건 좋아.', '출석? 뭐, 칭찬해주지.'],
+    ['출석 확인. 오늘도 센스 있게 왔군.', '출석 도장. 네가 오니 방이 제대로야.', '오늘도 왔네. 이게 바로 단콜의 품격이지.']
+  ],
+  house: [
+    ['출석!! 와아!! 도장 찍었어요!!', '오늘도 왔네요!! 출석 완료!!', '출석 도장! 저 신나요!!'],
+    ['출석!! 오늘도 만나서 신나요!!', '출석 완료!! 하루가 반짝반짝해요!!', '와줘서 고마워요!! 출석 도장 꾹!!']
+  ]
+};
+function attendanceLine(){
+  var pack = ATT_LINES[S.char] || ATT_LINES.aka;
+  var arr = pack[bondTierIdx(bondOf(S.char)) >= 2 ? 1 : 0];
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
 function renderStatus(bondUp){
   var ch = CHARS.filter(function(c){ return c.id === S.char; })[0] || CHARS[0];
   el('pname').textContent = ch.name;
@@ -2813,7 +2839,7 @@ function attendPre(d){
   Sound.sfx('win');
   floatHearts(charX + 14, 130);
   toast('❤️ 출석 완료 · 호감도 +' + up.add);
-  sayBubble(bondLine(), 2400);
+  sayBubble(attendanceLine(), 2400);
   say('12/' + d + ' 출석 · ' + bondTier(up.after).name + ' ' + up.after + '%');
 }
 function attendDay(d){
@@ -2885,7 +2911,7 @@ function attendDay(d){
   Sound.unlock();
   Sound.sfx('win');
   toast(isSanta ? '🎄 12/24 이브 선물 · 산타모자!' : ('12/' + d + ' 출석! ' + (gotCoupon ? '쿠폰 당첨 🎟' : (gotItem ? gotItem.name : '소품')) + ' · 호감도 +' + ADVENT_BOND));
-  sayBubble(bondLine(), 2100);
+  sayBubble(attendanceLine(), 2100);
   say(isSanta ? '12월 24일 이브 선물 산타모자 도착' : ('12월 ' + d + '일 출석 완료'));
 }
 function openCal(){
