@@ -4038,5 +4038,24 @@ boot();
   document.addEventListener('click', function(){ setTimeout(hideTest, 250); }, true);
 })();
 </script>
+<script>
+/* 자사몰(카페24) 삽입용 — 부모에게 문서 높이를 알려 iframe 높이를 내용에 맞춘다
+   (맨 아래 출석체크 줄이 잘리지 않도록) */
+(function(){
+  if(window.parent === window) return;
+  var last = 0;
+  function send(){
+    var h = Math.ceil(Math.max(document.documentElement.scrollHeight || 0, (document.body ? document.body.scrollHeight : 0)));
+    if(h < 200 || h === last) return;
+    last = h;
+    try{ window.parent.postMessage({type:'ab_frame_height', id:'myroom', h:h}, '*'); }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', function(){ setTimeout(send, 250); });
+  setTimeout(send, 500);
+  setTimeout(send, 1600);
+  setTimeout(send, 3200);
+})();
+</script>
 </body>
 </html>
