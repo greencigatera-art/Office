@@ -368,6 +368,8 @@
     background:var(--pink-l); display:flex; align-items:center; justify-content:center;
     font-size:15px;
   }
+  /* 웰컴 쿠폰(하트 편지봉투) 썸네일 — 봉투 크림색에 맞춘 바탕 */
+  .listrow .thumb.wel{background:#FFF7E8; border-color:#EBCB93;}
   .listrow .tx{flex:1; min-width:0;}
   .listrow .t1{font-size:10.5px; letter-spacing:-.1px; line-height:1.25;}
   .listrow .t2{font-size:8px; color:#7A8F76; letter-spacing:.2px; margin-top:2px;}
@@ -2668,11 +2670,10 @@ function floatHearts(x, y){
 /* ══════════════════════════════════════════════════════════════
    7. 뽑기
    ══════════════════════════════════════════════════════════════ */
+/* 뽑기·출석 깜짝 쿠폰 풀 — 할인 % 쿠폰만 (10% 40 · 20% 15) */
 var COUPON_TYPES = [
-  {id:'10',   label:'10% 할인 쿠폰',      code:'XMAS10',   prob:30},
-  {id:'20',   label:'20% 할인 쿠폰',      code:'XMAS20',   prob:12},
-  {id:'free', label:'무료배송 쿠폰',      code:'XMASFREE', prob:8},
-  {id:'5000', label:'5,000원 할인 쿠폰', code:'XMAS5000', prob:5}
+  {id:'10', label:'10% 할인 쿠폰', code:'XMAS10', prob:40},
+  {id:'20', label:'20% 할인 쿠폰', code:'XMAS20', prob:15}
 ];
 var ITEM_PROB = 45;
 
@@ -2682,7 +2683,9 @@ function pickGacha(){
     var locked = ITEMS.filter(function(it){ return !S.items[it.id] && (it.kind !== 'char' || it.id === 'lens'); });
     if(locked.length) return {type:'item', item: locked[Math.floor(Math.random() * locked.length)]};
   }
-  var roll = Math.random() * 55, acc = 0;
+  var total = 0;
+  for(var i = 0; i < COUPON_TYPES.length; i++) total += COUPON_TYPES[i].prob;
+  var roll = Math.random() * total, acc = 0;
   for(var i = 0; i < COUPON_TYPES.length; i++){
     acc += COUPON_TYPES[i].prob;
     if(roll <= acc) return {type:'coupon', coupon: COUPON_TYPES[i]};
@@ -2960,6 +2963,30 @@ function couponArt(){
   return '<g transform="translate(0,10)">' + art(TICKET_ROWS, TICKET_PAL) + '</g>';
 }
 
+/* 첫 가입 웰컴 쿠폰용 — 핑크 하트 실링이 붙은 크림·베이지 도트 편지봉투
+   (지연 님 IMG_7998 참고 · 17×13 도트) */
+var ENV_PAL = {k:'#161616', c:'#FFE8CC', g:'#ECC276', p:'#FC6479', q:'#FDA7B0'};
+var ENV_ROWS = [
+  '......kk.kk......',
+  '.....kqqkqqk.....',
+  '..kkkkppqppkkkk..',
+  '.kcccckpppkcccck.',
+  'kgkcccckpkcccckgk',
+  'kggkcccckcccckggk',
+  'kgcgkccccccckgcgk',
+  'kgccgkccccckgccgk',
+  'kgcckgkkkkkgkccgk',
+  'kgckgcgggggcgkcgk',
+  'kgkgcccccccccgkgk',
+  '.kgggggggggggggk.',
+  '..kkkkkkkkkkkkk..'
+];
+function envelopeSVG(w, cls){
+  var h = Math.round(w * 13 / 17);
+  return '<svg class="' + (cls || 'tk') + '" viewBox="0 0 17 13" width="' + w + '" height="' + h +
+         '" shape-rendering="crispEdges" aria-hidden="true">' + art(ENV_ROWS, ENV_PAL) + '</svg>';
+}
+
 /* ══════════════════════════════════════════════════════════════
    7-b. 방명록 — 코르크 메모 보드 (localStorage)
    ══════════════════════════════════════════════════════════════ */
@@ -3170,7 +3197,8 @@ function renderCoupons(){
   var h = '';
   for(var i = 0; i < S.coupons.length; i++){
     var c = S.coupons[i];
-    h += '<div class="listrow"><div class="thumb">' + ticketSVG(13) + '</div><div class="tx">' +
+    var wel = (c.from === 'welcome');
+    h += '<div class="listrow"><div class="thumb' + (wel ? ' wel' : '') + '">' + (wel ? envelopeSVG(26) : ticketSVG(13)) + '</div><div class="tx">' +
          '<div class="t1">' + c.label + (c.from === 'welcome' ? ' <span style="color:#12A97A;font-size:8px">WELCOME</span>' : '') +
          (c.from === 'complete' ? ' <span style="color:#C30C63;font-size:8px">완주보상</span>' : '') +
          '</div>' +
