@@ -5,6 +5,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
 <title>아카이브보사하우스 · 마이룸</title>
+<script>
+/* ── 실서버(자사몰) 모드 판별 — 테스트 전용 UI 자동 숨김 ─────────────
+   아래 중 하나면 실서비스 모드(html.prod)로 보고, 테스트 버튼·테스트 기준일 줄을
+   화면에서 완전히 뺀다. (CSS .prod 규칙 + JS AB_PROD)
+     · 자사몰 도메인에서 직접 열림 : archivebossahouse.com / archivebosahouse.cafe24.com 등
+     · 자사몰 페이지 안 iframe으로 삽입됨 (부모 주소가 자사몰)
+     · 주소에 ?prod=1
+   테스트 URL(greencigatera-art.github.io)에서 실서버 모습을 볼 땐 ?prod=1,
+   실서버 모드에서 테스트 화면을 띄울 땐 ?test=1 로 강제한다. */
+(function(){
+  var prod = false;
+  try{
+    var q = {};
+    location.search.replace(/^\?/, '').split('&').forEach(function(kv){
+      var p = kv.split('='); if(p[0]) q[decodeURIComponent(p[0])] = decodeURIComponent((p[1] || '').replace(/\+/g, ' '));
+    });
+    var mall = /(^|\.)(archivebossahouse\.com|archivebosahouse\.com|cafe24\.com)$/i;
+    var ref = '';
+    try{ ref = (document.referrer || '').replace(/^https?:\/\//i, '').split('/')[0]; }catch(e){}
+    prod = q.prod === '1' || mall.test(location.hostname) || (!!ref && mall.test(ref));
+    if(q.test === '1') prod = false;
+    window.AB_LEGACY = q.legacy === '1';   /* 자사몰 기존 회원 ?legacy=1 */
+  }catch(e){}
+  window.AB_PROD = prod;
+  if(prod) document.documentElement.classList.add('prod');
+
+  /* ── PC 확대 배율 — 마이룸(390px)이 창·iframe 폭에 꽉 차게, 최대 1.68배 ──
+     자사몰 PC iframe(폭 620px)이면 1.58배 → 마이룸 617px 로 꽉 차고,
+     모바일 폭(390px 이하)에서는 1배 그대로 둔다. */
+  var FIT_BASE = 392, FIT_MAX = 1.68;
+  window.AB_FIT = function(){
+    var vw = document.documentElement.clientWidth || window.innerWidth || 390;
+    var z = Math.min(FIT_MAX, Math.max(1, vw / FIT_BASE));
+    z = Math.round(z * 1000) / 1000;
+    document.documentElement.style.setProperty('--mrz', String(z));
+    return z;
+  };
+  window.AB_FIT();
+  window.addEventListener('resize', window.AB_FIT);
+})();
+</script>
 <link rel="icon" href="favicon.png">
 <style>
   @font-face{
@@ -115,30 +156,13 @@
     padding:2px 4px 1px; line-height:1; background:#fff;
   }
   .grade{
-    margin-left:0; font-size:9.5px; letter-spacing:1.2px; line-height:1;
+    margin-left:auto; font-size:9.5px; letter-spacing:1.2px; line-height:1;
     padding:4px 7px 3px; color:#06402F; background:var(--mint);
     border:1px solid var(--mint-dk);
   }
   .grade.pretty{background:var(--hot); border-color:var(--hot-dk); color:#fff;}
   .grade.princess{background:#D6345E; border-color:#8C1B3A; color:#fff;}
   .grade.queen{background:#B04CE0; border-color:#7B27A6; color:#fff;}
-  /* 회원 등급 도트 아이콘 — CUTIE 배지 바로 왼쪽 슬롯.
-     자사몰(카페24) 실제 등급 4종 아이콘은 window.MYROOM_GRADE_ICONS 기본값으로 연결되어 <img>로 그려진다.
-     다른 이미지로 바꾸려면 그 객체를 덮어쓰면 된다. */
-  .gradeicon{
-    margin-left:auto; flex:none; width:24px; height:22px;
-    display:flex; align-items:center; justify-content:center;
-    border:1px solid var(--mint-dk); background:#fff;
-    image-rendering:pixelated;
-  }
-  .gradeicon svg{
-    display:block; width:16px; height:16px; shape-rendering:crispEdges; image-rendering:pixelated;
-  }
-  /* 자사몰 아이콘은 80x60(4:3) — 비율을 지켜 슬롯 안에 꽉 차게 */
-  .gradeicon img{
-    display:block; width:22px; height:17px; object-fit:contain; image-rendering:pixelated;
-  }
-
   .plate-main{display:flex; gap:8px;}
   .portrait{
     position:relative; flex:none; width:92px; height:92px;
@@ -690,6 +714,29 @@
     font-family:inherit; font-size:8px; padding:2px 5px; cursor:pointer; letter-spacing:.2px;
   }
   .tdrow button:active{transform:translateY(1px);}
+
+  /* ══ 실서버(자사몰) 모드 — 테스트 전용 UI는 흔적도 없이 숨김 ══
+     리셋 · 기존 회원 체험 · 이브 선물 체험 버튼과 '테스트 기준일 ◀ ▶ 실제 오늘 ❤-10 ❤+10' 줄,
+     테스트 안내 문구. 출석체크 버튼과 출석 카운터는 그대로 남긴다. */
+  .prod #reset, .prod #oldmember, .prod #evegift,
+  .prod #testtd, .prod .tdrow, .prod .testnote{display:none !important;}
+  .prod .tiny{padding-right:2px;}
+
+  /* ══ PC·큰 화면 — 마이룸을 iframe·창 폭에 꽉 차게 큼직하게, 위쪽 공백 없이 ══
+     모바일 390px 레이아웃은 그대로 두고, 화면이 넓을 때만 통째로 확대(zoom)한다.
+     확대 배율 --mrz 는 스크립트가 화면 폭에 맞춰 넣는다 (390 x --mrz = 화면 폭).
+     · 자사몰 PC: iframe 폭 620px → 배율 1.58 → 마이룸 616px (꽉 참)
+     · PC에서 직접 열기: 창 폭에 맞춰 최대 1.68배 (655px) */
+  @media (min-width:460px){
+    body{align-items:flex-start;}
+    .phone{
+      margin:0 auto;
+      padding-top:8px;
+      zoom:var(--mrz, 1);
+      min-height:calc(100vh / var(--mrz, 1));
+      min-height:calc(100dvh / var(--mrz, 1));
+    }
+  }
 </style>
 </head>
 <body>
@@ -707,7 +754,6 @@
     <div class="plate-top">
       <span class="nick" id="nickbox"><span id="nick">지연</span><i>님</i></span>
       <button type="button" class="nick-edit" id="nickedit" aria-label="닉네임 바꾸기">EDIT</button>
-      <span class="gradeicon" id="gradeIcon" role="img" aria-label="CUTIE 등급 아이콘"></span>
       <span class="grade" id="grade">CUTIE</span>
     </div>
     <div class="plate-main">
@@ -959,28 +1005,6 @@
 <p id="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p>
 
 <script type="application/json" id="sprdata">{"aka":{"pal":{"a":"#2B1F26","b":"#EB086C","c":"#9E0246","d":"#B2E9DE","e":"#2E8A7C"},"rows":["........................................","....................cc..................","...................cbbcc................","..................cbbbbbcc..............","..................cbbbbbbbccc...........","..................cbbbbbbbbbbcc.........","..................cbbbbbbbbbbbbc........","..................cbbcbbbbbbbbbc........","..................cbc.cbbbbbbbbc........","..................cbc.cbbbbbbbc.........","..................cbc..cbbbbbc..........","..................cbc...cbbbc...........","..................cbc....cbc............","..................cbc.....c.............","..................cbc...................","..................cbc...................","...........ccccc..cbc...................","........cccbbbbbcccbc...................",".......cbbbbbbbbbbbcc...................","......cbbbbbbbbbbbbbc...................",".....cbbbbbbbbbbbbbbbc..................",".....cbbbbbbbbbbbbbbbc..................","....cbbbbaaabbbbaaabbbc.................","....cbbbbaaabbbbaaabbbc.................","....cbbbbaaabbbbaaabbbc.................","....cbbbbbbbbbbbbbbbbbc.................","....cbbbbbbbbbbbbbbbbbc.................","....cbbbbbbbbbbabbbbbbc.................","....cbbbbbbbbaabbbbbbbc.................","....cbbbbbbaabbbbbbbbbc.................",".....cbbbbbbbbbbbbbbbc..................",".....cbbbbbbbbbbbbbbbc..................","......cbbbbbbbbbbbbbc...................",".......cbbbbbbbbbbbc....................","........cccbbbbbccc.....................","...........ccccc........................","........................................","........................................","........................................","........................................"],"lashpal":{"a":"#2B1F26","w":"#FFFFFF"},"lash":["........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","......a......a..........................","......aa.....aa.........................","........aaaa...aaaa.....................",".........aaa....aaa.....................",".........aaa....aaa.....................",".........aaa....aaa.....................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................"],"lenspal":{"a":"#2B1F26","w":"#FFFFFF"},"lens":["........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................",".........waa....waa.....................",".........aaa....aaa.....................",".........aaw....aaw.....................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................"]},"eve":{"pal":{"a":"#2B1F26","b":"#1CD6C0","c":"#2E9A77","d":"#2F8E3C","e":"#1A5C26","f":"#11897B"},"rows":["...........................e............","..........................ede...........",".........................eddde..........","........................edddde..........",".......................edddde...........","......................edddde............",".....................edddde.............",".....................eddde..............","....................eddde...............","....................eeee................","...................c....................","..............cccccbecccc...............","...........cccbbbbbbebbbbccc............","..........cbbbbbbbbbebbbbbbbc...........",".........cbbbbbbbbbbbbbbbbbbbc..........","........cbbbbbbbbbbbbbbbbbbbbbc.........",".......cbbbbbbbbbbbbbbbbbbbbbbbc........","......cbbbbbbbbbbbbbbbbbbbbbbbbbc.......","......cbbbbbbbbbbbbbbbbbbbbbbbbbc.......",".....cbbbbbbaaabbbbbbbbbbbaaabbbbc......",".....cbbbbbbaaabbbbbbbbbbbaaabbbbc......",".....cbbfbbbaaabbbbbbbbbbbaaabbfbc......",".....cbbbbbbbbbbbbbbbbbbbbbbbbbbbc......",".....cbbbbbfbbbbbbbbbbbbbbbbfbbbbc......",".....cbbbbbbbbbbabbabbabbbbbbbbbbc......",".....cbbbfbbbbbbbaabaabbbbbbbbfbbc......",".....cbbbbbbbbbbbbbbbbbbbbbbbbbbbc......","......cbbbbbbbbbbbbbbbbbbbbbbbbbc.......","......cbbbbbbbbbbbbbbbbbbbbbbbbbc.......",".......cbbbbbbbbbbbbbbbbbbbbbbbc........","........cbbbbbbbbbbbbbbbbbbbbbc.........",".........cbbbbbbbbbbbbbbbbbbbc..........","..........ccbbbbbbbbbbbbbbbcc...........","............cccbbbbbbbbbccc.............","...............ccccccccc................","........................................","........................................","........................................","........................................","........................................"],"lashpal":{"a":"#2B1F26","w":"#FFFFFF"},"lash":["........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................",".........a.............a................",".........aa............aa...............","...........aaaa..........aaaa...........","............aaa...........aaa...........","............aaa...........aaa...........","............aaa...........aaa...........","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................"],"lenspal":{"a":"#2B1F26","w":"#FFFFFF"},"lens":["........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","............waa...........waa...........","............aaa...........aaa...........","............aaw...........aaw...........","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................"]},"bossa":{"pal":{"a":"#2B1F26","b":"#AE7FBE","c":"#70487F","d":"#E9D4E6","e":"#A07E68","f":"#C894CD","g":"#FFE957"},"rows":["........................................","........................................","........................................","...............cccccccccc...............","............cccbbbbbbbbbbccc............","..........ccbbbbbbbggbbbbbbbcc..........","........ccbbbbbbbbbggbbbbbbbbbcc........",".......cbbbbbbbbbbbggbbbbbbbbbbbc.......","......cbbgbbbbbggggggggggbbbbbgbbc......",".....cbbbgbbbbbbggggggggbbbbbbgbbbc.....","....cbbbbggggbbbbbggggbbbbbggggbbbbc....","....cbbgggggbbbbbggggggbbbbbgggggbbc....","....cbbbbgggbbbbbggggggbbbbbgggbbbbc....","....cbbbbgbgbbbbbgbbbbgbbbbbgbgbbbbc....","....cbbbgbbbbbbbbbbbbbbbbbbbbbbgbbbc....",".....cbbbbbbbbbbbbbbbbbbbbbbbbbbbbc.....","......cccccccccccccccccccccccccccc......",".........eddddddddddddddddddddde........",".........eddddddddddddddddddddde........",".........eddddddddddddddddddddde........",".........eddddddddddddddddddddde........",".........eddddddddddddddddddddde........",".........eddddaaadddddddaaadddde........",".........eddddaaadddddddaaadddde........",".........eddddaaadddddddaaadddde........",".........eddddddddadddadddddddde........",".........eddfffddddaaaddddfffdde........",".........eddfffdddddddddddfffdde........",".........eddddddddddddddddddddde........",".........eddddddddddddddddddddde........",".........eddddddddddddddddddddde........","..........eddddddddddddddddddde.........","...........eedddddddddddddddee..........",".............eeeeeeeeeeeeeee............","........................................","........................................","........................................","........................................","........................................","........................................"],"lashpal":{"a":"#2B1F26","w":"#FFFFFF"},"lash":["........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","...........a.........a..................","...........aa........aa.................",".............aaaa......aaaa.............","..............aaa.......aaa.............","..............aaa.......aaa.............","..............aaa.......aaa.............","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................"],"lenspal":{"a":"#2B1F26","w":"#FFFFFF"},"lens":["........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","..............waa.......waa.............","..............aaa.......aaa.............","..............aaw.......aaw.............","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................"]},"house":{"pal":{"a":"#2B1F26","b":"#E20A68","c":"#A00248","d":"#FFF394","e":"#A3781E","f":"#C4203A","g":"#FFC4DF","h":"#A3781E"},"rows":["..................cccc..................",".................cbbbbc.................","................cbbbbbbc................","...............cbbbbbbbbc...............","..............cbbbbbbbbbbc..............",".............cbbbbbbbbbbbbc.............","............cbbbbbbbbbbbbbbc............","...........cbbbbbbbbbbbbbbbbc...........","..........cbbbbbbbbccbbbbbbbbc..........",".........cbbbbbbbbchhcbbbbbbbbc.........","........cbbbbbbbbchddhcbbbbbbbbc........",".......cbbbbbbbbchddddhcbbbbbbbbc.......","......cbbbbbbbbchddddddhcbbbbbbbbc......",".....cbbbbbbbbchddddddddhcbbbbbbbbc.....","....cbbbbbbbbchddddddddddhcbbbbbbbbc....","...cbbbbbbbbchddddddddddddhcbbbbbbbbc...","..cbbbbbbbbchddddddddddddddhcbbbbbbbbc..","..cbbbbbbbchddddddddddddddddhcbbbbbbbc..","..cbbbbbbchddddddddddddddddddhcbbbbbbc..","..cbbbbbchddddddddddddddddddddhcbbbbbc..","..cbbbbchddddddddddddddddddddddhcbbbbc..","..cbbbchddddddddddddddddddddddddhcbbbc..","..cbbchddddddaaadddddddddaaadddddhcbbc..","..cbbchddddddaaadddddddddaaadddddhcbbc..","..cccchddddddaaadddddddddaaadddddhcccc..","......hddddddddddddddddddddddddddh......","......hdddddddddhhhhhhhhhddddddddh......","......hddffffdddhggggggghdddffffdh......","......hdfddddfddhggggggghddfddddfh......","......hdfdffdfddhggggggghddfdffdfh......","......hdffffdfddhggggggghddffffdfh......","......hddddddfddhhhhhhhhhdddddddfh......","......hddffffdddddddddddddddffffdh......","......hddddddddddddddddddddddddddh......","......hddddddddddddddddddddddddddh......","......hhhhhhhhhhhhhhhhhhhhhhhhhhhh......","........................................","........................................","........................................","........................................"],"lashpal":{"a":"#2B1F26","w":"#FFFFFF"},"lash":["........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","..........a...........a.................","..........aa..........aa................","............aaaa........aaaa............",".............aaa.........aaa............",".............aaa.........aaa............",".............aaa.........aaa............","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................"],"lenspal":{"a":"#2B1F26","w":"#FFFFFF"},"lens":["........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................",".............waa.........waa............",".............aaa.........aaa............",".............aaw.........aaw............","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................","........................................"]}}</script>
-<script>
-/* 자사몰(카페24) 삽입용 — 회원 등급 도트 아이콘 주소를 쿼리로 받는다.
-   예: myroom-test.html?icons=https://archivebossahouse.com/web/upload/mg_img_img_
-   → CUTIE/PRETTY/PRINCESS/QUEEN 아이콘을 그 주소 + cutie.png … 로 연결 */
-(function(){
-  try{
-    var q = {};
-    location.search.replace(/^\?/, '').split('&').forEach(function(kv){
-      var p = kv.split('='); if(p[0]) q[decodeURIComponent(p[0])] = decodeURIComponent((p[1] || '').replace(/\+/g, ' '));
-    });
-    var pre = q.icons || '';
-    if(pre){
-      window.MYROOM_GRADE_ICONS = {
-        CUTIE:    pre + 'cutie.png',
-        PRETTY:   pre + 'pretty.png',
-        PRINCESS: pre + 'princess.png',
-        QUEEN:    pre + 'queen.png'
-      };
-    }
-  }catch(e){}
-})();
-</script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    1. 도트 헬퍼 & 캐릭터
@@ -2365,6 +2389,49 @@ function postToShop(){
 S = loadState();
 window.addEventListener('load', function(){ setTimeout(postToShop, 300); });
 
+/* 자사몰(카페24) iframe 높이 자동 동기화용 — 두 가지 규격을 다 보낸다.
+   · {type:'ab_frame_height', id:'myroom', h}  — /myshop/index.html의 현재 수신 규격
+   · {type:'myroom-height', height}            — 지시받은 규격 (부모가 어느 쪽을 들어도 동작)
+   높이는 '화면에 실제로 그려진 마이룸 아래끝'을 기준으로 잡고(zoom 확대 반영),
+   로드·리사이즈·폰트 교체·DOM 변화·클릭 뒤에 다시 재서 보낸다.
+   같은 높이는 다시 보내지 않는다 (부모↔자식 높이 되먹임 무한 루프 방지). */
+var LAST_POSTED_H = 0;
+function measureMyRoomHeight(){
+  var cands = [];
+  try{ if(document.body) cands.push(document.body.scrollHeight || 0); }catch(e){}
+  try{ cands.push(document.documentElement ? (document.documentElement.scrollHeight || 0) : 0); }catch(e){}
+  try{
+    var ph = document.getElementById('phone');
+    if(ph){ var r = ph.getBoundingClientRect(); cands.push(Math.ceil(r.bottom + (window.scrollY || 0))); }
+  }catch(e){}
+  var h = Math.max.apply(null, cands.concat([0]));
+  return h > 0 ? Math.ceil(h) : 0;
+}
+function postMyRoomHeight(force){
+  try{
+    if(!(window.parent && window.parent !== window)) return;
+    var h = measureMyRoomHeight();
+    if(h > 0 && (force || h !== LAST_POSTED_H)){
+      LAST_POSTED_H = h;
+      window.parent.postMessage({type:'ab_frame_height', id:'myroom', h:h}, '*');
+      window.parent.postMessage({type:'myroom-height', height:h}, '*');
+    }
+  }catch(e){}
+}
+window.addEventListener('load', function(){
+  [150, 500, 1100, 2200, 3800].forEach(function(ms){ setTimeout(function(){ postMyRoomHeight(); }, ms); });
+  window.addEventListener('resize', function(){ setTimeout(function(){ postMyRoomHeight(); }, 120); });
+  try{ if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ postMyRoomHeight(); }); } }catch(e){}
+  try{
+    if(window.ResizeObserver){
+      var ro = new ResizeObserver(function(){ postMyRoomHeight(); });
+      if(document.body) ro.observe(document.body);
+      var ph = document.getElementById('phone'); if(ph) ro.observe(ph);
+    }
+  }catch(e){}
+  document.addEventListener('click', function(){ setTimeout(function(){ postMyRoomHeight(); }, 260); }, true);
+});
+
 /* ── welcome-test.html 연동 ───────────────────────────────
    akabossa_user_nick / akabossa_user_char / akabossa_welcome_coupon
    을 읽어 파트너·닉네임·쿠폰을 맞춘다. 새 웰컴 뽑기가 있을 때만
@@ -2394,11 +2461,21 @@ function importWelcome(){
       }
     }
   }
+  /* 할인율은 welcome-test.html이 함께 저장한 값(akabossa_welcome_pct / _label)을 먼저 본다.
+     실제 1회용 시리얼 코드(예: 2P57SC1Z03)는 끝자리 숫자로 할인율을 알 수 없어
+     /(\d{2})$/ 로 뽑으면 '03% 할인 쿠폰'이 되어 버린다. */
+  var wpct = null, wlabel = null;
+  try{ wpct = localStorage.getItem('akabossa_welcome_pct'); wlabel = localStorage.getItem('akabossa_welcome_label'); }catch(e){}
+  var pct = wpct ? [null, wpct] : /(\d{2})$/.exec(coupon);
+  var label = wlabel || (pct ? (WELCOME_LABEL[pct[1]] || pct[1] + '% 할인 쿠폰') : '웰컴 쿠폰');
   if(coupon && !S.coupons.some(function(c){ return c.code === coupon; })){
-    var pct = /(\d{2})$/.exec(coupon);
-    var label = pct ? (WELCOME_LABEL[pct[1]] || pct[1] + '% 할인 쿠폰') : '웰컴 쿠폰';
     S.coupons.unshift({label:label, code:coupon, got:Date.now(), from:'welcome'});
     changed = true;
+  }else if(coupon){
+    /* 예전에 잘못된 라벨로 들어간 웰컴 쿠폰은 바로잡는다 */
+    S.coupons.forEach(function(c){
+      if(c && c.code === coupon && c.from === 'welcome' && c.label !== label){ c.label = label; changed = true; }
+    });
   }
   if(coupon) S.lastWelcome = coupon;
   if(changed) saveState();
@@ -2416,53 +2493,6 @@ function say(msg){ live.textContent = msg; }
 var HEART = ['..aa.aa..','.abbbbba.','abbbbbbba','abbbbbbba','.abbbbba.','..abbba..','...aba...','....a....'];
 /* 자사몰(카페24) 실제 회원 등급 4종 — CUTIE · PRETTY · PRINCESS · QUEEN */
 function gradeOf(a){ return a < 40 ? 'CUTIE' : (a < 60 ? 'PRETTY' : (a < 75 ? 'PRINCESS' : 'QUEEN')); }
-
-/* ── 회원 등급 도트 아이콘 (CUTIE 배지 왼쪽 슬롯) ──
-   자사몰 실제 등급 아이콘 4종(카페24 업로드본)을 기본값으로 연결한다.
-   이미지를 못 받아오면 핑크 픽셀 발바닥 SVG로 대신 그린다.
-   다른 이미지로 바꾸려면 window.MYROOM_GRADE_ICONS = {CUTIE:'paw.png', ...} 로 덮어쓰면 된다. */
-window.MYROOM_GRADE_ICONS = window.MYROOM_GRADE_ICONS || {
-  CUTIE:   'https://archivebossahouse.com/web/upload/mg_img_img_cutie.png',
-  PRETTY:  'https://archivebossahouse.com/web/upload/mg_img_img_pretty.png',
-  PRINCESS:'https://archivebossahouse.com/web/upload/mg_img_img_princess.png',
-  QUEEN:   'https://archivebossahouse.com/web/upload/mg_img_img_queen.png'
-};
-var GRADE_ICON_COL = {
-  CUTIE:   {a:'#FF4D9A', b:'#FFC3D8'},
-  PRETTY:  {a:'#C30C63', b:'#FF8FBF'},
-  PRINCESS:{a:'#D6345E', b:'#F7A8BE'},
-  QUEEN:   {a:'#B04CE0', b:'#E3B3F5'}
-};
-function pawArt(pal){
-  var s = '';
-  s += R(2.8, 5.2, 3, 3, pal.a);
-  s += R(7, 2.6, 3, 3, pal.a);
-  s += R(11.2, 2.6, 3, 3, pal.a);
-  s += R(15.4, 5.2, 3, 3, pal.a);
-  s += R(5.4, 8.8, 9.2, 3.4, pal.a);
-  s += R(4.2, 11, 11.6, 5.4, pal.a);
-  s += R(6.2, 16.2, 7.6, 1.8, pal.a);
-  return s;
-}
-function renderGradeIcon(g){
-  var box = el('gradeIcon');
-  if(!box) return;
-  box.setAttribute('aria-label', g + ' 등급 아이콘');
-  var pal = GRADE_ICON_COL[g] || GRADE_ICON_COL.CUTIE;
-  function pawSVG(){
-    box.innerHTML = '<svg viewBox="0 0 20 20" shape-rendering="crispEdges" aria-hidden="true">' + pawArt(pal) + '</svg>';
-  }
-  var custom = (window.MYROOM_GRADE_ICONS || {})[g];
-  if(custom){
-    var img = new Image();
-    img.alt = '';   /* 슬롯(role=img)의 aria-label로 읽히므로 중복 낭독 방지 */
-    img.onload = function(){ box.innerHTML = ''; box.appendChild(img); };
-    img.onerror = pawSVG;   /* 자사몰 이미지를 못 받으면 발바닥으로 */
-    img.src = custom;
-    return;
-  }
-  pawSVG();
-}
 
 /* ── 캐릭터 호감도 — 파트너마다 0~100%. 5구간마다 말투가 달라진다 ── */
 var BOND_MAX = 100;
@@ -2589,7 +2619,6 @@ function renderStatus(bondUp){
   var g = gradeOf(S.aff), gb = el('grade');
   gb.textContent = g;
   gb.className = 'grade' + (g === 'CUTIE' ? '' : ' ' + g.toLowerCase());   /* pretty · princess · queen */
-  renderGradeIcon(g);
 
   /* 캐릭터 호감도 — 고른 파트너의 레벨·게이지 */
   renderBond(bondUp);
@@ -2843,7 +2872,7 @@ function renderCal(){
   }
   h += '</div>';
   if(phase === 'before'){
-    h += '<div class="advrw"><b>📅 12/7(월) 오픈</b><span>이번 주 월요일부터</span><i>매일 호감도 +' + PRE_BOND + '</i></div>';
+    h += '<div class="advrw"><b>📅 12/7(월) 오픈</b><span>오전 7시부터</span><i>매일 호감도 +' + PRE_BOND + '</i></div>';
   }else{
     h += '<div class="advrw"><b>❤️ 캐릭터 호감도</b><span>출석하면</span><i>하루 1회 +' + PRE_BOND + '</i></div>';
   }
@@ -2873,7 +2902,7 @@ function renderCal(){
   h += '<p class="advnote">12/12~12/23은 매일 <b>소품 1개</b>, <b>12/24</b>는 이브 선물 <b>산타모자</b>, 마지막 날 <b>12/25</b>에는 <b>10~30% 세일 쿠폰</b>을 확률로 쿠폰함에 드려요!</p>';
   h += '<p class="advnote">출석할 때마다 캐릭터 <b>호감도 +' + ADVENT_BOND + '</b>도 같이 올라요.</p>';
   h += '<p class="advnote">출석 보상은 <b>그날 당일에만</b> 받을 수 있어요. 지난 날은 기간이 끝나고, 아직 오지 않은 날은 그날이 되어야 받아져요.</p>';
-  h += '<p class="advnote">테스트: 아래 <b>테스트 기준일</b>을 바꾸거나 주소에 <b>?date=2026-12-15</b>처럼 날짜를 넣으면 지난 날·당일·안 온 날을 바로 확인할 수 있어요. 호감도는 <b>?aff=50</b>이나 아래 <b>❤+10 / ❤-10</b>으로 구간별 말투를 확인해요.</p>';
+  h += '<p class="advnote testnote">테스트: 아래 <b>테스트 기준일</b>을 바꾸거나 주소에 <b>?date=2026-12-15</b>처럼 날짜를 넣으면 지난 날·당일·안 온 날을 바로 확인할 수 있어요. 호감도는 <b>?aff=50</b>이나 아래 <b>❤+10 / ❤-10</b>으로 구간별 말투를 확인해요.</p>';
   h += '<div class="tdrow"><span>테스트 기준일</span>' +
        '<button type="button" data-td="-1" aria-label="하루 앞">◀</button>' +
        '<b>' + ymdText(TODAY) + '</b>' +
@@ -3027,7 +3056,7 @@ function renderCheckin(){
   var chName = (CHARS.filter(function(c){ return c.id === S.char; })[0] || CHARS[0]).name;
   if(phase === 'before'){
     if(big) big.textContent = '📅 12/7(월) 출석체크 오픈 예정';
-    if(small) small.innerHTML = '이번 주 월요일부터 매일 출석하면 <b>캐릭터 호감도</b>가 올라요';
+    if(small) small.innerHTML = '12/7(월) 오전 7시 오픈 · 매일 출석하면 <b>캐릭터 호감도</b>가 올라요';
     if(top) top.innerHTML = '❤️ 사전 출석 <b>12/7~11</b>';
   }else if(phase === 'open'){
     var done = preDone(TODAY.d);
@@ -3986,6 +4015,36 @@ function giftBoxArt(){
   s += R(28, 24, 2, 2, '#FFFFFF', .5);
   return s;
 }
+/* ── 기존 회원 '인조속눈썹' 자동 지급 ─────────────────────────────
+   자사몰(/myshop/index.html)이 로그인 회원을 판별해
+   · 주소 ?legacy=1  또는  · postMessage {type:'AB_LEGACY_MEMBER', legacy:true}
+   로 알려 주면, 소품함에 인조속눈썹을 최초 1회 자동 지급한다.
+   (테스트용 '기존 회원 체험' 버튼과는 별개로 실제 저장·지급) */
+var LEGACY_LASH_GIVEN = false;
+function isShopOrigin(o){
+  return /^(https?:\/\/)?([a-z0-9-]+\.)*(archivebossahouse\.com|archivebosahouse\.cafe24\.com)$/i.test(o || '');
+}
+function grantLegacyLashes(){
+  if(LEGACY_LASH_GIVEN || !S) return;
+  if(S.items && S.items.lashes) return;   /* 이미 받은 회원 — 다시 지급하지 않음 */
+  LEGACY_LASH_GIVEN = true;
+  S.items.lashes = true;
+  S.on.lashes = true;
+  saveState();
+  try{ renderRoomItems(); }catch(e){}
+  try{ renderStatus(); }catch(e){}
+  try{ toast('기존 회원 선물 · 인조속눈썹 데코를 받았어요!'); }catch(e){}
+}
+window.addEventListener('message', function(ev){
+  var d = ev.data;
+  if(!d || d.type !== 'AB_LEGACY_MEMBER' || !d.legacy) return;
+  if(!isShopOrigin(ev.origin)) return;
+  grantLegacyLashes();
+});
+function announceReady(){
+  try{ if(window.parent && window.parent !== window) window.parent.postMessage({type:'ab_myroom_ready'}, '*'); }catch(e){}
+}
+
 function boot(){
   /* 테스트용 ?aff=0~100 — 현재 파트너 호감도를 바로 맞춰 구간별 말투를 확인 */
   var m = /[?&]aff=(\d+)/.exec(location.search);
@@ -4002,6 +4061,9 @@ function boot(){
   renderMute();
   startBubbles();
   el('giftsvg').innerHTML = giftBoxArt();
+  if(window.AB_LEGACY) setTimeout(grantLegacyLashes, 300);
+  announceReady();
+  setTimeout(announceReady, 900);
   if(LINKED) toast('웰컴 가챠에서 온 파트너·쿠폰을 불러왔어요');
   else if(!S.charChosen){
     setTimeout(function(){ if(Date.now() - lastToastAt > 1200) toast('🎲 뽑기 버튼으로 내 캐릭터를 정해보세요'); }, 1600);
@@ -4016,46 +4078,6 @@ function boot(){
   setTimeout(maybeEveGift, 900);
 }
 boot();
-</script>
-<script>
-/* 자사몰(archivebossahouse.com) 삽입용 — 주소에 ?prod=1 이 있으면 테스트용 UI를 숨긴다
-   (리셋 / 기존 회원 체험 / 이브 선물 체험 / 테스트 기준일 / ❤-10 · ❤+10) */
-(function(){
-  if(!/[?&]prod=1(&|$)/.test(location.search)) return;
-  document.documentElement.className += ' abprod';
-  var st = document.createElement('style');
-  st.textContent = 'html.abprod #reset,html.abprod #oldmember,html.abprod #evegift,html.abprod .testtd{display:none!important}';
-  document.head.appendChild(st);
-  function hideTest(){
-    var i, n = document.querySelectorAll('.advnote');
-    for(i = 0; i < n.length; i++){
-      if((n[i].textContent || '').indexOf('테스트') >= 0) n[i].style.display = 'none';
-    }
-    n = document.querySelectorAll('.tdrow');
-    for(i = 0; i < n.length; i++) n[i].style.display = 'none';
-  }
-  hideTest();
-  document.addEventListener('click', function(){ setTimeout(hideTest, 250); }, true);
-})();
-</script>
-<script>
-/* 자사몰(카페24) 삽입용 — 부모에게 문서 높이를 알려 iframe 높이를 내용에 맞춘다
-   (맨 아래 출석체크 줄이 잘리지 않도록) */
-(function(){
-  if(window.parent === window) return;
-  var last = 0;
-  function send(){
-    var h = Math.ceil(Math.max(document.documentElement.scrollHeight || 0, (document.body ? document.body.scrollHeight : 0)));
-    if(h < 200 || h === last) return;
-    last = h;
-    try{ window.parent.postMessage({type:'ab_frame_height', id:'myroom', h:h}, '*'); }catch(e){}
-  }
-  window.addEventListener('load', send);
-  window.addEventListener('resize', function(){ setTimeout(send, 250); });
-  setTimeout(send, 500);
-  setTimeout(send, 1600);
-  setTimeout(send, 3200);
-})();
 </script>
 </body>
 </html>
