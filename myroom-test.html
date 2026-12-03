@@ -26,6 +26,7 @@
     try{ ref = (document.referrer || '').replace(/^https?:\/\//i, '').split('/')[0]; }catch(e){}
     prod = q.prod === '1' || mall.test(location.hostname) || (!!ref && mall.test(ref));
     if(q.test === '1') prod = false;
+    window.AB_LEGACY = q.legacy === '1';   /* 자사몰 기존 회원 ?legacy=1 */
   }catch(e){}
   window.AB_PROD = prod;
   if(prod) document.documentElement.classList.add('prod');
@@ -4014,6 +4015,36 @@ function giftBoxArt(){
   s += R(28, 24, 2, 2, '#FFFFFF', .5);
   return s;
 }
+/* ── 기존 회원 '인조속눈썹' 자동 지급 ─────────────────────────────
+   자사몰(/myshop/index.html)이 로그인 회원을 판별해
+   · 주소 ?legacy=1  또는  · postMessage {type:'AB_LEGACY_MEMBER', legacy:true}
+   로 알려 주면, 소품함에 인조속눈썹을 최초 1회 자동 지급한다.
+   (테스트용 '기존 회원 체험' 버튼과는 별개로 실제 저장·지급) */
+var LEGACY_LASH_GIVEN = false;
+function isShopOrigin(o){
+  return /^(https?:\/\/)?([a-z0-9-]+\.)*(archivebossahouse\.com|archivebosahouse\.cafe24\.com)$/i.test(o || '');
+}
+function grantLegacyLashes(){
+  if(LEGACY_LASH_GIVEN || !S) return;
+  if(S.items && S.items.lashes) return;   /* 이미 받은 회원 — 다시 지급하지 않음 */
+  LEGACY_LASH_GIVEN = true;
+  S.items.lashes = true;
+  S.on.lashes = true;
+  saveState();
+  try{ renderRoomItems(); }catch(e){}
+  try{ renderStatus(); }catch(e){}
+  try{ toast('기존 회원 선물 · 인조속눈썹 데코를 받았어요!'); }catch(e){}
+}
+window.addEventListener('message', function(ev){
+  var d = ev.data;
+  if(!d || d.type !== 'AB_LEGACY_MEMBER' || !d.legacy) return;
+  if(!isShopOrigin(ev.origin)) return;
+  grantLegacyLashes();
+});
+function announceReady(){
+  try{ if(window.parent && window.parent !== window) window.parent.postMessage({type:'ab_myroom_ready'}, '*'); }catch(e){}
+}
+
 function boot(){
   /* 테스트용 ?aff=0~100 — 현재 파트너 호감도를 바로 맞춰 구간별 말투를 확인 */
   var m = /[?&]aff=(\d+)/.exec(location.search);
@@ -4030,6 +4061,9 @@ function boot(){
   renderMute();
   startBubbles();
   el('giftsvg').innerHTML = giftBoxArt();
+  if(window.AB_LEGACY) setTimeout(grantLegacyLashes, 300);
+  announceReady();
+  setTimeout(announceReady, 900);
   if(LINKED) toast('웰컴 가챠에서 온 파트너·쿠폰을 불러왔어요');
   else if(!S.charChosen){
     setTimeout(function(){ if(Date.now() - lastToastAt > 1200) toast('🎲 뽑기 버튼으로 내 캐릭터를 정해보세요'); }, 1600);
