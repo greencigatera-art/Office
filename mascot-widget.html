@@ -134,6 +134,8 @@
   /* ── 상태 ── */
   var CHAR = 'house';
   var ON = {};
+  var MODE = 'guest';   /* guest: 비로그인·파트너 미선택 / member: 로그인 + 파트너 지정 */
+  var NICK = '';
   var NAME = {aka:'아카', eve:'이브', bossa:'보사', house:'하우스'};
 
   function render(){
@@ -147,6 +149,8 @@
 
   function apply(d){
     if(!d) return;
+    if(d.mode === 'member' || d.mode === 'guest') MODE = d.mode;
+    if(typeof d.nick === 'string') NICK = d.nick;
     if(d.char && SPR[d.char]) CHAR = d.char;
     if(d.on && typeof d.on === 'object'){
       ON = {hat:!!d.on.hat, lashes:!!d.on.lashes, lens:!!d.on.lens};
@@ -154,16 +158,77 @@
     render();
   }
 
-  /* URL 파라미터로도 적용 (iframe src 로 바로 쏠 때) */
+  /* ── URL 파라미터 (iframe src 로 바로 쏠 때) ── */
   var q = location.search.replace(/^\?/, '').split('&').reduce(function(a, kv){
     var p = kv.split('='); if(p[0]) a[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || ''); return a;
   }, {});
-  apply({char: q.char, on: {hat: q.hat === '1', lashes: q.lashes === '1', lens: q.lens === '1'}});
+  /* 부모(자사몰)가 로그인 상태를 알려준다: ?login=1 / ?login=0 */
+  var LOGIN = (q.login === '1' || q.login === 'true' || q.logged_in === '1' || q.logged_in === 'true');
+
+  /* ── 회원이 지정한 파트너·장착 아이템 찾기 ─────────────────────
+     마이룸(myroom-test.html)이 같은 출처에 저장해 둔 akabossa_myroom_v1 을
+     먼저 보고, 없으면 웰컴 가챠가 저장한 akabossa_user_char, 마지막으로
+     자사몰 부모가 넘겨준 ?char=(chosen=1) 값을 쓴다.            */
+  function normChar(v){
+    if(!v) return '';
+    v = String(v);
+    var alias = {'아카':'aka', '이브':'eve', '보사':'bossa', '하우스':'house'};
+    if(alias[v]) v = alias[v];
+    return SPR[v] ? v : '';
+  }
+  function normOn(o){
+    return {hat:!!(o && o.hat), lashes:!!(o && o.lashes), lens:!!(o && o.lens)};
+  }
+  function memberChoice(){
+    var picked = '', on = null, nick = '';
+    /* 1) 마이룸 저장소 — 파트너를 직접 고른 기록(charChosen)이 있을 때만 */
+    try{
+      var raw = localStorage.getItem('akabossa_myroom_v1');
+      if(raw){
+        var p = JSON.parse(raw);
+        if(p && typeof p === 'object'){
+          var c = normChar(p.char);
+          if(c && p.charChosen === true){
+            picked = c; on = normOn(p.on); nick = (typeof p.nick === 'string' ? p.nick : '');
+          }
+        }
+      }
+    }catch(e){}
+    /* 2) 웰컴 가챠가 저장한 파트너 */
+    if(!picked){
+      try{
+        var c2 = normChar(localStorage.getItem('akabossa_user_char'));
+        if(c2) picked = c2;
+        if(!nick){
+          var n2 = localStorage.getItem('akabossa_user_nick');
+          if(n2) nick = n2;
+        }
+      }catch(e){}
+    }
+    /* 3) 부모가 회원 선택값으로 넘겨준 파라미터 */
+    if(!picked && q.chosen === '1'){
+      var c3 = normChar(q.char);
+      if(c3){ picked = c3; on = normOn({hat:q.hat === '1', lashes:q.lashes === '1', lens:q.lens === '1'}); }
+    }
+    if(!picked) return null;
+    return {char:picked, on:on || normOn(null), nick:nick};
+  }
+
+  if(LOGIN){
+    var mc = memberChoice();
+    if(mc) apply({mode:'member', char:mc.char, on:mc.on, nick:mc.nick});
+    else apply({mode:'guest', char:q.char, on:{hat:q.hat === '1', lashes:q.lashes === '1', lens:q.lens === '1'}, nick:''});
+  }else{
+    apply({mode:'guest', char:q.char, on:{hat:q.hat === '1', lashes:q.lashes === '1', lens:q.lens === '1'}, nick:''});
+  }
 
   /* 부모(자사몰)에서 상태를 갱신해 보낼 때 */
   window.addEventListener('message', function(ev){
     var d = ev.data;
-    if(d && d.type === 'ab_mascot') apply(d);
+    if(!d || d.type !== 'ab_mascot') return;
+    if(LOGIN && d.mode !== 'guest' && (d.char || d.on)) d.mode = 'member';
+    apply(d);
+    if(d.text) showBubble(String(d.text));
   });
 
   /* ── 30초마다 랜덤 말풍선 (첫 표시 4초 뒤, 5.5초간) ──
@@ -194,16 +259,53 @@
       '마이룸에서 출석체크 이벤트 중이래!!'
     ]
   };
+  /* 로그인 + 파트너 지정 회원에게는 가입 유도 대신 캐릭터 성격에 맞는 일상·쇼핑 멘트 */
+  var MSAY = {
+    aka: [
+      '또 왔네. 뭐 볼 거야?', '같이 예쁜 옷 구경하자. 어차피 볼 거잖아',
+      '이거 너한테 어울릴 것 같은데. 별로면 말고', '마이룸에도 놀러 와. 뭐, 안 와도 되고',
+      '{n}님, 오늘 출석체크는 했어? 안 했으면 얼른 해', '블프 세일 12/4까지래. 알아서 챙겨',
+      '네가 고른 옷은 다 봐 뒀어'
+    ],
+    eve: [
+      '다시 오셨네요... 반가워요', '같이 예쁜 옷 구경해요...',
+      '마이룸에도 놀러 와 주세요...', '이거... 어울릴 것 같아요',
+      '{n}님, 오늘 하루는 어땠어요...?', '출석체크... 같이 해요',
+      '블랙프라이데이 세일... 12/4까지래요'
+    ],
+    bossa: [
+      '왔구나. 오늘도 센스 있게 골라봐', '같이 예쁜 옷 구경하자',
+      '마이룸에 새로 꾸며놨어. 보러 와', '이건 네 취향일 것 같은데',
+      '{n}님, 출석은 챙겼지?', '10만 원 이상 구매하면 3,000원 추가 적립이야',
+      '내가 다 봐 뒀어. 천천히 골라'
+    ],
+    house: [
+      '또 만났다!!', '같이 예쁜 옷 구경하자!!', '마이룸에도 놀러 와!!',
+      '하우스가 오늘도 기다렸어!!', '{n}님 또 왔네! 신난다!!',
+      '오늘 뭐 볼 거야? 난 다 좋아!!', '블프 세일 12/4까지야!! 얼른 가!!'
+    ]
+  };
   var sayTimer = null, hideTimer = null, lastText = '';
+  function memberPool(){
+    var base = MSAY[CHAR] || MSAY.house, out = [];
+    for(var i = 0; i < base.length; i++){
+      if(base[i].indexOf('{n}') >= 0){
+        if(NICK) out.push(base[i].replace(/\{n\}/g, NICK));
+      }else{
+        out.push(base[i]);
+      }
+    }
+    return out.length ? out : base;
+  }
   function pickText(){
-    var pool = SAY[CHAR] || SAY.house;
+    var pool = MODE === 'member' ? memberPool() : (SAY[CHAR] || SAY.house);
     var t = pool[Math.floor(Math.random() * pool.length)];
     if(t === lastText) t = pool[(Math.floor(Math.random() * pool.length) + 1) % pool.length];
     lastText = t;
     return t;
   }
-  function showBubble(){
-    bub.textContent = pickText();
+  function showBubble(text){
+    bub.textContent = text ? String(text) : pickText();
     bub.classList.add('on');
     clearTimeout(hideTimer);
     hideTimer = setTimeout(function(){ bub.classList.remove('on'); }, 5500);
