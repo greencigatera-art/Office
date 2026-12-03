@@ -27,6 +27,8 @@
     prod = q.prod === '1' || mall.test(location.hostname) || (!!ref && mall.test(ref));
     if(q.test === '1') prod = false;
     window.AB_LEGACY = q.legacy === '1';   /* 자사몰 기존 회원 ?legacy=1 */
+    /* 회원 ID — 자사몰이 iframe 주소에 ?mid=로 넘겨준다. 있으면 저장소 키를 회원별로 분리한다 */
+    window.AB_MID = String(q.mid || '').replace(/[^0-9A-Za-z_\-\.@]/g, '').slice(0, 40);
   }catch(e){}
   window.AB_PROD = prod;
   if(prod) document.documentElement.classList.add('prod');
@@ -2333,13 +2335,23 @@ var Sound = (function(){
 /* ══════════════════════════════════════════════════════════════
    5. 저장
    ══════════════════════════════════════════════════════════════ */
-var KEY = 'akabossa_myroom_v1';
+var MID = (typeof window !== 'undefined' && window.AB_MID) ? String(window.AB_MID) : '';
+var BASE_KEY = 'akabossa_myroom_v1';
+/* 회원 ID별로 저장소를 분리한다 — 같은 기기에서 다른 회원으로 로그인해도
+   앞 회원이 뽑은 파트너·모은 소품(인조속눈썹 등)·쿠폰이 섞이지 않는다. */
+var KEY = BASE_KEY + (MID ? '::' + MID : '');
 var DEFAULT_STATE = {char:'aka', nick:'지연', aff:38, pulls:0, items:{}, on:{}, coupons:[], lastWelcome:null, charChosen:false, weather:'snow', sock:0, attended:[], eveGift:false, bond:{}, preAtt:[]};
 var WELCOME_LABEL = {'10':'10% 할인 쿠폰', '20':'20% 할인 쿠폰', '30':'30% 할인 쿠폰', '40':'40% 할인 쿠폰'};
 var S = null;
 function loadState(){
   var st = JSON.parse(JSON.stringify(DEFAULT_STATE));
   try{
+    /* 회원별 저장소가 비어 있을 때: 기존 회원(?legacy=1)만 예전 공용 저장소를 이어받는다.
+       신규 가입 회원은 공용 저장소에 남아 있던 남의 상태를 물려받지 않는다. */
+    if(MID && !localStorage.getItem(KEY)){
+      var shared = localStorage.getItem(BASE_KEY);
+      if(shared && window.AB_LEGACY){ try{ localStorage.setItem(KEY, shared); }catch(e){} }
+    }
     var raw = localStorage.getItem(KEY);
     if(raw){
       var p = JSON.parse(raw);
@@ -2380,7 +2392,9 @@ function postToShop(){
     if(window.parent && window.parent !== window){
       window.parent.postMessage({
         type:'ab_mascot_state',
+        mid:MID,
         char:S.char,
+        chosen:!!S.charChosen,   /* 파트너를 직접 고른 회원인지 — 위젯이 로그인 시 이 캐릭터로 고정한다 */
         on:{hat:!!S.on.hat, lashes:!!S.on.lashes, lens:!!S.on.lens}
       }, '*');
     }

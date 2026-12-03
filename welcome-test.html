@@ -981,7 +981,7 @@ var Gacha = (function(){
     /* 자사몰 공통 레이아웃의 마스코트 위젯에 고른 파트너를 알린다 */
     try{
       if(window.parent && window.parent !== window){
-        window.parent.postMessage({type:'ab_mascot_state', char:c.char}, '*');
+        window.parent.postMessage({type:'ab_mascot_state', char:c.char, chosen:true}, '*');
       }
     }catch(e){}
   }

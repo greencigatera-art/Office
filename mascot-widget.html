@@ -181,9 +181,12 @@
   }
   function memberChoice(){
     var picked = '', on = null, nick = '';
+    /* 마이룸 저장소는 회원 ID별 키(akabossa_myroom_v1::회원ID)를 쓴다.
+       부모가 mid를 안 넘겼을 때만 예전 공용 키를 본다. */
+    var mkey = 'akabossa_myroom_v1' + (q.mid ? '::' + q.mid : '');
     /* 1) 마이룸 저장소 — 파트너를 직접 고른 기록(charChosen)이 있을 때만 */
     try{
-      var raw = localStorage.getItem('akabossa_myroom_v1');
+      var raw = localStorage.getItem(mkey);
       if(raw){
         var p = JSON.parse(raw);
         if(p && typeof p === 'object'){
@@ -194,8 +197,8 @@
         }
       }
     }catch(e){}
-    /* 2) 웰컴 가챠가 저장한 파트너 */
-    if(!picked){
+    /* 2) 웰컴 가챠가 저장한 파트너 (회원 ID를 모를 때만 — 기기 공용 값이라 남의 값일 수 있다) */
+    if(!picked && !q.mid){
       try{
         var c2 = normChar(localStorage.getItem('akabossa_user_char'));
         if(c2) picked = c2;
