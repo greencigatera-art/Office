@@ -2460,11 +2460,21 @@ function importWelcome(){
       }
     }
   }
+  /* 할인율은 welcome-test.html이 함께 저장한 값(akabossa_welcome_pct / _label)을 먼저 본다.
+     실제 1회용 시리얼 코드(예: 2P57SC1Z03)는 끝자리 숫자로 할인율을 알 수 없어
+     /(\d{2})$/ 로 뽑으면 '03% 할인 쿠폰'이 되어 버린다. */
+  var wpct = null, wlabel = null;
+  try{ wpct = localStorage.getItem('akabossa_welcome_pct'); wlabel = localStorage.getItem('akabossa_welcome_label'); }catch(e){}
+  var pct = wpct ? [null, wpct] : /(\d{2})$/.exec(coupon);
+  var label = wlabel || (pct ? (WELCOME_LABEL[pct[1]] || pct[1] + '% 할인 쿠폰') : '웰컴 쿠폰');
   if(coupon && !S.coupons.some(function(c){ return c.code === coupon; })){
-    var pct = /(\d{2})$/.exec(coupon);
-    var label = pct ? (WELCOME_LABEL[pct[1]] || pct[1] + '% 할인 쿠폰') : '웰컴 쿠폰';
     S.coupons.unshift({label:label, code:coupon, got:Date.now(), from:'welcome'});
     changed = true;
+  }else if(coupon){
+    /* 예전에 잘못된 라벨로 들어간 웰컴 쿠폰은 바로잡는다 */
+    S.coupons.forEach(function(c){
+      if(c && c.code === coupon && c.from === 'welcome' && c.label !== label){ c.label = label; changed = true; }
+    });
   }
   if(coupon) S.lastWelcome = coupon;
   if(changed) saveState();
