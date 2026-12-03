@@ -634,42 +634,31 @@ function envSVG(w, cls){
    3. 가챠 로직 — 카페24 실제 쿠폰 반영 (2026-12-03)
    · 10% AKABOSSA10 · 20% AKABOSSA20 : 단일 코드 · 3만 원 이상 · 30일
    · 30% 50장 · 40% 30장 : 1회용 시리얼 코드 · 7만 원 이상 · 30일
-     시리얼은 목록 순서대로 한 장씩 나가고, 같은 브라우저에서는 두 번
-     나가지 않는다(1인 1회). 풀이 바닥난 등수는 뽑기에서 빠진다.
+     시리얼 목록은 이 파일에 없다. 구글 앱스 스크립트 웹앱이 시트에서
+     한 장씩 발급하고, 발급한 브라우저는 그 쿠폰을 저장해 두었다가 다시
+     뽑아도 같은 쿠폰을 보여준다(1인 1회). 시트가 다 나간 등수는 20%로
+     안전하게 내려준다.
    ══════════════════════════════════════════════════════════════ */
 var Gacha = (function(){
-  /* 카페24 관리자 > 프로모션 > 시리얼 쿠폰 > 자동 생성 (2026-12-03 14:30)
-     30% 쿠폰번호 6086937655500001746 · 40% 쿠폰번호 6086937660700001747 */
-  var SERIAL30 = [
-    '02RW6OTQ7J', '19PWPFN01V', '1U68YYKYHH', '2E3DWS233Y', '2P57SC1Z03',
-    '2UF4ZMFB3D', '3E6C8AM5K3', '3UW84GVN3Q', '4W81YH6K2C', '53DHCND04I',
-    '5DO1R2TY9B', '5O0WNFNOQT', '5Q10QXHNK8', '5XGWRXG83U', '62I07CI834',
-    '6H7860Y7UG', '6XNL9UK92Y', '7HMHFBPM63', '7O9SUBSDNX', '7YYJJBY44H',
-    '9A6X566Z23', '9NCV5DXAI3', 'AJ0MA9CIF5', 'B83V6G6P8H', 'BWGK7KD727',
-    'C1I4A1G70O', 'CF40IOW0XT', 'CGN2JCK92M', 'CR1WQC5O71', 'DCUDGWU63J',
-    'HNKU0KZHBZ', 'HV5488W5WW', 'IH08SUFEJA', 'IJ7ZVX9J78', 'JF87BGKKEP',
-    'JVYGA3YI45', 'N83W1RSNS2', 'O78RXK4B0D', 'O95NFGDODD', 'OP0BVBNGS1',
-    'P7SISZVS5A', 'PD49A07L7T', 'PJ73X0E9C0', 'ROEYETVPC0', 'SK0COM6E9M',
-    'SWH7BEO59U', 'T7S08QWI86', 'TESI4WRM48', 'TXMK7TQ395', 'Y7ESTMG27H'
-  ];
-  var SERIAL40 = [
-    '2P3XCRDGGK', '2PKQDBFA23', '33A769W2MF', '5G8PO1MUK4', '6WO70TQ08Z',
-    '6Z1N1E388I', '7LLPYJHT3D', '7M24IEHHMB', '8O6EVMU4U3', '979U0K210Q',
-    '9FJU3EIG6D', 'DA8DLU341P', 'H0XQ2IQO0S', 'H18C6H231R', 'H3WF8LXW7K',
-    'HFB04OR7GB', 'J94GPCITLS', 'KXXE6USS2U', 'M313KF2G88', 'M64TSK4F71',
-    'ML7YJG5Z4H', 'N02128O8TL', 'NB8Z82NKMN', 'P77QICNDMT', 'RZ6WSERZSC',
-    'TK2L2N3780', 'V5MVS6X0B5', 'VK6ASOTBUS', 'VU2AN8FMK5', 'ZQ398RVBZV'
-  ];
+  /* 30%·40% 1회용 시리얼 발급 웹앱 (구글 앱스 스크립트 · CORS 허용)
+     ?tier=30|40[&hint=닉네임] → {ok:true,tier,code,remaining,issued_at}
+     ?tier=30|40&dry=1         → 시트를 건드리지 않고 다음 코드만 확인(점검용) */
+  var API = 'https://script.google.com/macros/s/AKfycbyW7GCv9j5nUINt65bDQVDfhLrWBPvKMDL4_ozmKFdKUT1VKkq2mZAtS3HRG_aA3EPM/exec';
 
-  /* prob 확률(%) · min 최소 주문금액(원) · pool 1회용 시리얼 풀 */
+  /* prob 확률(%) · min 최소 주문금액(원) · tier 1회용 시리얼 발급 등수 */
   var SEGMENTS = [
     {label:'10', code:'AKABOSSA10', prob:60, min:30000},
     {label:'20', code:'AKABOSSA20', prob:30, min:30000},
-    {label:'30', code:'', prob:9, min:70000, pool:SERIAL30, cursor:'akabossa_serial30_next'},
-    {label:'40', code:'', prob:1, min:70000, pool:SERIAL40, cursor:'akabossa_serial40_next'}
+    {label:'30', prob:9, min:70000, tier:30},
+    {label:'40', prob:1, min:70000, tier:40}
   ];
 
-  var ISSUE_KEY = 'akabossa_welcome_issue_v1';
+  var CODE_KEY   = 'akabossa_welcome_code';      /* 발급받은 쿠폰 번호 */
+  var PCT_KEY    = 'akabossa_welcome_pct';       /* '30' — 마이룸 쿠폰함이 읽는 값 */
+  var LABEL_KEY  = 'akabossa_welcome_label';     /* '30% 할인 쿠폰' */
+  var MIN_KEY    = 'akabossa_welcome_min';
+  var COUPON_KEY = 'akabossa_welcome_coupon';    /* 마이룸 쿠폰함 호환(이전 키) */
+  var ISSUE_KEY  = 'akabossa_welcome_issue_v1';  /* 닉네임·파트너까지 담는 발급 기록 */
   /* 저장소를 못 쓰는 브라우저(시크릿 모드 등)에서는 중복 방지가 안 된다 */
   var STORE = (function(){
     try{ localStorage.setItem('akabossa_probe', '1'); localStorage.removeItem('akabossa_probe'); return true; }
@@ -677,48 +666,73 @@ var Gacha = (function(){
   })();
 
   function fmtKRW(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-
-  function cursorOf(seg){
-    var v = 0;
-    if(!STORE) return 0;
-    try{ v = parseInt(localStorage.getItem(seg.cursor) || '0', 10); }catch(e){ v = 0; }
-    return v >= 0 ? v : 0;
-  }
-  function soldOut(seg){ return !!seg.pool && cursorOf(seg) >= seg.pool.length; }
-
-  /* 다음 시리얼 한 장. 같은 브라우저에서는 커서가 앞으로만 가므로 중복이 없다. */
-  function drawSerial(seg){
-    if(!STORE) return seg.pool[Math.floor(Math.random() * seg.pool.length)];
-    var i = cursorOf(seg);
-    if(i >= seg.pool.length) return null;
-    try{ localStorage.setItem(seg.cursor, String(i + 1)); }catch(e){ return null; }
-    return seg.pool[i];
-  }
+  function minFor(label){ return label === '30' || label === '40' ? 70000 : 30000; }
 
   /* 이미 발급한 쿠폰(이 브라우저) — 새로 뽑지 않고 그대로 다시 보여준다 */
   function readIssue(){
     if(!STORE) return null;
+    var code = null, pct = null, min = 0, rec = null;
     try{
-      var o = JSON.parse(localStorage.getItem(ISSUE_KEY) || 'null');
-      return (o && o.code && o.label) ? o : null;
-    }catch(e){ return null; }
+      code = localStorage.getItem(CODE_KEY);
+      pct  = localStorage.getItem(PCT_KEY);
+      min  = parseInt(localStorage.getItem(MIN_KEY) || '0', 10) || 0;
+      rec  = JSON.parse(localStorage.getItem(ISSUE_KEY) || 'null');
+    }catch(e){}
+    if(code && pct){
+      var lab = String(pct).replace(/%/g, '');
+      var same = !!(rec && rec.code === code);
+      return {
+        label: lab, code: code,
+        min: min || (same && rec.min) || minFor(lab),
+        nick: same ? (rec.nick || '') : '',
+        char: same ? (rec.char || '') : '',
+        charName: same ? (rec.charName || '') : ''
+      };
+    }
+    /* 이전 버전(목록 내장)에서 뽑은 기록 */
+    if(rec && rec.code && rec.label) return rec;
+    return null;
   }
   function writeIssue(o){
     if(!STORE) return;
     try{
       localStorage.setItem(ISSUE_KEY, JSON.stringify(o));
-      /* 마이룸 쿠폰함이 읽는 값 */
-      localStorage.setItem('akabossa_welcome_coupon', o.code);
-      localStorage.setItem('akabossa_welcome_pct', o.label);
-      localStorage.setItem('akabossa_welcome_min', String(o.min));
-      localStorage.setItem('akabossa_welcome_label', o.label + '% 할인 쿠폰');
+      localStorage.setItem(CODE_KEY, o.code);
+      localStorage.setItem(PCT_KEY, o.label);
+      localStorage.setItem(MIN_KEY, String(o.min));
+      localStorage.setItem(LABEL_KEY, o.label + '% 할인 쿠폰');
+      localStorage.setItem(COUPON_KEY, o.code);   /* 마이룸 쿠폰함 */
     }catch(e){}
+  }
+
+  /* 30%·40% 시리얼 한 장을 웹앱에서 받아온다. 시트는 서버에서만 바뀐다. */
+  function apiIssue(tier, who){
+    return new Promise(function(resolve){
+      if(!window.fetch){ resolve({ok:false, reason:'unsupported'}); return; }
+      var url = API + '?tier=' + tier + (who ? '&hint=' + encodeURIComponent(who) : '');
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var done = false;
+      var timer = setTimeout(function(){
+        if(ctrl){ try{ ctrl.abort(); }catch(e){} }
+        finish({ok:false, reason:'timeout'});
+      }, 12000);
+      function finish(v){ if(done) return; done = true; clearTimeout(timer); resolve(v); }
+      fetch(url, {method:'GET', mode:'cors', cache:'no-store', signal: ctrl ? ctrl.signal : undefined})
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          if(j && j.ok && j.code) finish({ok:true, code: String(j.code)});
+          else if(j && j.error === 'exhausted') finish({ok:false, reason:'exhausted'});
+          else finish({ok:false, reason:'server'});
+        })
+        .catch(function(){ finish({ok:false, reason:'network'}); });
+    });
   }
 
   var screens = {title:'scr-title', select:'scr-select', gacha:'scr-gacha', result:'scr-result'};
   var stage = 'title';
   var idx = 0, spinning = false;
   var charName = '아카', charId = 'aka', nick = '';
+  var retryJob = null;   /* 발급이 안 됐을 때 '다시 시도'로 이어갈 등수 */
 
   var mons = Array.prototype.slice.call(document.querySelectorAll('.mon'));
   var nickInput = document.getElementById('nick');
@@ -754,24 +768,22 @@ var Gacha = (function(){
 
   mons.forEach(function(el, n){ el.addEventListener('click', function(){ selectIndex(n); }); });
 
-  /* 남은 등수 중 확률대로 고른다. 시리얼이 다 나간 등수는 빼고 남은 확률로 다시 맞춘다. */
+  /* 확률대로 등수를 고른다. 30·40%는 시트에 남은 만큼만 나가고,
+     다 나갔으면 발급 응답이 exhausted 로 와서 20%로 내려준다. */
   function pick(){
-    var live = SEGMENTS.filter(function(s){ return !soldOut(s); });
     var total = 0, i;
-    for(i = 0; i < live.length; i++) total += live[i].prob;
+    for(i = 0; i < SEGMENTS.length; i++) total += SEGMENTS[i].prob;
     var r = Math.random() * total, cum = 0;
-    for(i = 0; i < live.length; i++){ cum += live[i].prob; if(r < cum) return live[i]; }
-    return live[live.length - 1] || SEGMENTS[0];
+    for(i = 0; i < SEGMENTS.length; i++){
+      cum += SEGMENTS[i].prob;
+      if(r < cum) return SEGMENTS[i];
+    }
+    return SEGMENTS[0];
   }
 
-  /* 등수를 뽑아 실제 코드까지 확정한다. 방금 소진된 풀이면 다시 뽑는다. */
-  function issueCoupon(){
-    for(var t = 0; t < 12; t++){
-      var seg = pick();
-      var code = seg.pool ? drawSerial(seg) : seg.code;
-      if(code) return {label: seg.label, code: code, min: seg.min};
-    }
-    return {label:'20', code:'AKABOSSA20', min:30000};   /* 안전판 */
+  /* 10·20% 단일 쿠폰 · 시리얼 없이 바로 확정되는 결과 */
+  function plainCoupon(seg){
+    return {label: seg.label, code: seg.code, min: seg.min, nick: nick, char: charId, charName: charName};
   }
 
   function rollTicks(on){
@@ -797,6 +809,7 @@ var Gacha = (function(){
     hint.className = 'hint';
     Sound.sfx('ok');
     spinning = true;
+    retryJob = null;
 
     /* 이미 뽑은 쿠폰이 있으면 새 시리얼을 쓰지 않고 같은 쿠폰을 다시 보여준다 (1인 1회) */
     var had = readIssue();
@@ -815,9 +828,9 @@ var Gacha = (function(){
       return;
     }
 
-    var c = issueCoupon();
-    c.nick = nick; c.char = charId; c.charName = charName;
-    writeIssue(c);   /* 애니메이션 도중 창을 닫아도 쿠폰을 잃지 않도록 먼저 저장 */
+    var seg = pick();
+    var req = seg.tier ? apiIssue(seg.tier, nick) : null;
+    if(!req) writeIssue(plainCoupon(seg));   /* 10·20%는 바로 확정 */
 
     show('gacha');
 
@@ -844,11 +857,97 @@ var Gacha = (function(){
 
     setTimeout(function(){
       flash.classList.remove('on');
-      renderResult(c);
+      if(!req){ renderResult(plainCoupon(seg)); return; }
+      /* 30·40%는 쿠폰 번호가 올 때까지 결과 화면에서 기다린다 */
+      renderWaiting(seg);
+      req.then(function(res){ settle(seg, res); });
     }, 1860);
   }
 
+  /* 웹앱 응답 처리 — 성공하면 결과, 소진이면 20%, 연결 실패면 다시 시도 */
+  function settle(seg, res){
+    if(res && res.ok){
+      var c = {label: seg.label, code: res.code, min: seg.min, nick: nick, char: charId, charName: charName};
+      writeIssue(c);
+      retryJob = null;
+      renderResult(c);
+      return;
+    }
+    if(res && res.reason === 'exhausted'){
+      var f = {label:'20', code:'AKABOSSA20', min:30000, nick: nick, char: charId, charName: charName,
+               note: seg.label + '% 쿠폰이 모두 소진되어 20% 쿠폰으로 드렸어요.'};
+      writeIssue(f);
+      retryJob = null;
+      renderResult(f);
+      return;
+    }
+    renderRetry(seg);
+  }
+
+  function paintHead(c){
+    document.getElementById('pct').textContent = c.label + '%';
+    document.getElementById('winsub').textContent =
+      (c.nick || nick) + '님 · ' + (c.charName || charName) + ' 파트너';
+    var src = document.querySelector('.mon[data-id="' + (c.char || charId) + '"] .spr');
+    var holder = document.getElementById('winSprite');
+    if(src){ holder.innerHTML = ''; holder.appendChild(src.cloneNode(true)); }
+  }
+
+  /* 30·40% 발급을 기다리는 동안의 결과 화면 */
+  function renderWaiting(seg){
+    paintHead({label: seg.label, nick: nick, char: charId, charName: charName});
+    document.getElementById('code').textContent = '· · · · · ·';
+    document.getElementById('cond').innerHTML = '쿠폰 번호를 받아오는 중이에요.<br>잠시만 기다려 주세요.';
+    var cp = document.getElementById('copy');
+    cp.textContent = '▶ 잠시만요'; cp.disabled = true;
+    show('result');
+    say(seg.label + '% 쿠폰 번호를 받아오는 중입니다');
+  }
+
+  /* 웹앱에 닿지 못했다 — 화면을 멈추지 않고 다시 시도 버튼을 준다 */
+  function renderRetry(seg){
+    retryJob = {seg: seg, nick: nick, char: charId, charName: charName};
+    paintHead({label: seg.label, nick: nick, char: charId, charName: charName});
+    document.getElementById('code').textContent = '발급 지연';
+    document.getElementById('cond').innerHTML = '연결이 잠시 불안정해 쿠폰 번호를 받지 못했어요.<br>아래 버튼을 눌러 다시 받아 주세요.';
+    var cp = document.getElementById('copy');
+    cp.textContent = '▶ 다시 시도'; cp.disabled = false;
+    show('result');
+    spinning = false;
+    Sound.sfx('err');
+    say(seg.label + '% 쿠폰 발급이 지연되고 있습니다. 다시 시도해 주세요.');
+  }
+
+  function retryIssue(){
+    if(!retryJob) return;
+    var job = retryJob, seg = job.seg;
+    var cp = document.getElementById('copy');
+    if(spinning || cp.disabled) return;
+    cp.textContent = '▶ 받는 중'; cp.disabled = true;
+    spinning = true;
+    apiIssue(seg.tier, job.nick).then(function(res){
+      spinning = false;
+      if(res && res.ok){
+        var c = {label: seg.label, code: res.code, min: seg.min, nick: job.nick, char: job.char, charName: job.charName};
+        writeIssue(c);
+        retryJob = null;
+        renderResult(c);
+      } else if(res && res.reason === 'exhausted'){
+        var f = {label:'20', code:'AKABOSSA20', min:30000, nick: job.nick, char: job.char, charName: job.charName,
+                 note: seg.label + '% 쿠폰이 모두 소진되어 20% 쿠폰으로 드렸어요.'};
+        writeIssue(f);
+        retryJob = null;
+        renderResult(f);
+      } else {
+        retryJob = job;
+        cp.textContent = '▶ 다시 시도'; cp.disabled = false;
+        say('아직 쿠폰 번호를 받지 못했습니다. 잠시 후 다시 시도해 주세요.');
+      }
+    });
+  }
+
   function renderResult(c){
+    retryJob = null;
     document.getElementById('pct').textContent = c.label + '%';
     document.getElementById('winsub').textContent = c.repeat
       ? ('이미 뽑은 쿠폰이에요 · ' + c.nick + '님')
@@ -856,6 +955,7 @@ var Gacha = (function(){
     document.getElementById('code').textContent = c.code;
     /* 실제 쿠폰 조건: 10·20%는 3만 원 이상, 30·40%는 7만 원 이상 / 모두 30일 */
     document.getElementById('cond').innerHTML =
+      (c.note ? c.note + '<br>' : '') +
       fmtKRW(c.min) + '원 이상 구매 시 사용 가능<br>발급일로부터 30일 · 1인 1회';
 
     var src = document.querySelector('.mon[data-id="' + c.char + '"] .spr');
@@ -910,12 +1010,16 @@ var Gacha = (function(){
     Sound.unlock();
     if(stage === 'title'){ Sound.sfx('ok'); show('select'); say('파트너를 고르고 닉네임을 입력하세요'); }
     else if(stage === 'select'){ startGacha(); }
-    else if(stage === 'result'){ copyCode(); }
+    else if(stage === 'result'){
+      if(retryJob){ retryIssue(); return; }
+      if(!document.getElementById('copy').disabled) copyCode();
+    }
   }
   function pressB(){
     Sound.sfx('back');
     if(stage === 'select'){ show('title'); say('타이틀'); }
     else if(stage === 'result'){
+      if(spinning) return;   /* 쿠폰 번호를 받는 중에는 나가지 않는다 */
       if(!Sound.muted()) Sound.startBGM(true);   /* 다시 뽑기 — BGM 재생 */
       show('select'); say('다시 뽑을 준비');
     }
@@ -923,7 +1027,10 @@ var Gacha = (function(){
 
   document.getElementById('btnA').addEventListener('click', pressA);
   document.getElementById('btnB').addEventListener('click', pressB);
-  document.getElementById('copy').addEventListener('click', copyCode);
+  document.getElementById('copy').addEventListener('click', function(){
+    if(retryJob){ retryIssue(); return; }
+    copyCode();
+  });
 
   document.getElementById('btnStart').addEventListener('click', function(){
     if(spinning) return;
