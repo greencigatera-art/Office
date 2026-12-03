@@ -2957,8 +2957,8 @@ function attendPre(d){
   renderStatus(up);
   renderCheckin();
   LAST_ADVENT = '<b>12/' + d + ' 사전 출석 완료! ❤️</b>' +
-    '<span>🎁 소품·쿠폰 없이 캐릭터 호감도만 ' + bondGainText(up) + '</span>' +
-    (up.up ? '<span>✨ 호감도 ' + up.after + '% · <b style="display:inline">' + up.tierAfter.name + '</b> 단계가 됐어요! 말퐁선 말투가 달라졌어요</span>' : '');
+    '<span>🎁 소품·쿠폰 없이 캐릭터 호감도만 · ' + bondGainText(up) + '</span>' +
+    (up.up ? '<span>✨ 호감도 ' + up.after + '% · <b style="display:inline">' + up.tierAfter.name + '</b> 단계가 됐어요! 말풍선 말투가 달라졌어요</span>' : '');
   renderCal();
   Sound.unlock();
   Sound.sfx('win');
