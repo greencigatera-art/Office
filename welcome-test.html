@@ -355,9 +355,9 @@
           <div class="codewrap"><span class="code" id="code">AKABOSSA10</span></div>
           <button type="button" class="lcdbtn" id="copy">▶ 코드 복사</button>
           <div class="starrow" aria-hidden="true"><svg class="ico" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="2" height="1" fill="#FFC93C"/><rect x="5" y="1" width="2" height="1" fill="#FFC93C"/><rect x="2" y="2" width="2" height="1" fill="#FFC93C"/><rect x="5" y="2" width="2" height="1" fill="#FFC93C"/><rect x="8" y="2" width="2" height="1" fill="#FFC93C"/><rect x="2" y="3" width="2" height="1" fill="#FFC93C"/><rect x="5" y="3" width="2" height="1" fill="#FFC93C"/><rect x="8" y="3" width="2" height="1" fill="#FFC93C"/><rect x="5" y="4" width="2" height="1" fill="#FFC93C"/><rect x="0" y="5" width="12" height="1" fill="#FFC93C"/><rect x="0" y="6" width="12" height="1" fill="#FFC93C"/><rect x="5" y="7" width="2" height="1" fill="#FFC93C"/><rect x="2" y="8" width="2" height="1" fill="#FFC93C"/><rect x="5" y="8" width="2" height="1" fill="#FFC93C"/><rect x="8" y="8" width="2" height="1" fill="#FFC93C"/><rect x="2" y="9" width="2" height="1" fill="#FFC93C"/><rect x="5" y="9" width="2" height="1" fill="#FFC93C"/><rect x="8" y="9" width="2" height="1" fill="#FFC93C"/><rect x="5" y="10" width="2" height="1" fill="#FFC93C"/><rect x="5" y="11" width="2" height="1" fill="#FFC93C"/></svg><svg class="ico" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="2" height="1" fill="#FFC93C"/><rect x="5" y="1" width="2" height="1" fill="#FFC93C"/><rect x="2" y="2" width="2" height="1" fill="#FFC93C"/><rect x="5" y="2" width="2" height="1" fill="#FFC93C"/><rect x="8" y="2" width="2" height="1" fill="#FFC93C"/><rect x="2" y="3" width="2" height="1" fill="#FFC93C"/><rect x="5" y="3" width="2" height="1" fill="#FFC93C"/><rect x="8" y="3" width="2" height="1" fill="#FFC93C"/><rect x="5" y="4" width="2" height="1" fill="#FFC93C"/><rect x="0" y="5" width="12" height="1" fill="#FFC93C"/><rect x="0" y="6" width="12" height="1" fill="#FFC93C"/><rect x="5" y="7" width="2" height="1" fill="#FFC93C"/><rect x="2" y="8" width="2" height="1" fill="#FFC93C"/><rect x="5" y="8" width="2" height="1" fill="#FFC93C"/><rect x="8" y="8" width="2" height="1" fill="#FFC93C"/><rect x="2" y="9" width="2" height="1" fill="#FFC93C"/><rect x="5" y="9" width="2" height="1" fill="#FFC93C"/><rect x="8" y="9" width="2" height="1" fill="#FFC93C"/><rect x="5" y="10" width="2" height="1" fill="#FFC93C"/><rect x="5" y="11" width="2" height="1" fill="#FFC93C"/></svg><svg class="ico" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="2" height="1" fill="#FFC93C"/><rect x="5" y="1" width="2" height="1" fill="#FFC93C"/><rect x="2" y="2" width="2" height="1" fill="#FFC93C"/><rect x="5" y="2" width="2" height="1" fill="#FFC93C"/><rect x="8" y="2" width="2" height="1" fill="#FFC93C"/><rect x="2" y="3" width="2" height="1" fill="#FFC93C"/><rect x="5" y="3" width="2" height="1" fill="#FFC93C"/><rect x="8" y="3" width="2" height="1" fill="#FFC93C"/><rect x="5" y="4" width="2" height="1" fill="#FFC93C"/><rect x="0" y="5" width="12" height="1" fill="#FFC93C"/><rect x="0" y="6" width="12" height="1" fill="#FFC93C"/><rect x="5" y="7" width="2" height="1" fill="#FFC93C"/><rect x="2" y="8" width="2" height="1" fill="#FFC93C"/><rect x="5" y="8" width="2" height="1" fill="#FFC93C"/><rect x="8" y="8" width="2" height="1" fill="#FFC93C"/><rect x="2" y="9" width="2" height="1" fill="#FFC93C"/><rect x="5" y="9" width="2" height="1" fill="#FFC93C"/><rect x="8" y="9" width="2" height="1" fill="#FFC93C"/><rect x="5" y="10" width="2" height="1" fill="#FFC93C"/><rect x="5" y="11" width="2" height="1" fill="#FFC93C"/></svg></div>
-          <p class="tiny">발급일로부터 30일 · 주문 시 코드 입력</p>
+          <p class="tiny" id="cond">30,000원 이상 구매 시 사용 가능<br>발급일로부터 30일 · 1인 1회</p>
         </div>
-        <p class="scrfoot">B 다시 뽑기 · START 처음으로 · <a class="shoplink" href="https://archivebossahouse.com/" target="_blank" rel="noopener">아카보사 둘러보기</a></p>
+        <p class="scrfoot">B 쿠폰 다시 보기 · START 처음으로 · <a class="shoplink" href="https://archivebossahouse.com/" target="_blank" rel="noopener">아카보사 둘러보기</a></p>
       </div>
 
     </div>
@@ -631,15 +631,89 @@ function envSVG(w, cls){
 })();
 
 /* ══════════════════════════════════════════════════════════════
-   3. 가챠 로직 (기존 welcome-test.html 로직 유지)
+   3. 가챠 로직 — 카페24 실제 쿠폰 반영 (2026-12-03)
+   · 10% AKABOSSA10 · 20% AKABOSSA20 : 단일 코드 · 3만 원 이상 · 30일
+   · 30% 50장 · 40% 30장 : 1회용 시리얼 코드 · 7만 원 이상 · 30일
+     시리얼은 목록 순서대로 한 장씩 나가고, 같은 브라우저에서는 두 번
+     나가지 않는다(1인 1회). 풀이 바닥난 등수는 뽑기에서 빠진다.
    ══════════════════════════════════════════════════════════════ */
 var Gacha = (function(){
-  var SEGMENTS = [
-    {label:'10', code:'AKABOSSA10', prob:60},
-    {label:'20', code:'AKABOSSA20', prob:30},
-    {label:'30', code:'AKABOSSA30', prob:9},
-    {label:'40', code:'AKABOSSA40', prob:1}
+  /* 카페24 관리자 > 프로모션 > 시리얼 쿠폰 > 자동 생성 (2026-12-03 14:30)
+     30% 쿠폰번호 6086937655500001746 · 40% 쿠폰번호 6086937660700001747 */
+  var SERIAL30 = [
+    '02RW6OTQ7J', '19PWPFN01V', '1U68YYKYHH', '2E3DWS233Y', '2P57SC1Z03',
+    '2UF4ZMFB3D', '3E6C8AM5K3', '3UW84GVN3Q', '4W81YH6K2C', '53DHCND04I',
+    '5DO1R2TY9B', '5O0WNFNOQT', '5Q10QXHNK8', '5XGWRXG83U', '62I07CI834',
+    '6H7860Y7UG', '6XNL9UK92Y', '7HMHFBPM63', '7O9SUBSDNX', '7YYJJBY44H',
+    '9A6X566Z23', '9NCV5DXAI3', 'AJ0MA9CIF5', 'B83V6G6P8H', 'BWGK7KD727',
+    'C1I4A1G70O', 'CF40IOW0XT', 'CGN2JCK92M', 'CR1WQC5O71', 'DCUDGWU63J',
+    'HNKU0KZHBZ', 'HV5488W5WW', 'IH08SUFEJA', 'IJ7ZVX9J78', 'JF87BGKKEP',
+    'JVYGA3YI45', 'N83W1RSNS2', 'O78RXK4B0D', 'O95NFGDODD', 'OP0BVBNGS1',
+    'P7SISZVS5A', 'PD49A07L7T', 'PJ73X0E9C0', 'ROEYETVPC0', 'SK0COM6E9M',
+    'SWH7BEO59U', 'T7S08QWI86', 'TESI4WRM48', 'TXMK7TQ395', 'Y7ESTMG27H'
   ];
+  var SERIAL40 = [
+    '2P3XCRDGGK', '2PKQDBFA23', '33A769W2MF', '5G8PO1MUK4', '6WO70TQ08Z',
+    '6Z1N1E388I', '7LLPYJHT3D', '7M24IEHHMB', '8O6EVMU4U3', '979U0K210Q',
+    '9FJU3EIG6D', 'DA8DLU341P', 'H0XQ2IQO0S', 'H18C6H231R', 'H3WF8LXW7K',
+    'HFB04OR7GB', 'J94GPCITLS', 'KXXE6USS2U', 'M313KF2G88', 'M64TSK4F71',
+    'ML7YJG5Z4H', 'N02128O8TL', 'NB8Z82NKMN', 'P77QICNDMT', 'RZ6WSERZSC',
+    'TK2L2N3780', 'V5MVS6X0B5', 'VK6ASOTBUS', 'VU2AN8FMK5', 'ZQ398RVBZV'
+  ];
+
+  /* prob 확률(%) · min 최소 주문금액(원) · pool 1회용 시리얼 풀 */
+  var SEGMENTS = [
+    {label:'10', code:'AKABOSSA10', prob:60, min:30000},
+    {label:'20', code:'AKABOSSA20', prob:30, min:30000},
+    {label:'30', code:'', prob:9, min:70000, pool:SERIAL30, cursor:'akabossa_serial30_next'},
+    {label:'40', code:'', prob:1, min:70000, pool:SERIAL40, cursor:'akabossa_serial40_next'}
+  ];
+
+  var ISSUE_KEY = 'akabossa_welcome_issue_v1';
+  /* 저장소를 못 쓰는 브라우저(시크릿 모드 등)에서는 중복 방지가 안 된다 */
+  var STORE = (function(){
+    try{ localStorage.setItem('akabossa_probe', '1'); localStorage.removeItem('akabossa_probe'); return true; }
+    catch(e){ return false; }
+  })();
+
+  function fmtKRW(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  function cursorOf(seg){
+    var v = 0;
+    if(!STORE) return 0;
+    try{ v = parseInt(localStorage.getItem(seg.cursor) || '0', 10); }catch(e){ v = 0; }
+    return v >= 0 ? v : 0;
+  }
+  function soldOut(seg){ return !!seg.pool && cursorOf(seg) >= seg.pool.length; }
+
+  /* 다음 시리얼 한 장. 같은 브라우저에서는 커서가 앞으로만 가므로 중복이 없다. */
+  function drawSerial(seg){
+    if(!STORE) return seg.pool[Math.floor(Math.random() * seg.pool.length)];
+    var i = cursorOf(seg);
+    if(i >= seg.pool.length) return null;
+    try{ localStorage.setItem(seg.cursor, String(i + 1)); }catch(e){ return null; }
+    return seg.pool[i];
+  }
+
+  /* 이미 발급한 쿠폰(이 브라우저) — 새로 뽑지 않고 그대로 다시 보여준다 */
+  function readIssue(){
+    if(!STORE) return null;
+    try{
+      var o = JSON.parse(localStorage.getItem(ISSUE_KEY) || 'null');
+      return (o && o.code && o.label) ? o : null;
+    }catch(e){ return null; }
+  }
+  function writeIssue(o){
+    if(!STORE) return;
+    try{
+      localStorage.setItem(ISSUE_KEY, JSON.stringify(o));
+      /* 마이룸 쿠폰함이 읽는 값 */
+      localStorage.setItem('akabossa_welcome_coupon', o.code);
+      localStorage.setItem('akabossa_welcome_pct', o.label);
+      localStorage.setItem('akabossa_welcome_min', String(o.min));
+      localStorage.setItem('akabossa_welcome_label', o.label + '% 할인 쿠폰');
+    }catch(e){}
+  }
 
   var screens = {title:'scr-title', select:'scr-select', gacha:'scr-gacha', result:'scr-result'};
   var stage = 'title';
@@ -680,10 +754,24 @@ var Gacha = (function(){
 
   mons.forEach(function(el, n){ el.addEventListener('click', function(){ selectIndex(n); }); });
 
+  /* 남은 등수 중 확률대로 고른다. 시리얼이 다 나간 등수는 빼고 남은 확률로 다시 맞춘다. */
   function pick(){
-    var r = Math.random() * 100, cum = 0;
-    for(var i = 0; i < SEGMENTS.length; i++){ cum += SEGMENTS[i].prob; if(r <= cum) return SEGMENTS[i]; }
-    return SEGMENTS[0];
+    var live = SEGMENTS.filter(function(s){ return !soldOut(s); });
+    var total = 0, i;
+    for(i = 0; i < live.length; i++) total += live[i].prob;
+    var r = Math.random() * total, cum = 0;
+    for(i = 0; i < live.length; i++){ cum += live[i].prob; if(r < cum) return live[i]; }
+    return live[live.length - 1] || SEGMENTS[0];
+  }
+
+  /* 등수를 뽑아 실제 코드까지 확정한다. 방금 소진된 풀이면 다시 뽑는다. */
+  function issueCoupon(){
+    for(var t = 0; t < 12; t++){
+      var seg = pick();
+      var code = seg.pool ? drawSerial(seg) : seg.code;
+      if(code) return {label: seg.label, code: code, min: seg.min};
+    }
+    return {label:'20', code:'AKABOSSA20', min:30000};   /* 안전판 */
   }
 
   function rollTicks(on){
@@ -708,9 +796,29 @@ var Gacha = (function(){
     hint.textContent = '십자키로 이동 · A 버튼으로 시작';
     hint.className = 'hint';
     Sound.sfx('ok');
-
     spinning = true;
-    var seg = pick();
+
+    /* 이미 뽑은 쿠폰이 있으면 새 시리얼을 쓰지 않고 같은 쿠폰을 다시 보여준다 (1인 1회) */
+    var had = readIssue();
+    if(had){
+      document.getElementById('cap').className = 'cap';
+      document.getElementById('flash').classList.remove('on');
+      document.getElementById('gachaText').textContent = '이미 받은 쿠폰을 불러오는 중';
+      show('gacha');
+      setTimeout(function(){
+        renderResult({
+          label: had.label, code: had.code, min: had.min,
+          nick: had.nick || nick, char: had.char || charId, charName: had.charName || charName,
+          repeat: true
+        });
+      }, 620);
+      return;
+    }
+
+    var c = issueCoupon();
+    c.nick = nick; c.char = charId; c.charName = charName;
+    writeIssue(c);   /* 애니메이션 도중 창을 닫아도 쿠폰을 잃지 않도록 먼저 저장 */
+
     show('gacha');
 
     var cap = document.getElementById('cap');
@@ -736,16 +844,21 @@ var Gacha = (function(){
 
     setTimeout(function(){
       flash.classList.remove('on');
-      renderResult(seg);
+      renderResult(c);
     }, 1860);
   }
 
-  function renderResult(seg){
-    document.getElementById('pct').textContent = seg.label + '%';
-    document.getElementById('winsub').textContent = nick + '님 · ' + charName + ' 파트너';
-    document.getElementById('code').textContent = seg.code;
+  function renderResult(c){
+    document.getElementById('pct').textContent = c.label + '%';
+    document.getElementById('winsub').textContent = c.repeat
+      ? ('이미 뽑은 쿠폰이에요 · ' + c.nick + '님')
+      : (c.nick + '님 · ' + c.charName + ' 파트너');
+    document.getElementById('code').textContent = c.code;
+    /* 실제 쿠폰 조건: 10·20%는 3만 원 이상, 30·40%는 7만 원 이상 / 모두 30일 */
+    document.getElementById('cond').innerHTML =
+      fmtKRW(c.min) + '원 이상 구매 시 사용 가능<br>발급일로부터 30일 · 1인 1회';
 
-    var src = document.querySelector('.mon[data-id="' + charId + '"] .spr');
+    var src = document.querySelector('.mon[data-id="' + c.char + '"] .spr');
     var holder = document.getElementById('winSprite');
     if(src){
       holder.innerHTML = '';
@@ -757,18 +870,18 @@ var Gacha = (function(){
     show('result');
     spinning = false;
     Sound.stopBGM(true);        /* 결과 전환 순간 BGM은 딱 끊기 */
-    Sound.sfx('fanfare');       /* 빠뱌뱌뱌뱜~! 상승 아르페지오 + 팡파레 */
-    say(charName + ' 파트너가 ' + seg.label + '% 쿠폰을 뽑았습니다. 코드 ' + seg.code);
+    /* 빠뱌뱌뱌뱜~! 상승 아르페지오 + 팡파레 (이미 받은 쿠폰을 다시 볼 때는 조용히) */
+    Sound.sfx(c.repeat ? 'ok' : 'fanfare');
+    say(c.charName + ' 파트너가 ' + c.label + '% 쿠폰을 뽑았습니다. 코드 ' + c.code);
 
     try{
-      localStorage.setItem('akabossa_user_nick', nick);
-      localStorage.setItem('akabossa_user_char', charName);
-      localStorage.setItem('akabossa_welcome_coupon', seg.code);
+      localStorage.setItem('akabossa_user_nick', c.nick);
+      localStorage.setItem('akabossa_user_char', c.charName);
     }catch(e){}
     /* 자사몰 공통 레이아웃의 마스코트 위젯에 고른 파트너를 알린다 */
     try{
       if(window.parent && window.parent !== window){
-        window.parent.postMessage({type:'ab_mascot_state', char:charId}, '*');
+        window.parent.postMessage({type:'ab_mascot_state', char:c.char}, '*');
       }
     }catch(e){}
   }
