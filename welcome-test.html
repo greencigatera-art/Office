@@ -648,6 +648,14 @@ var Gacha = (function(){
 
   var mons = Array.prototype.slice.call(document.querySelectorAll('.mon'));
   var nickInput = document.getElementById('nick');
+  /* 자사몰 회원가입 완료 페이지에서 ?name=회원이름 으로 넘어오면 닉네임을 미리 채운다 */
+  try{
+    var qn = /[?&]name=([^&]*)/.exec(location.search);
+    if(qn){
+      var nm = decodeURIComponent(qn[1].replace(/\+/g, ' ')).slice(0, 8);
+      if(nm && !nickInput.value) nickInput.value = nm;
+    }
+  }catch(e){}
   var hint = document.getElementById('hint');
   var live = document.getElementById('live');
   var rollTimer = null, rollN = 0;
@@ -756,6 +764,12 @@ var Gacha = (function(){
       localStorage.setItem('akabossa_user_nick', nick);
       localStorage.setItem('akabossa_user_char', charName);
       localStorage.setItem('akabossa_welcome_coupon', seg.code);
+    }catch(e){}
+    /* 자사몰 공통 레이아웃의 마스코트 위젯에 고른 파트너를 알린다 */
+    try{
+      if(window.parent && window.parent !== window){
+        window.parent.postMessage({type:'ab_mascot_state', char:charId}, '*');
+      }
     }catch(e){}
   }
 
