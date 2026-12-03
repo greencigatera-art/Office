@@ -234,6 +234,9 @@
   .starrow{display:flex; justify-content:center; gap:4px; margin-top:2px;}
   .starrow svg{width:12px; height:12px; display:block;}
   .starrow svg:nth-child(2){margin-top:-3px;}
+  /* 결과 헤더의 웰컴 쿠폰 하트 편지봉투 아이콘 */
+  .hdr .envo{width:21px; height:16px; flex:none; display:block;}
+  .hdr .envo svg{display:block; width:21px; height:16px;}
   .tiny{font-size:9.5px; line-height:1.4; color:var(--mist); text-align:center;}
 
   /* ── 히트박스 ─────────────────────────────────────────── */
@@ -339,7 +342,7 @@
 
       <!-- 결과 -->
       <div class="scr" id="scr-result" hidden>
-        <p class="hdr">▶ COUPON GET!</p>
+        <p class="hdr"><span class="envo" id="envo" aria-hidden="true"></span>▶ COUPON GET!</p>
         <div class="mid2">
           <div class="res-top">
             <span class="win" id="winSprite"></span>
@@ -584,6 +587,47 @@ var Sound = (function(){
     state: function(){ return ctx ? ctx.state : 'none'; },
     stopBGM: stopBGM, startBGM: startBGM
   };
+})();
+
+/* ══════════════════════════════════════════════════════════════
+   2-b. 첫 가입 웰컴 쿠폰 아이콘 — 핑크 하트 실링 크림 편지봉투
+   (17×13 도트 · 지연 님 IMG_7998 참고)
+   ══════════════════════════════════════════════════════════════ */
+var ENV_PAL = {k:'#161616', c:'#FFE8CC', g:'#ECC276', p:'#FC6479', q:'#FDA7B0'};
+var ENV_ROWS = [
+  '......kk.kk......',
+  '.....kqqkqqk.....',
+  '..kkkkppqppkkkk..',
+  '.kcccckpppkcccck.',
+  'kgkcccckpkcccckgk',
+  'kggkcccckcccckggk',
+  'kgcgkccccccckgcgk',
+  'kgccgkccccckgccgk',
+  'kgcckgkkkkkgkccgk',
+  'kgckgcgggggcgkcgk',
+  'kgkgcccccccccgkgk',
+  '.kgggggggggggggk.',
+  '..kkkkkkkkkkkkk..'
+];
+function envSVG(w, cls){
+  var h = Math.round(w * 13 / 17), out = '';
+  for(var y = 0; y < ENV_ROWS.length; y++){
+    var row = ENV_ROWS[y];
+    for(var x = 0; x < row.length; x++){
+      var ch = row.charAt(x);
+      if(ch === '.' || !ENV_PAL[ch]) continue;
+      var n = 1;
+      while(row.charAt(x + n) === ch) n++;
+      out += '<rect x="' + x + '" y="' + y + '" width="' + n + '" height="1" fill="' + ENV_PAL[ch] + '"/>';
+      x += n - 1;
+    }
+  }
+  return '<svg class="' + (cls || '') + '" viewBox="0 0 17 13" width="' + w + '" height="' + h +
+         '" shape-rendering="crispEdges" aria-hidden="true">' + out + '</svg>';
+}
+(function(){
+  var box = document.getElementById('envo');
+  if(box) box.innerHTML = envSVG(21);
 })();
 
 /* ══════════════════════════════════════════════════════════════
