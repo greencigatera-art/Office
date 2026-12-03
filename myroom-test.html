@@ -4017,5 +4017,26 @@ function boot(){
 }
 boot();
 </script>
+<script>
+/* 자사몰(archivebossahouse.com) 삽입용 — 주소에 ?prod=1 이 있으면 테스트용 UI를 숨긴다
+   (리셋 / 기존 회원 체험 / 이브 선물 체험 / 테스트 기준일 / ❤-10 · ❤+10) */
+(function(){
+  if(!/[?&]prod=1(&|$)/.test(location.search)) return;
+  document.documentElement.className += ' abprod';
+  var st = document.createElement('style');
+  st.textContent = 'html.abprod #reset,html.abprod #oldmember,html.abprod #evegift,html.abprod .testtd{display:none!important}';
+  document.head.appendChild(st);
+  function hideTest(){
+    var i, n = document.querySelectorAll('.advnote');
+    for(i = 0; i < n.length; i++){
+      if((n[i].textContent || '').indexOf('테스트') >= 0) n[i].style.display = 'none';
+    }
+    n = document.querySelectorAll('.tdrow');
+    for(i = 0; i < n.length; i++) n[i].style.display = 'none';
+  }
+  hideTest();
+  document.addEventListener('click', function(){ setTimeout(hideTest, 250); }, true);
+})();
+</script>
 </body>
 </html>
