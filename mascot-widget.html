@@ -166,24 +166,39 @@
     if(d && d.type === 'ab_mascot') apply(d);
   });
 
-  /* ── 2분마다 랜덤 말풍선 (첫 표시 5초 뒤, 5.5초간) ── */
-  var SAY_DEFAULT = [
-    '오 이거 이쁘다', '헐~~', '이거 살거야?', '흠...',
-    '너는 뭘 좋아해?', '출석체크 했어?', '나 눌러봐',
-    '오늘 뭐 입지?', '이거 진짜 레어야', '같이 마이룸 갈래?',
-    '나 배고파', '여기 자주 와?', '싸게 잘 샀다!'
-  ];
-  var SAY_TIP = [
-    '10만 원 이상 구매 시 3,000원 추가 적립!',
-    '지금 마이룸에서 출석체크 이벤트 중!',
-    '가입하고 웰컴 가챠 쿠폰 받아갔어?',
-    '블랙프라이데이 세일 12/4까지!'
-  ];
+  /* ── 30초마다 랜덤 말풍선 (첫 표시 4초 뒤, 5.5초간) ──
+     캐릭터 성격에 맞춘 멘트만 쓴다. */
+  var SAY = {
+    aka: [
+      '나 눌러봐', '뭐 볼 거야?', '이거 살 거야? 진짜?', '흠... 그건 좀 별로야',
+      '출석체크 했어? 안 했으면 얼른 해', '너는 뭘 좋아해? 난 관심 없지만',
+      '10만 원 넘게 사면 3,000원 더 적립이래', '블프 세일 12/4까지래. 알아서 해',
+      '가입하고 웰컴 가챠 쿠폰은 받았어?'
+    ],
+    eve: [
+      '이거... 이뻐요', '저기... 눌러보실래요?', '이거 살 거예요...? 제가 도와드릴까요?',
+      '출석체크 하셨어요...? 안 하셨으면 같이 해요', '너는 뭘 좋아해요...? 저는 다 좋아요',
+      '10만 원 이상 사면 3,000원 더 적립된대요', '블랙프라이데이 세일... 12/4까지래요',
+      '가입하고 웰컴 가챠 쿠폰 받아 가세요...', '마이룸에서 출석체크 하고 있어요...'
+    ],
+    bossa: [
+      '나 눌러봐. 마이룸은 처음이지?', '이거 살 거야? 센스 있는데', '출석체크는 챙겨야지',
+      '너는 뭘 좋아해? 나는 좋은 걸 좋아해', '10만 원 이상 구매하면 3,000원 추가 적립이야',
+      '블랙프라이데이 세일 12/4까지. 놓치지 마', '가입하고 웰컴 가챠 쿠폰 받아갔어?',
+      '여기 물건은 내가 다 봐 뒀어'
+    ],
+    house: [
+      '나 여기 있어!!', '오 이거 이뻐!!', '이거 살 거야? 신난다!!', '너는 뭘 좋아해? 난 다 좋아!!',
+      '출석체크 했어? 나도 할래!!', '10만 원 넘게 사면 3,000원 더 준대!!',
+      '블랙프라이데이 세일 12/4까지야!! 얼른 가!!', '가입하고 웰컴 가챠 쿠폰 받아갔어? 두근두근!',
+      '마이룸에서 출석체크 이벤트 중이래!!'
+    ]
+  };
   var sayTimer = null, hideTimer = null, lastText = '';
   function pickText(){
-    var pool = (Math.random() < 0.3) ? SAY_TIP : SAY_DEFAULT;
+    var pool = SAY[CHAR] || SAY.house;
     var t = pool[Math.floor(Math.random() * pool.length)];
-    if(t === lastText) t = SAY_DEFAULT[Math.floor(Math.random() * SAY_DEFAULT.length)];
+    if(t === lastText) t = pool[(Math.floor(Math.random() * pool.length) + 1) % pool.length];
     lastText = t;
     return t;
   }
@@ -195,8 +210,9 @@
   }
   function startSay(){
     clearTimeout(sayTimer);
-    setTimeout(showBubble, 5000);
-    sayTimer = setInterval(showBubble, 120000);
+    clearInterval(sayTimer);
+    setTimeout(showBubble, 4000);
+    sayTimer = setInterval(showBubble, 30000);
   }
   startSay();
 })();
