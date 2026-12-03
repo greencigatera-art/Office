@@ -2480,6 +2480,11 @@ var ATT_LINES = {
     ['출석!! 오늘도 만나서 신나요!!', '출석 완료!! 하루가 반짝반짝해요!!', '와줘서 고마워요!! 출석 도장 꾹!!']
   ]
 };
+function bondGainText(up){
+  return (up.add > 0)
+    ? ('호감도 +' + up.add + ' · ' + up.tierAfter.name + ' ' + up.after + '%')
+    : '호감도 최고 단짝 100% 유지 ❤️';
+}
 function attendanceLine(){
   var pack = ATT_LINES[S.char] || ATT_LINES.aka;
   var arr = pack[bondTierIdx(bondOf(S.char)) >= 2 ? 1 : 0];
@@ -2832,13 +2837,13 @@ function attendPre(d){
   renderStatus(up);
   renderCheckin();
   LAST_ADVENT = '<b>12/' + d + ' 사전 출석 완료! ❤️</b>' +
-    '<span>🎁 소품·쿠폰 없이 캐릭터 호감도만 +' + up.add + ' · ' + up.tierAfter.name + ' ' + up.after + '%</span>' +
+    '<span>🎁 소품·쿠폰 없이 캐릭터 호감도만 ' + bondGainText(up) + '</span>' +
     (up.up ? '<span>✨ 호감도 ' + up.after + '% · <b style="display:inline">' + up.tierAfter.name + '</b> 단계가 됐어요! 말퐁선 말투가 달라졌어요</span>' : '');
   renderCal();
   Sound.unlock();
   Sound.sfx('win');
   floatHearts(charX + 14, 130);
-  toast('❤️ 출석 완료 · 호감도 +' + up.add);
+  toast('❤️ 출석 완료 · ' + (up.add > 0 ? ('호감도 +' + up.add) : '호감도 100% 유지'));
   sayBubble(attendanceLine(), 2400);
   say('12/' + d + ' 출석 · ' + bondTier(up.after).name + ' ' + up.after + '%');
 }
@@ -2905,12 +2910,12 @@ function attendDay(d){
       ? '<b>12/24 이브 선물 도착! 🎄</b><span>🎅 산타모자 — 메리 크리스마스! 캐릭터가 바로 쓰고 있어요.</span>'
       : '<b>12/' + d + ' 출석 완료! 🎄</b>' +
         (gotItem ? '<span>🎁 ' + gotItem.name + ' 획득 · ' + (gotItem.desc || '') + '</span>' : '<span>🎄 꾸미기 소품은 다 모았어요!</span>')) +
-    '<span>❤️ 캐릭터 호감도 +' + bondUp.add + ' · ' + bondUp.tierAfter.name + ' ' + bondUp.after + '%</span>' +
+    '<span>❤️ ' + bondGainText(bondUp) + '</span>' +
     (gotCoupon ? '<span class="rwrow"><span class="tki">' + ticketSVG(18) + '</span><span><b style="display:inline">마지막 날 쿠폰!</b> ' + gotCoupon + '을 쿠폰함에 담았어요</span></span>' : '');
   renderCal();
   Sound.unlock();
   Sound.sfx('win');
-  toast(isSanta ? '🎄 12/24 이브 선물 · 산타모자!' : ('12/' + d + ' 출석! ' + (gotCoupon ? '쿠폰 당첨 🎟' : (gotItem ? gotItem.name : '소품')) + ' · 호감도 +' + ADVENT_BOND));
+  toast(isSanta ? '🎄 12/24 이브 선물 · 산타모자!' : ('12/' + d + ' 출석! ' + (gotCoupon ? '쿠폰 당첨 🎟' : (gotItem ? gotItem.name : '소품')) + (bondUp.add > 0 ? (' · 호감도 +' + bondUp.add) : ' · 호감도 100%')));
   sayBubble(attendanceLine(), 2100);
   say(isSanta ? '12월 24일 이브 선물 산타모자 도착' : ('12월 ' + d + '일 출석 완료'));
 }
