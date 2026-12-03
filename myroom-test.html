@@ -226,6 +226,8 @@
   .tki{display:inline-flex; align-items:center; justify-content:center; flex:none;}
   .tki svg{display:block;}
   .chip b{color:var(--hot-dk);}
+  button.chip{font-family:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent;}
+  button.chip:active{transform:translateY(1px);}
 
   /* ── 마이룸 ────────────────────────────────────────────── */
   .room{
@@ -784,7 +786,7 @@
     </div>
     <div class="chips">
       <span class="chip"><span class="tki" data-ticket="10"></span><span>쿠폰 <b id="coupn">0</b>장</span></span>
-      <span class="chip">💗 적립금 <b>12,400</b>P</span>
+      <button type="button" class="chip" id="mileagechip" aria-label="적립금 내역 보기">💗 적립금 <b id="mileageval">—</b> P</button>
     </div>
   </section>
 
@@ -829,19 +831,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- 주문내역 -->
-  <div class="sheet" id="sh-orders" role="dialog" aria-modal="true" aria-label="주문내역">
-    <div class="sheet-in">
-      <div class="sheet-head"><h2>🧾 주문내역</h2><button type="button" class="x" data-close aria-label="닫기">✕</button></div>
-      <div class="sheet-body">
-        <div class="listrow"><div class="thumb">📦</div><div class="tx"><div class="t1">빈티지 체크 니트 · M</div><div class="t2">2026.11.29 주문 · 32,000원</div></div><span class="st">배송중</span></div>
-        <div class="listrow"><div class="thumb">👗</div><div class="tx"><div class="t1">Y2K 플리츠 스커트 · S</div><div class="t2">2026.11.24 주문 · 28,000원</div></div><span class="st">배송완료</span></div>
-        <div class="listrow"><div class="thumb">👜</div><div class="tx"><div class="t1">미니 버킷백 (핑크)</div><div class="t2">2026.11.18 주문 · 45,000원</div></div><span class="st hot">입금대기</span></div>
-        <p class="note">테스트 화면용 샘플 데이터입니다. 실제 주문 정보는 자사몰 마이페이지에서 확인하세요.</p>
-      </div>
-    </div>
-  </div>
-
   <!-- 쿠폰함 -->
   <div class="sheet" id="sh-coupons" role="dialog" aria-modal="true" aria-label="쿠폰함">
     <div class="sheet-in">
@@ -857,19 +846,6 @@
       <div class="sheet-body">
         <div class="inv" id="inv"></div>
         <p class="note">가지고 있는 소품을 탭하면 방에 켜고 끌 수 있어요. 출석으로 받은 소품은 바로 방에 놓입니다.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- 관심상품 -->
-  <div class="sheet" id="sh-wish" role="dialog" aria-modal="true" aria-label="관심상품">
-    <div class="sheet-in">
-      <div class="sheet-head"><h2>💖 관심상품</h2><button type="button" class="x" data-close aria-label="닫기">✕</button></div>
-      <div class="sheet-body">
-        <div class="listrow"><div class="thumb">🧣</div><div class="tx"><div class="t1">노르딕 패턴 머플러</div><div class="t2">19,000원 · 재고 2</div></div><span class="st">판매중</span></div>
-        <div class="listrow"><div class="thumb">🎀</div><div class="tx"><div class="t1">리본 니트 가디건</div><div class="t2">38,000원 · 재고 1</div></div><span class="st">판매중</span></div>
-        <div class="listrow"><div class="thumb">👢</div><div class="tx"><div class="t1">첼시 부츠 (브라운) 240</div><div class="t2">52,000원 · 품절</div></div><span class="st hot">품절</span></div>
-        <p class="note">테스트 화면용 샘플 데이터입니다.</p>
       </div>
     </div>
   </div>
@@ -3679,16 +3655,56 @@ document.addEventListener('click', function(e){
   if(t.classList && t.classList.contains('sheet')) closeSheet(t);
 });
 
+/* ── 자사몰(/myshop/index.html) 연동 ──────────────────────────────
+   · 상단 적립금 칩 = 로그인 회원의 실제 가용적립금
+     부모 페이지가 iframe 주소(?mileage=숫자) 또는
+     postMessage {type:'AB_MILEAGE', mileage:숫자} 로 넘겨준다. 아직 못 받았으면 '—'.
+   · 주문내역·관심상품·적립금 칩 클릭 = 실제 카페24 마이페이지로 이동
+     iframe 안이면 부모에게 {type:'AB_NAV', url:'/myshop/...'} 를 보내 부모 창이 이동한다. */
+var AB_MILEAGE = null;
+function commaNum(n){
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function setMileage(v){
+  if(v === null || v === undefined || v === '') return;
+  var n = Number(String(v).replace(/[^0-9.\-]/g, ''));
+  if(!isFinite(n)) return;
+  n = Math.floor(Math.abs(n));
+  AB_MILEAGE = n;
+  var b = document.getElementById('mileageval');
+  if(b) b.textContent = commaNum(n);
+}
+function shopNav(path){
+  var inFrame = false;
+  try{ inFrame = !!(window.parent && window.parent !== window); }catch(e){}
+  if(inFrame){
+    try{ window.parent.postMessage({type:'AB_NAV', url:path}, '*'); }catch(e){}
+    /* 부모가 옛 버전이거나 반응이 없을 때만 직접 이동 (부모가 이동하면 이 창은 사라짐) */
+    setTimeout(function(){
+      try{ location.href = 'https://archivebossahouse.com' + path; }catch(e){}
+    }, 900);
+  } else {
+    location.href = 'https://archivebossahouse.com' + path;
+  }
+}
+
 Array.prototype.forEach.call(document.querySelectorAll('.menu button'), function(b){
   b.addEventListener('click', function(){
     Sound.unlock();
     var v = b.getAttribute('data-view');
-    if(v === 'orders') openSheet('sh-orders');
+    if(v === 'orders'){ shopNav('/myshop/order/list.html'); }
     else if(v === 'coupons'){ renderCoupons(); openSheet('sh-coupons'); }
     else if(v === 'items'){ renderInv(); openSheet('sh-items'); }
-    else if(v === 'wish') openSheet('sh-wish');
+    else if(v === 'wish'){ shopNav('/myshop/wish_list.html'); }
   });
 });
+var mileageChip = document.getElementById('mileagechip');
+if(mileageChip){
+  mileageChip.addEventListener('click', function(){
+    Sound.unlock();
+    shopNav('/myshop/mileage/historyList.html');
+  });
+}
 
 function renderCoupons(){
   var box = el('couponlist');
@@ -4052,7 +4068,13 @@ function grantLegacyLashes(){
 }
 window.addEventListener('message', function(ev){
   var d = ev.data;
-  if(!d || d.type !== 'AB_LEGACY_MEMBER' || !d.legacy) return;
+  if(!d || !d.type) return;
+  /* 실제 적립금 — 자사몰 부모가 넘겨준다 */
+  if(d.type === 'AB_MILEAGE'){
+    if(isShopOrigin(ev.origin) || window.AB_PROD) setMileage(d.mileage);
+    return;
+  }
+  if(d.type !== 'AB_LEGACY_MEMBER' || !d.legacy) return;
   if(!isShopOrigin(ev.origin)) return;
   grantLegacyLashes();
 });
@@ -4061,6 +4083,11 @@ function announceReady(){
 }
 
 function boot(){
+  /* 자사몰 부모가 iframe 주소로 넘겨준 실제 적립금 (없으면 '—') */
+  try{
+    var mm = /[?&]mileage=(-?\d+)/.exec(location.search);
+    if(mm) setMileage(mm[1]);
+  }catch(e){}
   /* 테스트용 ?aff=0~100 — 현재 파트너 호감도를 바로 맞춰 구간별 말투를 확인 */
   var m = /[?&]aff=(\d+)/.exec(location.search);
   if(m){
