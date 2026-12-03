@@ -5,6 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#FFFFFF">
 <title>아카이브보사하우스 · 마이룸</title>
+<script>
+/* ── 실서버(자사몰) 모드 판별 — 테스트 전용 UI 자동 숨김 ─────────────
+   아래 중 하나면 실서비스 모드(html.prod)로 보고, 테스트 버튼·테스트 기준일 줄을
+   화면에서 완전히 뺀다. (CSS .prod 규칙 + JS AB_PROD)
+     · 자사몰 도메인에서 직접 열림 : archivebossahouse.com / archivebosahouse.cafe24.com 등
+     · 자사몰 페이지 안 iframe으로 삽입됨 (부모 주소가 자사몰)
+     · 주소에 ?prod=1
+   테스트 URL(greencigatera-art.github.io)에서 실서버 모습을 볼 땐 ?prod=1,
+   실서버 모드에서 테스트 화면을 띄울 땐 ?test=1 로 강제한다. */
+(function(){
+  var prod = false;
+  try{
+    var q = {};
+    location.search.replace(/^\?/, '').split('&').forEach(function(kv){
+      var p = kv.split('='); if(p[0]) q[decodeURIComponent(p[0])] = decodeURIComponent((p[1] || '').replace(/\+/g, ' '));
+    });
+    var mall = /(^|\.)(archivebossahouse\.com|archivebosahouse\.com|cafe24\.com)$/i;
+    var ref = '';
+    try{ ref = (document.referrer || '').replace(/^https?:\/\//i, '').split('/')[0]; }catch(e){}
+    prod = q.prod === '1' || mall.test(location.hostname) || (!!ref && mall.test(ref));
+    if(q.test === '1') prod = false;
+  }catch(e){}
+  window.AB_PROD = prod;
+  if(prod) document.documentElement.classList.add('prod');
+
+  /* ── PC 확대 배율 — 마이룸(390px)이 창·iframe 폭에 꽉 차게, 최대 1.68배 ──
+     자사몰 PC iframe(폭 620px)이면 1.58배 → 마이룸 617px 로 꽉 차고,
+     모바일 폭(390px 이하)에서는 1배 그대로 둔다. */
+  var FIT_BASE = 392, FIT_MAX = 1.68;
+  window.AB_FIT = function(){
+    var vw = document.documentElement.clientWidth || window.innerWidth || 390;
+    var z = Math.min(FIT_MAX, Math.max(1, vw / FIT_BASE));
+    z = Math.round(z * 1000) / 1000;
+    document.documentElement.style.setProperty('--mrz', String(z));
+    return z;
+  };
+  window.AB_FIT();
+  window.addEventListener('resize', window.AB_FIT);
+})();
+</script>
 <link rel="icon" href="favicon.png">
 <style>
   @font-face{
@@ -690,6 +730,29 @@
     font-family:inherit; font-size:8px; padding:2px 5px; cursor:pointer; letter-spacing:.2px;
   }
   .tdrow button:active{transform:translateY(1px);}
+
+  /* ══ 실서버(자사몰) 모드 — 테스트 전용 UI는 흔적도 없이 숨김 ══
+     리셋 · 기존 회원 체험 · 이브 선물 체험 버튼과 '테스트 기준일 ◀ ▶ 실제 오늘 ❤-10 ❤+10' 줄,
+     테스트 안내 문구. 출석체크 버튼과 출석 카운터는 그대로 남긴다. */
+  .prod #reset, .prod #oldmember, .prod #evegift,
+  .prod #testtd, .prod .tdrow, .prod .testnote{display:none !important;}
+  .prod .tiny{padding-right:2px;}
+
+  /* ══ PC·큰 화면 — 마이룸을 iframe·창 폭에 꽉 차게 큼직하게, 위쪽 공백 없이 ══
+     모바일 390px 레이아웃은 그대로 두고, 화면이 넓을 때만 통째로 확대(zoom)한다.
+     확대 배율 --mrz 는 스크립트가 화면 폭에 맞춰 넣는다 (390 x --mrz = 화면 폭).
+     · 자사몰 PC: iframe 폭 620px → 배율 1.58 → 마이룸 616px (꽉 참)
+     · PC에서 직접 열기: 창 폭에 맞춰 최대 1.68배 (655px) */
+  @media (min-width:460px){
+    body{align-items:flex-start;}
+    .phone{
+      margin:0 auto;
+      padding-top:8px;
+      zoom:var(--mrz, 1);
+      min-height:calc(100vh / var(--mrz, 1));
+      min-height:calc(100dvh / var(--mrz, 1));
+    }
+  }
 </style>
 </head>
 <body>
@@ -2365,6 +2428,35 @@ function postToShop(){
 S = loadState();
 window.addEventListener('load', function(){ setTimeout(postToShop, 300); });
 
+/* 자사몰(카페24) iframe 높이 자동 동기화용 — 두 가지 규격을 다 보낸다.
+   · {type:'ab_frame_height', id:'myroom', h}  — /myshop/index.html의 현재 수신 규격
+   · {type:'myroom-height', height}            — 지시받은 규격 (부모가 어느 쪽을 들어도 동작)
+   로드·리사이즈·DOM 변화(출석·시트·말풍선 등) 때마다 보내고, 같은 높이는 다시 보내지 않는다
+   (부모↔자식 높이 되먹임으로 무한 루프가 생기는 것을 막는다). */
+var LAST_POSTED_H = 0;
+function postMyRoomHeight(){
+  try{
+    if(!(window.parent && window.parent !== window)) return;
+    var h = Math.ceil(Math.max(
+      (document.documentElement ? document.documentElement.scrollHeight : 0) || 0,
+      (document.body ? document.body.scrollHeight : 0) || 0));
+    if(h > 0 && h !== LAST_POSTED_H){
+      LAST_POSTED_H = h;
+      window.parent.postMessage({type:'ab_frame_height', id:'myroom', h:h}, '*');
+      window.parent.postMessage({type:'myroom-height', height:h}, '*');
+    }
+  }catch(e){}
+}
+window.addEventListener('load', function(){
+  setTimeout(postMyRoomHeight, 150);
+  window.addEventListener('resize', function(){ setTimeout(postMyRoomHeight, 120); });
+  try{
+    if(window.ResizeObserver && document.body){
+      new ResizeObserver(function(){ postMyRoomHeight(); }).observe(document.body);
+    }
+  }catch(e){}
+});
+
 /* ── welcome-test.html 연동 ───────────────────────────────
    akabossa_user_nick / akabossa_user_char / akabossa_welcome_coupon
    을 읽어 파트너·닉네임·쿠폰을 맞춘다. 새 웰컴 뽑기가 있을 때만
@@ -2843,7 +2935,7 @@ function renderCal(){
   }
   h += '</div>';
   if(phase === 'before'){
-    h += '<div class="advrw"><b>📅 12/7(월) 오픈</b><span>이번 주 월요일부터</span><i>매일 호감도 +' + PRE_BOND + '</i></div>';
+    h += '<div class="advrw"><b>📅 12/7(월) 오픈</b><span>오전 7시부터</span><i>매일 호감도 +' + PRE_BOND + '</i></div>';
   }else{
     h += '<div class="advrw"><b>❤️ 캐릭터 호감도</b><span>출석하면</span><i>하루 1회 +' + PRE_BOND + '</i></div>';
   }
@@ -2873,7 +2965,7 @@ function renderCal(){
   h += '<p class="advnote">12/12~12/23은 매일 <b>소품 1개</b>, <b>12/24</b>는 이브 선물 <b>산타모자</b>, 마지막 날 <b>12/25</b>에는 <b>10~30% 세일 쿠폰</b>을 확률로 쿠폰함에 드려요!</p>';
   h += '<p class="advnote">출석할 때마다 캐릭터 <b>호감도 +' + ADVENT_BOND + '</b>도 같이 올라요.</p>';
   h += '<p class="advnote">출석 보상은 <b>그날 당일에만</b> 받을 수 있어요. 지난 날은 기간이 끝나고, 아직 오지 않은 날은 그날이 되어야 받아져요.</p>';
-  h += '<p class="advnote">테스트: 아래 <b>테스트 기준일</b>을 바꾸거나 주소에 <b>?date=2026-12-15</b>처럼 날짜를 넣으면 지난 날·당일·안 온 날을 바로 확인할 수 있어요. 호감도는 <b>?aff=50</b>이나 아래 <b>❤+10 / ❤-10</b>으로 구간별 말투를 확인해요.</p>';
+  h += '<p class="advnote testnote">테스트: 아래 <b>테스트 기준일</b>을 바꾸거나 주소에 <b>?date=2026-12-15</b>처럼 날짜를 넣으면 지난 날·당일·안 온 날을 바로 확인할 수 있어요. 호감도는 <b>?aff=50</b>이나 아래 <b>❤+10 / ❤-10</b>으로 구간별 말투를 확인해요.</p>';
   h += '<div class="tdrow"><span>테스트 기준일</span>' +
        '<button type="button" data-td="-1" aria-label="하루 앞">◀</button>' +
        '<b>' + ymdText(TODAY) + '</b>' +
@@ -3027,7 +3119,7 @@ function renderCheckin(){
   var chName = (CHARS.filter(function(c){ return c.id === S.char; })[0] || CHARS[0]).name;
   if(phase === 'before'){
     if(big) big.textContent = '📅 12/7(월) 출석체크 오픈 예정';
-    if(small) small.innerHTML = '이번 주 월요일부터 매일 출석하면 <b>캐릭터 호감도</b>가 올라요';
+    if(small) small.innerHTML = '12/7(월) 오전 7시 오픈 · 매일 출석하면 <b>캐릭터 호감도</b>가 올라요';
     if(top) top.innerHTML = '❤️ 사전 출석 <b>12/7~11</b>';
   }else if(phase === 'open'){
     var done = preDone(TODAY.d);
@@ -4016,46 +4108,6 @@ function boot(){
   setTimeout(maybeEveGift, 900);
 }
 boot();
-</script>
-<script>
-/* 자사몰(archivebossahouse.com) 삽입용 — 주소에 ?prod=1 이 있으면 테스트용 UI를 숨긴다
-   (리셋 / 기존 회원 체험 / 이브 선물 체험 / 테스트 기준일 / ❤-10 · ❤+10) */
-(function(){
-  if(!/[?&]prod=1(&|$)/.test(location.search)) return;
-  document.documentElement.className += ' abprod';
-  var st = document.createElement('style');
-  st.textContent = 'html.abprod #reset,html.abprod #oldmember,html.abprod #evegift,html.abprod .testtd{display:none!important}';
-  document.head.appendChild(st);
-  function hideTest(){
-    var i, n = document.querySelectorAll('.advnote');
-    for(i = 0; i < n.length; i++){
-      if((n[i].textContent || '').indexOf('테스트') >= 0) n[i].style.display = 'none';
-    }
-    n = document.querySelectorAll('.tdrow');
-    for(i = 0; i < n.length; i++) n[i].style.display = 'none';
-  }
-  hideTest();
-  document.addEventListener('click', function(){ setTimeout(hideTest, 250); }, true);
-})();
-</script>
-<script>
-/* 자사몰(카페24) 삽입용 — 부모에게 문서 높이를 알려 iframe 높이를 내용에 맞춘다
-   (맨 아래 출석체크 줄이 잘리지 않도록) */
-(function(){
-  if(window.parent === window) return;
-  var last = 0;
-  function send(){
-    var h = Math.ceil(Math.max(document.documentElement.scrollHeight || 0, (document.body ? document.body.scrollHeight : 0)));
-    if(h < 200 || h === last) return;
-    last = h;
-    try{ window.parent.postMessage({type:'ab_frame_height', id:'myroom', h:h}, '*'); }catch(e){}
-  }
-  window.addEventListener('load', send);
-  window.addEventListener('resize', function(){ setTimeout(send, 250); });
-  setTimeout(send, 500);
-  setTimeout(send, 1600);
-  setTimeout(send, 3200);
-})();
 </script>
 </body>
 </html>
