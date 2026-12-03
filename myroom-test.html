@@ -679,9 +679,9 @@
   .bar.bond.up i{animation:bondflash .5s steps(4) 2;}
   @keyframes bondflash{0%,100%{filter:brightness(1);}50%{filter:brightness(1.7) saturate(1.3);}}
 
-  /* ── 사전 출석 (12/7 ~ 12/11) ─────────────────────────── */
+  /* ── 사전 출석 (12/4 ~ 12/11, 8일) ───────────────────── */
   .prewrap{margin-top:10px;}
-  .pregrid{display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin-top:6px;}
+  .pregrid{display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-top:6px;}
   .advc.prec{background:#FFF4F8; border-color:#C30C63;}
   .advc.prec .box{color:#E00A6E; font-style:normal;}
   .advc.prec b{color:#B3301C;}
@@ -748,7 +748,7 @@
 
   <header class="topbar">
     <div class="brand">ARCHIVE <b>BOSSA</b> HOUSE</div>
-    <button type="button" class="xmas" id="adventtop">❤️ 사전 출석 <b>12/7~11</b></button>
+    <button type="button" class="xmas" id="adventtop">❤️ 사전 출석 <b>12/4~11</b></button>
     <button type="button" class="mute" id="mute" aria-label="소리 끄기" aria-pressed="false">🔊</button>
   </header>
 
@@ -1092,14 +1092,15 @@ var ADVENT_DAYS = ADVENT_TO - ADVENT_FROM + 1; /* 14 */
 var SANTA_DAY = 24;
 var EVENT_YEAR = 2026, EVENT_MONTH = 12;
 
-/* ══ 사전 런칭 일반 출석체크 (2026-12-07 월 ~ 12-11 금) ══
+/* ══ 사전 런칭 일반 출석체크 (2026-12-04 금 ~ 12-11 금) ══
    12/12 어드벤트 캘린더 전 미리 오는 출석 — 보상은 오직 캐릭터 호감도.
    지연 님 2026-12-03 "이번주 월요일부터 이걸 론칭하고 싶은데 그때부터 출석체크
-   가능하게 하고 그건 그냥 캐릭터랑 호감도 조금씩 오르는 걸로" → 12/7(월) 시작. */
-var PRE_FROM = 7, PRE_TO = 11;
+   가능하게 하고 그건 그냥 캐릭터랑 호감도 조금씩 오르는 걸로" → 처음엔 12/7(월) 시작.
+   같은 날 22시 "오픈 12월 4일 금요일로 앞당기자" 확정 → 12/4(금) 시작. */
+var PRE_FROM = 4, PRE_TO = 11;
 var PRE_BOND = 10;    /* 사전 출석 1회 = 호감도 +10 */
 var ADVENT_BOND = 5;  /* 어드벤트 출석 1회 = 호감도 +5 (보상은 따로) */
-var PRE_DOW = {7:'월', 8:'화', 9:'수', 10:'목', 11:'금'};
+var PRE_DOW = {4:'금', 5:'토', 6:'일', 7:'월', 8:'화', 9:'수', 10:'목', 11:'금'};
 
 /* 기준일 — 실제 한국 시간(KST). 테스트용으로 주소에 ?date=2026-12-15 를 붙이면 그날로 본다. */
 function kstYMD(){
@@ -1131,7 +1132,7 @@ function claimKind(d){
   return 'today';
 }
 
-/* ── 사전 출석 단계 — before(12/7 전) · open(12/7~11) · over(12/12~) ── */
+/* ── 사전 출석 단계 — before(12/4 전) · open(12/4~11) · over(12/12~) ── */
 function prePhase(){
   var t = todayStamp();
   if(t < eventStamp(PRE_FROM)) return 'before';
@@ -2369,7 +2370,7 @@ function loadState(){
         st.sock = (typeof p.sock === 'number') ? ((p.sock % 6) + 6) % 6 : 0;
         st.attended = Array.isArray(p.attended) ? p.attended.filter(function(v){ return typeof v === 'number' && v >= 12 && v <= 25; }) : [];
         st.eveGift = !!p.eveGift;   /* 12/24 이브 선물 자동 지급 1회 기록 */
-        /* 캐릭터별 호감도 % {aka:30, eve:10, ...} 와 사전 출석(12/7~11) 기록 */
+        /* 캐릭터별 호감도 % {aka:30, eve:10, ...} 와 사전 출석(12/4~11) 기록 */
         st.bond = {};
         if(p.bond && typeof p.bond === 'object'){
           for(var cid in p.bond){
@@ -2872,10 +2873,10 @@ function renderCal(){
   h += '<p class="calnote">🎄 <b>12/12~12/25</b> 어드벤트 · 그날이 되면 칸을 눌러 출석 도장을 찍어요!</p>';
   h += '</div>';
 
-  /* 사전 출석 5칸 (12/7 ~ 12/11) — 12/12 어드벤트 전, 보상은 캐릭터 호감도뿐 */
+  /* 사전 출석 8칸 (12/4 ~ 12/11) — 12/12 어드벤트 전, 보상은 캐릭터 호감도뿐 */
   var phase = prePhase();
   h += '<div class="prewrap">';
-  h += '<div class="advhead">❤️ 사전 출석체크 <b>12/07 ~ 12/11</b><span>매일 호감도 +' + PRE_BOND + '</span></div>';
+  h += '<div class="advhead">❤️ 사전 출석체크 <b>12/04 ~ 12/11</b><span>매일 호감도 +' + PRE_BOND + '</span></div>';
   h += '<div class="pregrid">';
   for(var pd = PRE_FROM; pd <= PRE_TO; pd++){
     var pdn = preDone(pd);
@@ -2886,11 +2887,11 @@ function renderCal(){
   }
   h += '</div>';
   if(phase === 'before'){
-    h += '<div class="advrw"><b>📅 12/7(월) 오픈</b><span>오전 7시부터</span><i>매일 호감도 +' + PRE_BOND + '</i></div>';
+    h += '<div class="advrw"><b>📅 12/4(금) 오픈</b><span>오전 7시부터</span><i>매일 호감도 +' + PRE_BOND + '</i></div>';
   }else{
     h += '<div class="advrw"><b>❤️ 캐릭터 호감도</b><span>출석하면</span><i>하루 1회 +' + PRE_BOND + '</i></div>';
   }
-  h += '<p class="advnote">12/7(월)~12/11(금)은 소품·쿠폰 없이 <b>캐릭터 호감도</b>만 올라요. 12/12(토)부터 크리스마스 어드벤트가 시작돼요.</p>';
+  h += '<p class="advnote">12/4(금)~12/11(금)은 소품·쿠폰 없이 <b>캐릭터 호감도</b>만 올라요. 12/12(토)부터 크리스마스 어드벤트가 시작돼요.</p>';
   h += '</div>';
 
   /* 어드벤트 14칸 (12/12 ~ 12/25) */
@@ -2942,7 +2943,7 @@ function attendPre(d){
     var sub = (kind === 'past')
       ? '사전 출석은 그날 당일에만 할 수 있어서 지난 날은 받을 수 없어요.'
       : ((prePhase() === 'before')
-          ? '12/7(월)부터 출석체크가 열려요. 그날 다시 눌러 주세요.'
+          ? '12/4(금)부터 출석체크가 열려요. 그날 다시 눌러 주세요.'
           : ('12/' + d + '이 되면 출석할 수 있어요. 그날 다시 눌러 주세요.'));
     LAST_ADVENT = '<b>12/' + d + ' ' + msg + '</b><span>' + sub + '</span>';
     renderCal();
@@ -3063,22 +3064,22 @@ function openCal(){
   say('12월 달력 · 사전 출석·어드벤트 출석');
 }
 
-/* ── 메인 출석 버튼 — 12/7 전엔 오픈 예정, 12/7~11엔 오늘 출석, 12/12~ 달력 ── */
+/* ── 메인 출석 버튼 — 12/4 전엔 오픈 예정, 12/4~11엔 오늘 출석, 12/12~ 달력 ── */
 function renderCheckin(){
   var phase = prePhase();
   var big = el('ckbig'), small = el('cksmall'), top = el('adventtop');
   var chName = (CHARS.filter(function(c){ return c.id === S.char; })[0] || CHARS[0]).name;
   if(phase === 'before'){
-    if(big) big.textContent = '📅 12/7(월) 출석체크 오픈 예정';
-    if(small) small.innerHTML = '12/7(월) 오전 7시 오픈 · 매일 출석하면 <b>캐릭터 호감도</b>가 올라요';
-    if(top) top.innerHTML = '❤️ 사전 출석 <b>12/7~11</b>';
+    if(big) big.textContent = '📅 12/4(금) 출석체크 오픈 예정';
+    if(small) small.innerHTML = '12/4(금) 오전 7시 오픈 · 매일 출석하면 <b>캐릭터 호감도</b>가 올라요';
+    if(top) top.innerHTML = '❤️ 사전 출석 <b>12/4~11</b>';
   }else if(phase === 'open'){
     var done = preDone(TODAY.d);
     if(big) big.textContent = done ? '✅ 오늘 출석 완료!' : '❤️ 오늘 출석체크';
     if(small) small.innerHTML = done
       ? ('내일 또 출석하면 ' + chName + ' 호감도가 더 쌓여요 · 달력 보기')
-      : ('12/7~12/11 · 하루 1회 출석하면 <b>호감도 +' + PRE_BOND + '</b>');
-    if(top) top.innerHTML = '❤️ 사전 출석 <b>12/7~11</b>';
+      : ('12/4~12/11 · 하루 1회 출석하면 <b>호감도 +' + PRE_BOND + '</b>');
+    if(top) top.innerHTML = '❤️ 사전 출석 <b>12/4~11</b>';
   }else{
     if(big) big.textContent = '📅 크리스마스 출석체크';
     if(small) small.innerHTML = '12/12 ~ 12/25 · 매일 소품 + 12/24 산타모자 + 12/25 10~30% 쿠폰';
@@ -3778,7 +3779,7 @@ el('prevchar').addEventListener('click', function(){ switchChar(-1); });
 el('nextchar').addEventListener('click', function(){ switchChar(1); });
 
 el('gachabtn').addEventListener('click', function(){
-  /* 12/7~12/11 사전 기간엔 메인 버튼이 곷장 오늘 출석체크 */
+  /* 12/4~12/11 사전 기간엔 메인 버튼이 곧장 오늘 출석체크 */
   if(prePhase() === 'open'){
     if(preDone(TODAY.d)){
       Sound.sfx('err');
@@ -3790,7 +3791,7 @@ el('gachabtn').addEventListener('click', function(){
     return;
   }
   openCal();
-  if(prePhase() === 'before') toast('12/7(월)부터 출석체크가 열려요');
+  if(prePhase() === 'before') toast('12/4(금)부터 출석체크가 열려요');
 });
 el('adventtop').addEventListener('click', function(){ openCal(); });
 el('again').addEventListener('click', function(){ openCal(); });
