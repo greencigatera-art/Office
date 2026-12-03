@@ -115,12 +115,23 @@
     padding:2px 4px 1px; line-height:1; background:#fff;
   }
   .grade{
-    margin-left:auto; font-size:9.5px; letter-spacing:1.2px; line-height:1;
+    margin-left:0; font-size:9.5px; letter-spacing:1.2px; line-height:1;
     padding:4px 7px 3px; color:#06402F; background:var(--mint);
     border:1px solid var(--mint-dk);
   }
   .grade.pretty{background:var(--hot); border-color:var(--hot-dk); color:#fff;}
   .grade.queen{background:#B04CE0; border-color:#7B27A6; color:#fff;}
+  /* 회원 등급 도트 아이콘 — CUTIE 배지 바로 왼쪽 슬롯.
+     나중에 자사몰 실제 등급 이미지로 바꿀 때는 window.MYROOM_GRADE_ICONS = {CUTIE:'...png'} 로 넣으면 <img>로 그려진다. */
+  .gradeicon{
+    margin-left:auto; flex:none; width:20px; height:20px;
+    display:flex; align-items:center; justify-content:center;
+    border:1px solid var(--mint-dk); background:#fff;
+    image-rendering:pixelated;
+  }
+  .gradeicon svg, .gradeicon img{
+    display:block; width:16px; height:16px; shape-rendering:crispEdges; image-rendering:pixelated;
+  }
 
   .plate-main{display:flex; gap:8px;}
   .portrait{
@@ -692,6 +703,7 @@
     <div class="plate-top">
       <span class="nick" id="nickbox"><span id="nick">지연</span><i>님</i></span>
       <button type="button" class="nick-edit" id="nickedit" aria-label="닉네임 바꾸기">EDIT</button>
+      <span class="gradeicon" id="gradeIcon" role="img" aria-label="CUTIE 등급 아이콘"></span>
       <span class="grade" id="grade">CUTIE</span>
     </div>
     <div class="plate-main">
@@ -2375,6 +2387,39 @@ function heartSVG(filled){
 }
 function gradeOf(a){ return a < 40 ? 'CUTIE' : (a < 75 ? 'PRETTY' : 'QUEEN'); }
 
+/* ── 회원 등급 도트 아이콘 (CUTIE 배지 왼쪽 슬롯) ──
+   기본은 핑크 픽셀 발바닥 SVG. 자사몰 실제 등급 이미지가 생기면
+   myroom-test.html 안에서 window.MYROOM_GRADE_ICONS = {CUTIE:'paw.png', PRETTY:'...', QUEEN:'...'}
+   처럼 넣으면 그때부터 <img>로 그려진다. */
+var GRADE_ICON_COL = {
+  CUTIE:  {a:'#FF4D9A', b:'#FFC3D8'},
+  PRETTY: {a:'#C30C63', b:'#FF8FBF'},
+  QUEEN:  {a:'#B04CE0', b:'#E3B3F5'}
+};
+function pawArt(pal){
+  var s = '';
+  s += R(2.8, 5.2, 3, 3, pal.a);
+  s += R(7, 2.6, 3, 3, pal.a);
+  s += R(11.2, 2.6, 3, 3, pal.a);
+  s += R(15.4, 5.2, 3, 3, pal.a);
+  s += R(5.4, 8.8, 9.2, 3.4, pal.a);
+  s += R(4.2, 11, 11.6, 5.4, pal.a);
+  s += R(6.2, 16.2, 7.6, 1.8, pal.a);
+  return s;
+}
+function renderGradeIcon(g){
+  var box = el('gradeIcon');
+  if(!box) return;
+  box.setAttribute('aria-label', g + ' 등급 아이콘');
+  var custom = (window.MYROOM_GRADE_ICONS || {})[g];
+  if(custom){
+    box.innerHTML = '<img src="' + custom + '" alt="' + g + ' 등급 아이콘">';
+    return;
+  }
+  var pal = GRADE_ICON_COL[g] || GRADE_ICON_COL.CUTIE;
+  box.innerHTML = '<svg viewBox="0 0 20 20" shape-rendering="crispEdges" aria-hidden="true">' + pawArt(pal) + '</svg>';
+}
+
 /* ── 캐릭터 호감도 — 파트너마다 0~100%. 5구간마다 말투가 달라진다 ── */
 var BOND_MAX = 100;
 var BOND_TIERS = [
@@ -2500,6 +2545,7 @@ function renderStatus(bondUp){
   var g = gradeOf(S.aff), gb = el('grade');
   gb.textContent = g;
   gb.className = 'grade' + (g === 'PRETTY' ? ' pretty' : (g === 'QUEEN' ? ' queen' : ''));
+  renderGradeIcon(g);
 
   var hn = '';
   for(var i = 0; i < 5; i++) hn += heartSVG(S.aff >= (i + 1) * 20 - 9);
