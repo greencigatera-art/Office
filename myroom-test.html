@@ -171,8 +171,6 @@
   @keyframes pickblink{0%,60%{opacity:1}61%,100%{opacity:.55}}
 
   .gline{display:flex; align-items:center; gap:5px; font-size:9px; letter-spacing:.3px; color:var(--ink2);}
-  .gline .hearts{display:flex; gap:1px;}
-  .gline .hearts svg{width:10px; height:9px; display:block;}
   .gline .num{margin-left:auto; font-size:9px; color:var(--hot-dk);}
   .gline .cap{margin-left:auto; font-size:8px; color:var(--mint-dk);}
   .bar{
@@ -185,8 +183,6 @@
     transition:width .35s steps(8);
   }
   .bar.hp i{background:linear-gradient(180deg,#8CEBD0 0%,#38E4AE 55%,#12A97A 100%);}
-  .nextline{display:flex; align-items:center; gap:4px; font-size:8px; letter-spacing:.4px; color:#7A8F76; margin-bottom:1px;}
-  .nextline b{color:var(--hot-dk); letter-spacing:.8px;}
 
   .chips{display:flex; gap:5px; margin-top:6px;}
   .chip{
@@ -641,7 +637,7 @@
     background:var(--hot); border:1px solid var(--hot-dk); padding:2px 3px 1px;
   }
   .gline.bond .num{font-size:8.5px; color:var(--hot-dk);}
-  .bar.bond{height:7px; border-color:var(--hot-dk); background:#FFF2F8;}
+  .bar.bond{height:9px; border-color:var(--hot-dk); background:#FFF2F8;}
   .bar.bond i{
     width:2%;
     background:linear-gradient(180deg,#FFC3D8 0%,#FF4D9A 55%,#C30C63 100%);
@@ -718,13 +714,6 @@
             <button type="button" id="nextchar" aria-label="다음 파트너">▶</button>
           </span>
         </div>
-        <div class="gline">
-          <span>애정도</span>
-          <span class="hearts" id="hearts"></span>
-          <span class="num" id="affnum">38</span>
-        </div>
-        <div class="bar"><i id="barfill" style="width:38%"></i></div>
-        <div class="nextline"><span id="nexttxt">다음 등급 PRETTY 까지 2</span></div>
         <div class="gline bond">
           <span class="blab">❤️ 호감도</span><b class="blv" id="bondlv">낯가림</b>
           <span class="num" id="bondnum">0%</span>
@@ -932,7 +921,7 @@
       <div class="sheet-head"><h2>리셋</h2><button type="button" class="x" data-close aria-label="닫기">✕</button></div>
       <div class="sheet-body">
         <div class="confirmbox">
-          <p>뽑기 기록·모은 소품·쿠폰·애정도를 모두 처음 상태로 되돌릴까요?</p>
+          <p>뽑기 기록·모은 소품·쿠폰·호감도를 모두 처음 상태로 되돌릴까요?</p>
           <div class="b">
             <button type="button" data-close>취소</button>
             <button type="button" class="danger" id="resetok">리셋하기</button>
@@ -2381,10 +2370,6 @@ var live = el('live');
 function say(msg){ live.textContent = msg; }
 
 var HEART = ['..aa.aa..','.abbbbba.','abbbbbbba','abbbbbbba','.abbbbba.','..abbba..','...aba...','....a....'];
-function heartSVG(filled){
-  var pal = filled ? {a:'#C30C63', b:'#FF4D9A'} : {a:'#E3B3C4', b:'#FFEAF1'};
-  return '<svg viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true">' + art(HEART, pal) + '</svg>';
-}
 function gradeOf(a){ return a < 40 ? 'CUTIE' : (a < 75 ? 'PRETTY' : 'QUEEN'); }
 
 /* ── 회원 등급 도트 아이콘 (CUTIE 배지 왼쪽 슬롯) ──
@@ -2546,20 +2531,6 @@ function renderStatus(bondUp){
   gb.textContent = g;
   gb.className = 'grade' + (g === 'PRETTY' ? ' pretty' : (g === 'QUEEN' ? ' queen' : ''));
   renderGradeIcon(g);
-
-  var hn = '';
-  for(var i = 0; i < 5; i++) hn += heartSVG(S.aff >= (i + 1) * 20 - 9);
-  el('hearts').innerHTML = hn;
-  el('affnum').textContent = S.aff;
-  el('barfill').style.width = Math.max(2, S.aff) + '%';
-
-  var next = g === 'CUTIE' ? 'PRETTY' : (g === 'PRETTY' ? 'QUEEN' : null);
-  if(next){
-    var goal = g === 'CUTIE' ? 40 : 75;
-    el('nexttxt').innerHTML = '다음 등급 <b>' + next + '</b> 까지 ' + Math.max(0, goal - S.aff);
-  }else{
-    el('nexttxt').innerHTML = '최고 등급 <b>QUEEN</b> 달성!';
-  }
 
   /* 캐릭터 호감도 — 고른 파트너의 레벨·게이지 */
   renderBond(bondUp);
@@ -3090,7 +3061,7 @@ function pet(){
   saveState();
   renderStatus(bondUp);
   sayBubble(bondLine(), 1700);
-  say('쓰다듬기! 애정도 ' + S.aff + ' · 호감도 ' + bondUp.tierAfter.name + ' ' + bondUp.after + '%');
+  say('쓰다듬기! 호감도 ' + bondUp.tierAfter.name + ' ' + bondUp.after + '%');
 }
 function floatHearts(x, y){
   for(var i = 0; i < 4; i++){
@@ -3846,7 +3817,7 @@ function revealChar(){
   el('cttl').textContent = pick.name + (pick.id === 'house' ? '' : ' 파트너');
   el('cdesc').textContent = first
     ? '기존 회원 선물 · 인조속눈썹 데코를 받았어요! 지금 바로 붙여봤어요.'
-    : '인조속눈썹은 이미 갖고 있어요 · 애정도 +5';
+    : '인조속눈썹은 이미 갖고 있어요 · 파트너만 새로 뽑았어요';
   el('cresult').classList.add('show');
   el('crbtns').style.display = 'flex';
   Sound.sfx('win');
