@@ -205,6 +205,14 @@
   }
   .room .badgeL{left:5px;}
   .room .badgeR{right:5px; color:var(--hot-dk); border-color:var(--hot-dk);}
+  .room .talkbtn{
+    position:absolute; right:5px; bottom:5px; z-index:5;
+    width:24px; height:24px; padding:0; line-height:1; font-size:11px;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(255,255,255,.92); border:1px solid var(--hot-dk); color:var(--hot-dk);
+    box-shadow:1px 1px 0 rgba(195,12,99,.25);
+  }
+  .room .talkbtn:active{transform:translateY(1px);}
 
   .bubble{
     position:absolute; transform:translate(-50%,-100%);
@@ -615,6 +623,39 @@
   .advres .rwrow{display:flex; align-items:center; gap:5px; margin-top:4px; padding-top:4px; border-top:1px dashed #FFC3D8;}
   .advres .rwrow>span:last-child{flex:1;}
 
+  /* ── 캐릭터 호감도 (파트너마다 0~100%, 5구간 말투) ── */
+  .gline.bond .blab{display:inline-flex; align-items:center; gap:2px; font-size:9px; letter-spacing:.2px; color:#B3301C;}
+  .gline.bond .blv{
+    font-size:7.5px; letter-spacing:.4px; line-height:1; color:#fff;
+    background:var(--hot); border:1px solid var(--hot-dk); padding:2px 3px 1px;
+  }
+  .gline.bond .num{font-size:8.5px; color:var(--hot-dk);}
+  .bar.bond{height:7px; border-color:var(--hot-dk); background:#FFF2F8;}
+  .bar.bond i{
+    width:2%;
+    background:linear-gradient(180deg,#FFC3D8 0%,#FF4D9A 55%,#C30C63 100%);
+  }
+  .bar.bond.up i{animation:bondflash .5s steps(4) 2;}
+  @keyframes bondflash{0%,100%{filter:brightness(1);}50%{filter:brightness(1.7) saturate(1.3);}}
+
+  /* ── 사전 출석 (12/7 ~ 12/11) ─────────────────────────── */
+  .prewrap{margin-top:10px;}
+  .pregrid{display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin-top:6px;}
+  .advc.prec{background:#FFF4F8; border-color:#C30C63;}
+  .advc.prec .box{color:#E00A6E; font-style:normal;}
+  .advc.prec b{color:#B3301C;}
+  .advc.prec span{color:#B06A8C;}
+  .advc.prec.future:not(.done){background:#FFFDF7; border-color:#E8D6C6; color:#AD8C70;}
+  .advc.prec.future:not(.done) .box{color:#E3B3C4;}
+  .advc.prec.future:not(.done) span{color:#B9A38F;}
+  .advc.prec.done{background:#FFE3EF; border-color:#C30C63; box-shadow:inset 0 0 0 2px #FFA6C8;}
+  .advc.prec.done .box{color:#FF2A85; animation:stampin .3s steps(3);}
+  .calgrid .d.pre{background:#FFF4F8; border-color:#FFA6C8; color:#B3301C;}
+  .calgrid .d.pre.past:not(.done){background:#F2F2EC; border-color:#C9CEC2; color:#8A957F;}
+  .calgrid .d.pre.future:not(.done){background:#FFFDF7; border-color:#E8D6C6; color:#AD8C70;}
+  .calgrid .d .premini{position:absolute; top:-6px; left:-4px; font-size:8px; color:#FF4D9A; line-height:1;}
+  .calgrid .d.pre.done{background:var(--hot); border-color:var(--hot-dk); color:#fff; box-shadow:inset 0 0 0 2px var(--gold);}
+
   @media (max-height:780px){
     .portrait{width:80px; height:80px;}
     .status{padding:5px;}
@@ -643,7 +684,7 @@
 
   <header class="topbar">
     <div class="brand">ARCHIVE <b>BOSSA</b> HOUSE</div>
-    <button type="button" class="xmas" id="adventtop">🎄 어드벤트 출석체크 <b>12/12~25</b></button>
+    <button type="button" class="xmas" id="adventtop">❤️ 사전 출석 <b>12/7~11</b></button>
     <button type="button" class="mute" id="mute" aria-label="소리 끄기" aria-pressed="false">🔊</button>
   </header>
 
@@ -672,6 +713,11 @@
         </div>
         <div class="bar"><i id="barfill" style="width:38%"></i></div>
         <div class="nextline"><span id="nexttxt">다음 등급 PRETTY 까지 2</span></div>
+        <div class="gline bond">
+          <span class="blab">❤️ 호감도</span><b class="blv" id="bondlv">낯가림</b>
+          <span class="num" id="bondnum">0%</span>
+        </div>
+        <div class="bar bond" id="bondbar"><i id="bondfill" style="width:2%"></i></div>
         <div class="gline">
           <span>소품 수집</span>
           <span class="cap" id="itemcnt">0 / 11</span>
@@ -689,7 +735,8 @@
     <svg id="scene" viewBox="0 6 160 166" preserveAspectRatio="xMidYMid meet" shape-rendering="crispEdges" aria-hidden="true"></svg>
     <span class="badgeL">MY ROOM</span>
     <button type="button" class="badgeR" id="wchip" aria-label="날씨 바꾸기">DEC 02 · 눈 -3°</button>
-    <div class="bubble" id="bubble">안녕! 오늘 코디 골라줄까?</div>
+    <div class="bubble" id="bubble">누구세요? 딱히 반갑진 않은데...</div>
+    <button type="button" class="talkbtn" id="talkbtn" aria-label="말풍선 새로고침">💬</button>
   </section>
 
   <nav class="menu" aria-label="마이룸 메뉴">
@@ -700,8 +747,8 @@
   </nav>
 
   <button type="button" class="gacha" id="gachabtn">
-    <div class="big">📅 크리스마스 출석체크</div>
-    <div class="small">12/12 ~ 12/25 · 매일 소품 + 12/24 산타모자 + 12/25 10~30% 쿠폰</div>
+    <div class="big" id="ckbig">📅 크리스마스 출석체크</div>
+    <div class="small" id="cksmall">12/12 ~ 12/25 · 매일 소품 + 12/24 산타모자 + 12/25 10~30% 쿠폰</div>
   </button>
 
   <div class="tiny">
@@ -719,6 +766,8 @@
     <b id="tdnow">2026-12-03</b>
     <button type="button" id="tdnext" aria-label="하루 뒤">▶</button>
     <button type="button" id="tdreal">실제 오늘</button>
+    <button type="button" id="bonddown" aria-label="호감도 10 내리기">❤-10</button>
+    <button type="button" id="bondup" aria-label="호감도 10 올리기">❤+10</button>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -986,6 +1035,15 @@ var ADVENT_DAYS = ADVENT_TO - ADVENT_FROM + 1; /* 14 */
 var SANTA_DAY = 24;
 var EVENT_YEAR = 2026, EVENT_MONTH = 12;
 
+/* ══ 사전 런칭 일반 출석체크 (2026-12-07 월 ~ 12-11 금) ══
+   12/12 어드벤트 캘린더 전 미리 오는 출석 — 보상은 오직 캐릭터 호감도.
+   지연 님 2026-12-03 "이번주 월요일부터 이걸 론칭하고 싶은데 그때부터 출석체크
+   가능하게 하고 그건 그냥 캐릭터랑 호감도 조금씩 오르는 걸로" → 12/7(월) 시작. */
+var PRE_FROM = 7, PRE_TO = 11;
+var PRE_BOND = 10;    /* 사전 출석 1회 = 호감도 +10 */
+var ADVENT_BOND = 5;  /* 어드벤트 출석 1회 = 호감도 +5 (보상은 따로) */
+var PRE_DOW = {7:'월', 8:'화', 9:'수', 10:'목', 11:'금'};
+
 /* 기준일 — 실제 한국 시간(KST). 테스트용으로 주소에 ?date=2026-12-15 를 붙이면 그날로 본다. */
 function kstYMD(){
   var u = new Date(Date.now() + 9 * 60 * 60 * 1000);
@@ -1015,6 +1073,16 @@ function claimKind(d){
   if(s > t) return 'future';
   return 'today';
 }
+
+/* ── 사전 출석 단계 — before(12/7 전) · open(12/7~11) · over(12/12~) ── */
+function prePhase(){
+  var t = todayStamp();
+  if(t < eventStamp(PRE_FROM)) return 'before';
+  if(t > eventStamp(PRE_TO)) return 'over';
+  return 'open';
+}
+function preDone(d){ return (S.preAtt || []).indexOf(d) >= 0; }
+
 
 /* 마지막 날(12/25) 쿠폰 — 10%·20%·30% 세일 쿠폰을 확률(60%·30%·10%)로 지급 */
 var COMPLETE_COUPONS = [
@@ -2211,7 +2279,7 @@ var Sound = (function(){
    5. 저장
    ══════════════════════════════════════════════════════════════ */
 var KEY = 'akabossa_myroom_v1';
-var DEFAULT_STATE = {char:'aka', nick:'지연', aff:38, pulls:0, items:{}, on:{}, coupons:[], lastWelcome:null, charChosen:false, weather:'snow', sock:0, attended:[], eveGift:false};
+var DEFAULT_STATE = {char:'aka', nick:'지연', aff:38, pulls:0, items:{}, on:{}, coupons:[], lastWelcome:null, charChosen:false, weather:'snow', sock:0, attended:[], eveGift:false, bond:{}, preAtt:[]};
 var WELCOME_LABEL = {'10':'10% 할인 쿠폰', '20':'20% 할인 쿠폰', '30':'30% 할인 쿠폰', '40':'40% 할인 쿠폰'};
 var S = null;
 function loadState(){
@@ -2234,6 +2302,14 @@ function loadState(){
         st.sock = (typeof p.sock === 'number') ? ((p.sock % 6) + 6) % 6 : 0;
         st.attended = Array.isArray(p.attended) ? p.attended.filter(function(v){ return typeof v === 'number' && v >= 12 && v <= 25; }) : [];
         st.eveGift = !!p.eveGift;   /* 12/24 이브 선물 자동 지급 1회 기록 */
+        /* 캐릭터별 호감도 % {aka:30, eve:10, ...} 와 사전 출석(12/7~11) 기록 */
+        st.bond = {};
+        if(p.bond && typeof p.bond === 'object'){
+          for(var cid in p.bond){
+            if(typeof p.bond[cid] === 'number' && p.bond[cid] >= 0) st.bond[cid] = Math.floor(p.bond[cid]);
+          }
+        }
+        st.preAtt = Array.isArray(p.preAtt) ? p.preAtt.filter(function(v){ return typeof v === 'number' && v >= PRE_FROM && v <= PRE_TO; }) : [];
       }
     }
   }catch(e){}
@@ -2299,7 +2375,92 @@ function heartSVG(filled){
 }
 function gradeOf(a){ return a < 40 ? 'CUTIE' : (a < 75 ? 'PRETTY' : 'QUEEN'); }
 
-function renderStatus(){
+/* ── 캐릭터 호감도 — 파트너마다 0~100%. 5구간마다 말투가 달라진다 ── */
+var BOND_MAX = 100;
+var BOND_TIERS = [
+  {min:0,   key:'cold',  name:'낯가림'},
+  {min:20,  key:'known', name:'아는 사이'},
+  {min:50,  key:'close', name:'친근'},
+  {min:80,  key:'love',  name:'애정'},
+  {min:100, key:'best',  name:'단짝'}
+];
+function bondOf(id){
+  var v = S.bond ? S.bond[id] : 0;
+  return (typeof v === 'number' && v > 0) ? Math.min(BOND_MAX, Math.floor(v)) : 0;
+}
+function bondTierIdx(pts){
+  var i = 0;
+  for(var k = 0; k < BOND_TIERS.length; k++){ if(pts >= BOND_TIERS[k].min) i = k; }
+  return i;
+}
+function bondTier(pts){ return BOND_TIERS[bondTierIdx(pts)]; }
+function bondAdd(n){
+  if(!S.bond) S.bond = {};
+  var before = bondOf(S.char);
+  var after = Math.max(0, Math.min(BOND_MAX, before + n));
+  S.bond[S.char] = after;
+  return {
+    add:after - before, before:before, after:after,
+    tierBefore:bondTier(before), tierAfter:bondTier(after),
+    up:bondTierIdx(after) > bondTierIdx(before)
+  };
+}
+function renderBond(up){
+  var pts = bondOf(S.char), t = bondTier(pts);
+  if(el('bondlv')) el('bondlv').textContent = t.name;
+  if(el('bondnum')) el('bondnum').textContent = pts + '%';
+  if(el('bondfill')) el('bondfill').style.width = Math.max(pts ? 3 : 2, pts) + '%';
+  if(up){
+    var bar = el('bondbar');
+    if(bar && bar.classList){
+      bar.classList.remove('up');
+      void bar.offsetWidth;
+      bar.classList.add('up');
+    }
+    if(up.up) setTimeout(function(){ toast('❤️ 호감도 ' + up.after + '% · ' + up.tierAfter.name + '!'); }, 1800);
+  }
+}
+
+/* 캐릭터 4종 × 호감도 5구간 말투 — 그때그때 다른 멘트가 말풍선에 뜬다.
+   {닉}은 저장된 닉네임(없으면 회원)으로 바뀐다. */
+var BOND_LINES = {
+  aka: [
+    ['누구세요? 딱히 반갑진 않은데...', '흠... 손님? 구경만 하고 가요.', '...뭐, 인사는 할게. 안녕.', '내 방에 왜 온 거야. 볼일 없으면 저리 가.'],
+    ['{닉}님? ...뭐, 왔으면 들어와.', '또 왔네. {닉}님은 심심한가 봐.', '{닉}님 안녕. ...딱히 기다린 건 아니야.', '흥, {닉}님이면 조금은 봐줄게.'],
+    ['또 왔어? 뭐, 싫진 않지만.', '{닉}님, 오늘 좀 늦었네. ...별로 신경 쓴 거 아니야.', '손 안 대고 있어? ...쓰다듬어도 돼, 뭐.', '내 방이 이제 {닉}님 자리 같아. 말 안 했어.'],
+    ['{닉}님 좋아. ...아, 방금 거 못 들은 걸로 해줘.', '자주 보러 와요. ...안 오면 좀 심심하니까.', '보고 싶었... 아니, 그냥 인사한 거야.', '{닉}님은 특별해. 다른 사람한테는 비밀.'],
+    ['흥, {닉} 올 줄 알고 기다린 거 아니거든? ...조금은 기다렸나.', '{닉}야, 오늘도 왔네. ...이제 없으면 안 돼.', '내가 이렇게까지 말하는 거 {닉}한테만이야. 알지?', '...사랑한다는 말은 안 할 거야. 대신 매일 와.']
+  ],
+  eve: [
+    ['아, 안녕하세요... 혹시 누구신지...', '으아, 놀랐어요... 손님이세요?', '저, 저는 이브예요... 말 걸어주셔서 감사해요.', '잘 부탁... 드려요? 어색해서 죄송해요...'],
+    ['{닉}님 안녕하세요... 오늘은 안 넘어졌어요!', '어, {닉}님이네요! 반가워요, 진짜로요!', '{닉}님... 이름 부르니까 조금 따뜻해요.', '저, {닉}님 오시면 조금 신나요. 조금만요.'],
+    ['어, 또 왔어?! 방금 넘어질 뻔했는데 다행이다 헤헤', '{닉}님! 오늘 뭐 하고 놀까요? 저 다 준비했어요!', '저 {닉}님 기다렸어요... 아, 들켰다.', '헤헤, {닉}님 얼굴 보니까 힘이 나요!'],
+    ['{닉}님 좋아요. 저... 매일 말하고 싶었어요.', '{닉}님 보고 싶었어요... 이렇게 말해도 되나요?', '저, {닉}님한테만 하는 말인데요... 많이 좋아해요.', '{닉}님 오늘도 와줘서 고마워요. 진짜 진짜로요.'],
+    ['{닉}님 없으면 나 아무것도 못 해... 매일 와줘서 고마워!', '{닉}님, 저 이제 다른 사람은 안 볼래요. {닉}님만 있으면 돼요!', '{닉}님 생각하다가 또 넘어졌어! 그것도 행복해요 헤헤', '우리 평생 같이 있어요! 약속! 안 되면... 안 되면 저 울어요!']
+  ],
+  bossa: [
+    ['누군가? 내 공간에 온 걸 환영하지.', '흠, 손님이군. 눈은 괜찮은 거야? 여긴 센스 있는 사람만 와.', '처음 보는 얼굴이네. 뭐, 인사는 받아주지.', '내 방은 처음이지? 천천히 둘러봐. 감탄할 테니까.'],
+    ['{닉}님? 또 왔군. 나쁘지 않은 안목이야.', '안녕, {닉}님. 내 방이 마음에 들기 시작한 모양이네.', '{닉}님은 처음보다 눈이 좋아졌어. 칭찬이야.', '흠, {닉}님이라면 잠깐 시간 내줄 수 있어.'],
+    ['안녕? 또 왔군. 역시 내 센스를 알아보는군.', '{닉}님, 오늘도 왔네. 내 방이 그렇게 좋아?', '역시 {닉}님은 달라. 이 정도면 나랑 통하는 편이야.', '{닉}님, 같이 있으면 왠지 잘 어울리지. 내가 그렇게 말하는 거야.'],
+    ['{닉}님, 요즘 내 방에 자주 오잖아. ...좋아, 인정할게.', '{닉}님은 내 기준에서 꾀 높은 점수야. 아주 높아.', '{닉}님 없으면 방이 좀 밋밋해. 이건 비밀인데.', '내가 이렇게까지 기대하는 손님은 {닉}님밖에 없어.'],
+    ['{닉}, 넌 내가 인정한 유일한 단골이야. 오늘도 최고지?', '{닉}, 내 센스는 못 따라와도 돼. 내가 다 보여줄 테니까.', '{닉}야, 너는 내 방의 주인이야. 나 포함해서.', '이 정도 친밀이면... 뭐, 평생 단골 계약이다. 자, 서명해.']
+  ],
+  house: [
+    ['안녕하세요!! 누구세요?! 일단 반가워요!!', '우와 방문자다!! 어서 와요, 어서!!', '안녕하세요! 저 집이에요! 하우스! 헷갈리시죠? 하하!', '처음 뵙네요!! 저 지금 신났어요!!'],
+    ['{닉}님 안녕하세요!! 또 오셨네요!!', '어! {닉}님!! 이름 외웠어요! 자, {닉}님!!', '{닉}님 왔어요!! 오늘은 안 넘어지기 대작전 중이에요!', '반가워요 {닉}님! 손 흔들었는데 보셨어요? 엄청 흔들었는데!'],
+    ['안녕!! 또 왔구나!! 신난다!!', '{닉}님! 왔어요?! 오늘은 뭐 할까요?! 저 다 좋아요!!', '하하, {닉}님 오니까 방이 반짝거려요!!', '{닉}님!! 저 아까 {닉}님 생각하다가 넘어졌어요! 재미있었어요!'],
+    ['{닉}님 좋아요!! 진짜 진짜 많이요!!', '{닉}님 오늘도 왔네요... 저 기다렸어요! 안 기다린 척했는데!', '{닉}님! 저 요즘 {닉}님 생각만 해요! 밥 먹을 때도요!!', '{닉}님은 제 제일 친한 사람이에요! 세상에서요!'],
+    ['{닉}님 최고!! 오늘도 보고 싶어서 백 번 뛰었어!!', '{닉}님!! 저 {닉}님 위해서라면 하루에 만 번도 뛸 수 있어요!!', '{닉}님, 우리 영원히 같이 해요!! 저 벌써 계획 다 짰어요!!', '{닉}님 없으면 저 집이 아니라 그냥 방이에요!! 진짜예요!']
+  ]
+};
+function bondLine(){
+  var pack = BOND_LINES[S.char] || BOND_LINES.aka;
+  var arr = pack[bondTierIdx(bondOf(S.char))] || pack[0];
+  var nick = (S.nick || '회원');
+  return arr[Math.floor(Math.random() * arr.length)].replace(/\{닉\}/g, nick);
+}
+
+function renderStatus(bondUp){
   var ch = CHARS.filter(function(c){ return c.id === S.char; })[0] || CHARS[0];
   el('pname').textContent = ch.name;
   el('pen').textContent = ch.en;
@@ -2323,6 +2484,9 @@ function renderStatus(){
     el('nexttxt').innerHTML = '최고 등급 <b>QUEEN</b> 달성!';
   }
 
+  /* 캐릭터 호감도 — 고른 파트너의 레벨·게이지 */
+  renderBond(bondUp);
+
   /* 소품 수집 = 일반 소품 11종 기준. 산타모자(special)는 특별 보너스라
      소품함에만 표시하고 이 카운트·프로그레스에서는 제외한다. */
   var genItems = ITEMS.filter(function(it){ return !it.special; });
@@ -2335,7 +2499,9 @@ function renderStatus(){
   el('nick').textContent = S.nick;
   el('coupn').textContent = S.coupons.length;
   var attDays = (S.attended || []).filter(function(d){ return d >= ADVENT_FROM && d <= ADVENT_TO; }).length;
-  el('pulls').textContent = '출석 ' + attDays + ' / ' + ADVENT_DAYS;
+  el('pulls').textContent = (prePhase() === 'open')
+    ? ('사전 출석 ' + (S.preAtt || []).length + ' / ' + (PRE_TO - PRE_FROM + 1))
+    : ('출석 ' + attDays + ' / ' + ADVENT_DAYS);
 }
 
 /* ── 방 ── */
@@ -2524,30 +2690,57 @@ function renderCal(){
   for(var d = 1; d <= days; d++){
     var idx = first + d - 1, dow = idx % 7;
     var adv = (d >= ADVENT_FROM && d <= ADVENT_TO);
-    var done = att.indexOf(d) >= 0;
+    var isPre = (d >= PRE_FROM && d <= PRE_TO);
+    var done = adv && att.indexOf(d) >= 0;
+    var pdn = isPre && preDone(d);
     var cls = 'd';
     if(dow === 0) cls += ' sun';
     if(dow === 6) cls += ' sat';
     if(today === d) cls += ' today';
-    if(adv && !done){
+    if((adv || isPre) && !done && !pdn){
       var wn0 = claimKind(d);
       if(wn0 === 'past') cls += ' past';
       else if(wn0 === 'future') cls += ' future';
     }
     if(adv) cls += ' adv' + (done ? ' done' : '');
+    if(isPre) cls += ' pre' + (pdn ? ' done' : '');
     if(d === 25) cls += ' xmas';
     if(d === SANTA_DAY) cls += ' santa';
     var inner = d;
+    if(isPre) inner = d + '<span class="premini">❤</span>';
     if(d === 25) inner = d + '<span class="star">★</span>';
     if(d === SANTA_DAY) inner = d + '<span class="hatmini">' + hatMiniSVG() + '</span>';
     if(adv && done) inner += '<span class="stamp">★</span>';
+    if(isPre && pdn) inner += '<span class="stamp">❤</span>';
     if(adv) h += '<button type="button" class="' + cls + '" data-day="' + d + '" aria-label="12/' + d + (d === SANTA_DAY ? ' 이브 선물 산타모자' : ' 어드벤트 출석') + '">' + inner + '</button>';
+    else if(isPre) h += '<button type="button" class="' + cls + '" data-pre="' + d + '" aria-label="12/' + d + ' 사전 출석">' + inner + '</button>';
     else h += '<div class="' + cls + '">' + inner + '</div>';
   }
   var tail = (7 - ((first + days) % 7)) % 7;
   for(var t2 = 0; t2 < tail; t2++) h += '<div class="d out"></div>';
   h += '</div>';
   h += '<p class="calnote">🎄 <b>12/12~12/25</b> 어드벤트 · 그날이 되면 칸을 눌러 출석 도장을 찍어요!</p>';
+  h += '</div>';
+
+  /* 사전 출석 5칸 (12/7 ~ 12/11) — 12/12 어드벤트 전, 보상은 캐릭터 호감도뿐 */
+  var phase = prePhase();
+  h += '<div class="prewrap">';
+  h += '<div class="advhead">❤️ 사전 출석체크 <b>12/07 ~ 12/11</b><span>매일 호감도 +' + PRE_BOND + '</span></div>';
+  h += '<div class="pregrid">';
+  for(var pd = PRE_FROM; pd <= PRE_TO; pd++){
+    var pdn = preDone(pd);
+    var pwn = (!pdn) ? claimKind(pd) : '';
+    h += '<button type="button" class="advc prec' + (pdn ? ' done' : '') + (pwn ? ' ' + pwn : '') + '" data-pre="' + pd + '" aria-label="12/' + pd + ' 사전 출석">' +
+         '<i class="box">' + (pdn ? '❤' : '♡') + '</i><b>' + pd + '</b><span>' + PRE_DOW[pd] + '</span>' +
+         (pdn ? '<em>출석</em>' : '') + '</button>';
+  }
+  h += '</div>';
+  if(phase === 'before'){
+    h += '<div class="advrw"><b>📅 12/7(월) 오픈</b><span>이번 주 월요일부터</span><i>매일 호감도 +' + PRE_BOND + '</i></div>';
+  }else{
+    h += '<div class="advrw"><b>❤️ 캐릭터 호감도</b><span>출석하면</span><i>하루 1회 +' + PRE_BOND + '</i></div>';
+  }
+  h += '<p class="advnote">12/7(월)~12/11(금)은 소품·쿠폰 없이 <b>캐릭터 호감도</b>만 올라요. 12/12(토)부터 크리스마스 어드벤트가 시작돼요.</p>';
   h += '</div>';
 
   /* 어드벤트 14칸 (12/12 ~ 12/25) */
@@ -2571,8 +2764,9 @@ function renderCal(){
   h += '<div class="advrw"><b>🎟 마지막 날 쿠폰</b><span>12/25 출석하면</span>' +
        '<i>10% 쿠폰 60%</i><i>20% 쿠폰 30%</i><i>30% 쿠폰 10%</i></div>';
   h += '<p class="advnote">12/12~12/23은 매일 <b>소품 1개</b>, <b>12/24</b>는 이브 선물 <b>산타모자</b>, 마지막 날 <b>12/25</b>에는 <b>10~30% 세일 쿠폰</b>을 확률로 쿠폰함에 드려요!</p>';
+  h += '<p class="advnote">출석할 때마다 캐릭터 <b>호감도 +' + ADVENT_BOND + '</b>도 같이 올라요.</p>';
   h += '<p class="advnote">출석 보상은 <b>그날 당일에만</b> 받을 수 있어요. 지난 날은 기간이 끝나고, 아직 오지 않은 날은 그날이 되어야 받아져요.</p>';
-  h += '<p class="advnote">테스트: 아래 <b>테스트 기준일</b>을 바꾸거나 주소에 <b>?date=2026-12-15</b>처럼 날짜를 넣으면 지난 날·당일·안 온 날을 바로 확인할 수 있어요.</p>';
+  h += '<p class="advnote">테스트: 아래 <b>테스트 기준일</b>을 바꾸거나 주소에 <b>?date=2026-12-15</b>처럼 날짜를 넣으면 지난 날·당일·안 온 날을 바로 확인할 수 있어요. 호감도는 <b>?aff=50</b>이나 아래 <b>❤+10 / ❤-10</b>으로 구간별 말투를 확인해요.</p>';
   h += '<div class="tdrow"><span>테스트 기준일</span>' +
        '<button type="button" data-td="-1" aria-label="하루 앞">◀</button>' +
        '<b>' + ymdText(TODAY) + '</b>' +
@@ -2581,6 +2775,46 @@ function renderCal(){
   h += '</div>';
   h += '<div class="advres' + (LAST_ADVENT ? ' show' : '') + '" id="advres">' + LAST_ADVENT + '</div>';
   box.innerHTML = h;
+}
+function attendPre(d){
+  if(!S.preAtt) S.preAtt = [];
+  if(preDone(d)){
+    Sound.sfx('err');
+    LAST_ADVENT = '<b>12/' + d + ' 이미 출석했어요 ❤️</b><span>이날 호감도는 이미 받았어요. 지금 ' + bondTier(bondOf(S.char)).name + ' ' + bondOf(S.char) + '%</span>';
+    renderCal();
+    toast('12/' + d + ' 이미 출석했어요');
+    return;
+  }
+  var kind = claimKind(d);
+  if(kind !== 'today'){
+    Sound.sfx('err');
+    var msg = (kind === 'past') ? '지난 날이에요' : '아직 오픈 전이에요';
+    var sub = (kind === 'past')
+      ? '사전 출석은 그날 당일에만 할 수 있어서 지난 날은 받을 수 없어요.'
+      : ((prePhase() === 'before')
+          ? '12/7(월)부터 출석체크가 열려요. 그날 다시 눌러 주세요.'
+          : ('12/' + d + '이 되면 출석할 수 있어요. 그날 다시 눌러 주세요.'));
+    LAST_ADVENT = '<b>12/' + d + ' ' + msg + '</b><span>' + sub + '</span>';
+    renderCal();
+    toast('12/' + d + ' ' + msg);
+    say('12/' + d + ' ' + msg);
+    return;
+  }
+  S.preAtt.push(d);
+  var up = bondAdd(PRE_BOND);
+  saveState();
+  renderStatus(up);
+  renderCheckin();
+  LAST_ADVENT = '<b>12/' + d + ' 사전 출석 완료! ❤️</b>' +
+    '<span>🎁 소품·쿠폰 없이 캐릭터 호감도만 +' + up.add + ' · ' + up.tierAfter.name + ' ' + up.after + '%</span>' +
+    (up.up ? '<span>✨ 호감도 ' + up.after + '% · <b style="display:inline">' + up.tierAfter.name + '</b> 단계가 됐어요! 말퐁선 말투가 달라졌어요</span>' : '');
+  renderCal();
+  Sound.unlock();
+  Sound.sfx('win');
+  floatHearts(charX + 14, 130);
+  toast('❤️ 출석 완료 · 호감도 +' + up.add);
+  sayBubble(bondLine(), 2400);
+  say('12/' + d + ' 출석 · ' + bondTier(up.after).name + ' ' + up.after + '%');
 }
 function attendDay(d){
   if(!S.attended) S.attended = [];
@@ -2611,6 +2845,7 @@ function attendDay(d){
   }
   S.attended.push(d);
   S.aff = Math.min(100, S.aff + 3);
+  var bondUp = bondAdd(ADVENT_BOND);
   var locked = ITEMS.filter(function(it){ return !S.items[it.id] && (it.kind !== 'char' || it.id === 'lens'); });
   var gotItem = null, gotCoupon = null;
   var isSanta = (d === SANTA_DAY);
@@ -2637,18 +2872,20 @@ function attendDay(d){
     gotCoupon = cc.label + ' · ' + ccode;
   }
   saveState();
-  renderStatus();
+  renderStatus(bondUp);
   renderRoomItems();
   if(gotItem && gotItem.kind === 'char') setCharacter();
   LAST_ADVENT = (isSanta
       ? '<b>12/24 이브 선물 도착! 🎄</b><span>🎅 산타모자 — 메리 크리스마스! 캐릭터가 바로 쓰고 있어요.</span>'
       : '<b>12/' + d + ' 출석 완료! 🎄</b>' +
         (gotItem ? '<span>🎁 ' + gotItem.name + ' 획득 · ' + (gotItem.desc || '') + '</span>' : '<span>🎄 꾸미기 소품은 다 모았어요!</span>')) +
+    '<span>❤️ 캐릭터 호감도 +' + bondUp.add + ' · ' + bondUp.tierAfter.name + ' ' + bondUp.after + '%</span>' +
     (gotCoupon ? '<span class="rwrow"><span class="tki">' + ticketSVG(18) + '</span><span><b style="display:inline">마지막 날 쿠폰!</b> ' + gotCoupon + '을 쿠폰함에 담았어요</span></span>' : '');
   renderCal();
   Sound.unlock();
   Sound.sfx('win');
-  toast(isSanta ? '🎄 12/24 이브 선물 · 산타모자!' : ('12/' + d + ' 출석! ' + (gotCoupon ? '쿠폰 당첨 🎟' : (gotItem ? gotItem.name : '소품'))));
+  toast(isSanta ? '🎄 12/24 이브 선물 · 산타모자!' : ('12/' + d + ' 출석! ' + (gotCoupon ? '쿠폰 당첨 🎟' : (gotItem ? gotItem.name : '소품')) + ' · 호감도 +' + ADVENT_BOND));
+  sayBubble(bondLine(), 2100);
   say(isSanta ? '12월 24일 이브 선물 산타모자 도착' : ('12월 ' + d + '일 출석 완료'));
 }
 function openCal(){
@@ -2666,12 +2903,37 @@ function openCal(){
         return;
       }
       var cell = (t && t.closest) ? t.closest('[data-day]') : null;
-      if(cell) attendDay(parseInt(cell.getAttribute('data-day'), 10));
+      if(cell){ attendDay(parseInt(cell.getAttribute('data-day'), 10)); return; }
+      var pcell = (t && t.closest) ? t.closest('[data-pre]') : null;
+      if(pcell) attendPre(parseInt(pcell.getAttribute('data-pre'), 10));
     });
   }
   openSheet('sh-cal');
   Sound.sfx('pop');
-  say('12월 달력 · 어드벤트 출석');
+  say('12월 달력 · 사전 출석·어드벤트 출석');
+}
+
+/* ── 메인 출석 버튼 — 12/7 전엔 오픈 예정, 12/7~11엔 오늘 출석, 12/12~ 달력 ── */
+function renderCheckin(){
+  var phase = prePhase();
+  var big = el('ckbig'), small = el('cksmall'), top = el('adventtop');
+  var chName = (CHARS.filter(function(c){ return c.id === S.char; })[0] || CHARS[0]).name;
+  if(phase === 'before'){
+    if(big) big.textContent = '📅 12/7(월) 출석체크 오픈 예정';
+    if(small) small.innerHTML = '이번 주 월요일부터 매일 출석하면 <b>캐릭터 호감도</b>가 올라요';
+    if(top) top.innerHTML = '❤️ 사전 출석 <b>12/7~11</b>';
+  }else if(phase === 'open'){
+    var done = preDone(TODAY.d);
+    if(big) big.textContent = done ? '✅ 오늘 출석 완료!' : '❤️ 오늘 출석체크';
+    if(small) small.innerHTML = done
+      ? ('내일 또 출석하면 ' + chName + ' 호감도가 더 쌓여요 · 달력 보기')
+      : ('12/7~12/11 · 하루 1회 출석하면 <b>호감도 +' + PRE_BOND + '</b>');
+    if(top) top.innerHTML = '❤️ 사전 출석 <b>12/7~11</b>';
+  }else{
+    if(big) big.textContent = '📅 크리스마스 출석체크';
+    if(small) small.innerHTML = '12/12 ~ 12/25 · 매일 소품 + 12/24 산타모자 + 12/25 10~30% 쿠폰';
+    if(top) top.innerHTML = '🎄 어드벤트 출석 <b>12/12~25</b>';
+  }
 }
 
 
@@ -2709,12 +2971,6 @@ function startWalk(){
   requestAnimationFrame(frame);
 }
 
-var LINES = {
-  aka: ['안녕! 오늘 코디 골라줄까?', '트리 꾸며줘!', '지연 님 오늘도 예뻐!', '뽑기 한 번 가볼까?', '하트 눌러줘~'],
-  eve: ['창밖에 눈 온다!', '트리 꾸며줘!', '오늘 뭐 입을 거야?', '같이 놀자~', '따뜻하게 입어!'],
-  bossa: ['히히, 간식 어디 있어?', '트리 꾸며줘!', '새 쿠폰 봤어?', '한 장만 더 뽑자!', '배고파…'],
-  house: ['집이 제일 좋아~', '트리 꾸며줘!', '촛불 켤까?', '오늘 손님 올까?', '메리 크리스마스!']
-};
 var bubbleTimer = null;
 function sayBubble(text, hold){
   var b = el('bubble');
@@ -2736,17 +2992,12 @@ function sayBubble(text, hold){
   bubbleTimer = setTimeout(function(){ b.classList.remove('on'); }, hold || 2600);
 }
 function startBubbles(){
+  /* 현재 파트너·현재 호감도 구간의 멘트가 일정 시간마다 말풍선에 뜬다 */
   setInterval(function(){
     if(document.hidden) return;
-    if(Math.random() < 0.5){
-      var arr = LINES[S.char] || LINES.aka;
-      sayBubble(arr[Math.floor(Math.random() * arr.length)]);
-    }
+    if(Math.random() < 0.6) sayBubble(bondLine());
   }, 9000);
-  setTimeout(function(){
-    var arr = LINES[S.char] || LINES.aka;
-    sayBubble(arr[0], 3200);
-  }, 1400);
+  setTimeout(function(){ sayBubble(bondLine(), 3200); }, 1400);
 }
 
 var petting = false;
@@ -2758,10 +3009,11 @@ function pet(){
   Sound.sfx('pet');
   floatHearts(charX + 14, 130);
   S.aff = Math.min(100, S.aff + 2);
+  var bondUp = bondAdd(2);
   saveState();
-  renderStatus();
-  sayBubble(['히히~ 좋아!', '한 번 더!', '지연 님이 최고야!', '♥♥♥'][Math.floor(Math.random() * 4)], 1700);
-  say('쓰다듬기! 애정도 ' + S.aff);
+  renderStatus(bondUp);
+  sayBubble(bondLine(), 1700);
+  say('쓰다듬기! 애정도 ' + S.aff + ' · 호감도 ' + bondUp.tierAfter.name + ' ' + bondUp.after + '%');
 }
 function floatHearts(x, y){
   for(var i = 0; i < 4; i++){
@@ -3369,13 +3621,27 @@ function switchChar(dir){
   setCharacter();
   renderStatus();
   Sound.sfx('tap');
-  sayBubble(CHARS[i].name + ' 파트너!', 1700);
-  say(CHARS[i].name + ' 파트너로 변경');
+  sayBubble(bondLine(), 1900);
+  say(CHARS[i].name + ' 파트너로 변경 · 호감도 ' + bondTier(bondOf(S.char)).name + ' ' + bondOf(S.char) + '%');
 }
 el('prevchar').addEventListener('click', function(){ switchChar(-1); });
 el('nextchar').addEventListener('click', function(){ switchChar(1); });
 
-el('gachabtn').addEventListener('click', function(){ openCal(); });
+el('gachabtn').addEventListener('click', function(){
+  /* 12/7~12/11 사전 기간엔 메인 버튼이 곷장 오늘 출석체크 */
+  if(prePhase() === 'open'){
+    if(preDone(TODAY.d)){
+      Sound.sfx('err');
+      toast('오늘은 이미 출석했어요 · 내일 또 만나요');
+      sayBubble('오늘은 이미 출석했어! 내일 또 와~', 1800);
+      return;
+    }
+    attendPre(TODAY.d);
+    return;
+  }
+  openCal();
+  if(prePhase() === 'before') toast('12/7(월)부터 출석체크가 열려요');
+});
 el('adventtop').addEventListener('click', function(){ openCal(); });
 el('again').addEventListener('click', function(){ openCal(); });
 
@@ -3394,6 +3660,7 @@ function tdSet(t, sync){
   LAST_ADVENT = '';
   renderCal();
   renderStatus();
+  renderCheckin();
 }
 function tdShift(n){
   var u = new Date(dayStamp(TODAY.y, TODAY.m, TODAY.d) + n * 86400000);
@@ -3411,9 +3678,28 @@ function tdReal(){
   LAST_ADVENT = '';
   renderCal();
   renderStatus();
+  renderCheckin();
   toast('실제 오늘 ' + ymdText(TODAY));
 }
 el('tdreal').addEventListener('click', function(){ tdReal(); });
+/* 말풍선 새로고침 — 현재 파트너·호감도 구간 멘트를 하나 보여준다 */
+if(el('talkbtn')) el('talkbtn').addEventListener('click', function(){
+  Sound.unlock(); Sound.sfx('pop');
+  sayBubble(bondLine(), 2600);
+  say('말풍선 · ' + bondTier(bondOf(S.char)).name + ' ' + bondOf(S.char) + '%');
+});
+/* 테스트용 호감도 ±10 */
+if(el('bondup')) el('bondup').addEventListener('click', function(){
+  var up = bondAdd(10);
+  saveState(); renderStatus(up); sayBubble(bondLine(), 1800);
+  toast('테스트 · 호감도 ' + up.after + '% (' + up.tierAfter.name + ')');
+});
+if(el('bonddown')) el('bonddown').addEventListener('click', function(){
+  if(!S.bond) S.bond = {};
+  S.bond[S.char] = Math.max(0, bondOf(S.char) - 10);
+  saveState(); renderStatus(); sayBubble(bondLine(), 1800);
+  toast('테스트 · 호감도 ' + bondOf(S.char) + '% (' + bondTier(bondOf(S.char)).name + ')');
+});
 tdRender();
 el('ragain').addEventListener('click', function(){ runGacha(); });
 el('rclose').addEventListener('click', function(){ closeSheet(el('sh-gacha')); });
@@ -3507,6 +3793,7 @@ el('resetok').addEventListener('click', function(){
   S = JSON.parse(JSON.stringify(DEFAULT_STATE));
   saveState();
   renderStatus();
+  renderCheckin();
   renderRoomItems();
   renderInv();
   closeSheet(el('sh-reset'));
@@ -3563,11 +3850,12 @@ el('mute').addEventListener('click', function(){
   say(Sound.muted() ? '소리 끔' : '소리 켬');
 });
 
-var toastTimer = null;
+var toastTimer = null, lastToastAt = 0;
 function toast(msg){
   var t = el('toast');
   t.textContent = msg;
   t.classList.add('on');
+  lastToastAt = Date.now();
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 1700);
 }
@@ -3592,16 +3880,24 @@ function giftBoxArt(){
   return s;
 }
 function boot(){
+  /* 테스트용 ?aff=0~100 — 현재 파트너 호감도를 바로 맞춰 구간별 말투를 확인 */
+  var m = /[?&]aff=(\d+)/.exec(location.search);
+  if(m){
+    if(!S.bond) S.bond = {};
+    S.bond[S.char] = Math.max(0, Math.min(BOND_MAX, parseInt(m[1], 10)));
+    saveState();
+  }
   buildRoom();
   fillTicketIcons();
   fetchWeather();
   renderStatus();
+  renderCheckin();
   renderMute();
   startBubbles();
   el('giftsvg').innerHTML = giftBoxArt();
   if(LINKED) toast('웰컴 가챠에서 온 파트너·쿠폰을 불러왔어요');
   else if(!S.charChosen){
-    setTimeout(function(){ toast('🎲 뽑기 버튼으로 내 캐릭터를 정해보세요'); }, 1600);
+    setTimeout(function(){ if(Date.now() - lastToastAt > 1200) toast('🎲 뽑기 버튼으로 내 캐릭터를 정해보세요'); }, 1600);
   }
   var once = function(){
     Sound.unlock();
