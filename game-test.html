@@ -987,7 +987,7 @@ function onCard(btn){
         b.setAttribute('aria-label', '카드 · ' + labelOf(b.dataset.key) + ' · 짝 맞춤');
         state.open = [];
         state.lock = false;
-        speak(labelOf(a.dataset.key) + ' 짝을 맞췄어요. ' + state.matched + '쌍 중 ' + state.matched + '쌍 완료.');
+        speak(labelOf(a.dataset.key) + ' 짝을 맞췄어요. ' + TOTAL_PAIRS + '쌍 중 ' + state.matched + '쌍 완료.');
         if(state.matched === TOTAL_PAIRS) setTimeout(win, 520);
       }, 340);
     }else{
