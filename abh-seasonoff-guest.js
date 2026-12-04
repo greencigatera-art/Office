@@ -29,6 +29,20 @@
     return LOGIN_PATH + "?returnUrl=" + encodeURIComponent(back);
   }
 
+  function won(text) {
+    var m = /([\d,]+)\s*원/.exec(text || "");
+    return m ? parseInt(m[1].replace(/,/g, ""), 10) : 0;
+  }
+
+  /* 화면에 내려온 실제 결제가(ec-data-price)가 판매가보다 낮으면
+     이미 회원 할인이 적용된 화면이다 → 안내를 붙이지 않는다. */
+  function alreadyDiscounted(container, orgText) {
+    var eff = parseInt(container.getAttribute("ec-data-price"), 10);
+    var org = won(orgText);
+    if (!eff || !org) return false;
+    return eff < org;
+  }
+
   /* ---- 1) 'BLACK FRIDAY' → 'SEASON OFF' (모든 사용자, 가격 표시 자리만) ---- */
   function fixLabel(scope) {
     var nodes = (scope || document).querySelectorAll("#span_product_price_sale span, .spec span");
@@ -52,6 +66,7 @@
       if (li.querySelector("." + TAG_CLASS)) continue;
       var desc = li.querySelector(".description") || li.querySelector(".prdList__item > .description") || li;
       var spec = desc.querySelector("ul.spec") || desc.querySelector(".spec");
+      if (spec && alreadyDiscounted(desc, spec.textContent)) continue;
       var tag = document.createElement("span");
       tag.className = TAG_CLASS;
       tag.innerHTML = "\uD83D\uDD12 로그인 시 30% 세일가";
@@ -86,6 +101,11 @@
     if (!sale || !/\d/.test(sale.textContent)) return;
     var subSold = detail.querySelector(".action_button .sub_sold");
     if (subSold && subSold.offsetParent !== null && window.getComputedStyle(subSold).display !== "none") return;
+
+    // 회원에게는 서버가 이미 세일가를 적용해 내려준다 → 안내를 붙이지 않는다
+    var info = document.getElementById("ec-product-price-info");
+    var orgEl = document.getElementById("span_product_price_text");
+    if (info && orgEl && alreadyDiscounted(info, orgEl.textContent)) return;
 
     var box = document.createElement("div");
     box.id = "abh-so-notice";
