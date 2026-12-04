@@ -539,10 +539,6 @@
     window.addEventListener('mousemove', function(e){ gMove(e.clientX, e.clientY, e); });
     window.addEventListener('mouseup', gEnd);
   }
-  /* 잡힌 뒤에만 스크롤 기본 동작을 막는다(롱프레스 전에는 손대지 않음) */
-  document.addEventListener('touchmove', function(e){
-    if(PH === 'drag' && e.cancelable) e.preventDefault();
-  }, {passive:false});
   rig.addEventListener('contextmenu', function(e){ e.preventDefault(); });
   window.addEventListener('resize', function(){ size(); clampPos(); place(); });
 
