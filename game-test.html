@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FFF7E6">
+<title>아카보사하우스 · 카드 짝맞추기</title>
+<link rel="icon" href="favicon.png">
+<style>
+  @font-face{
+    font-family:'ShopPixel';
+    src:url('fonts/ThinDungGeunMo.woff') format('woff');
+    font-weight:400; font-style:normal; font-display:swap;
+  }
+  :root{
+    --sat:env(safe-area-inset-top, 0px);
+    --sab:env(safe-area-inset-bottom, 0px);
+    --ink:#2C4A2E;
+    --ink2:#1F5E52;
+    --hot:#FF4D9A;
+    --hot-dk:#C30C63;
+    --pink:#F9D6E0;
+    --pink-m:#FFC3D8;
+    --pink-l:#FFEAF1;
+    --mint:#9AEFD6;
+    --mint-dk:#42B896;
+    --mint-l:#EFFDF8;
+    --wall:#E9FBF5;
+    --cream:#FFF7E6;
+    --gold:#FFD34E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{-webkit-text-size-adjust:100%;}
+  html,body{height:100%;}
+  body{
+    font-family:'ShopPixel',monospace;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 1px 1px, rgba(66,184,150,.16) 1px, transparent 1.6px) 0 0/14px 14px,
+      #FFFFFF;
+    -webkit-user-select:none; user-select:none;
+    -webkit-tap-highlight-color:transparent;
+    overflow:hidden;
+  }
+  button{font-family:inherit; color:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; border:0; background:none;}
+
+  /* ── 앱 프레임 ───────────────────────────────────────────── */
+  .app{
+    position:relative;
+    width:100%; max-width:430px;
+    height:100vh; height:100dvh;
+    margin:0 auto;
+    padding:calc(14px + var(--sat)) 10px calc(14px + var(--sab));
+    display:flex; flex-direction:column; justify-content:center; gap:11px;
+  }
+
+  /* ── 상단 HUD ────────────────────────────────────────────── */
+  .hud{flex:none; display:flex; flex-direction:column; gap:7px;}
+  .brand{
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    font-size:10px; letter-spacing:1.5px; color:var(--ink2); line-height:1;
+  }
+  .brand .bt{color:var(--hot-dk); letter-spacing:1.2px;}
+  .brand .seam{flex:1; height:0; border-top:1px dotted rgba(44,74,46,.35); max-width:40px;}
+  .brand svg{width:12px; height:12px; display:block;}
+
+  .statbar{
+    display:flex; align-items:stretch; gap:6px;
+    border:2px solid var(--ink);
+    background:var(--cream);
+    box-shadow:3px 3px 0 rgba(44,74,46,.16);
+    padding:5px 6px;
+  }
+  .stat{
+    flex:1; min-width:0;
+    display:flex; flex-direction:column; gap:2px; align-items:flex-start;
+    padding:1px 2px 0;
+  }
+  .stat .lab{font-size:8px; letter-spacing:1.2px; color:var(--mint-dk); line-height:1;}
+  .stat b{font-weight:400; font-size:15px; letter-spacing:.5px; line-height:1; color:var(--ink); white-space:nowrap;}
+  .stat.pairs b{color:var(--hot-dk);}
+  .stat + .stat{border-left:1px dotted rgba(44,74,46,.32); padding-left:8px;}
+  .rebtn{
+    flex:none; align-self:center;
+    font-size:10px; letter-spacing:.6px; line-height:1;
+    padding:8px 8px 7px;
+    background:var(--hot); color:#FFF0F6;
+    border:2px solid var(--hot-dk);
+    box-shadow:2px 2px 0 rgba(195,12,99,.28);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .rebtn:active{transform:translate(2px,2px); box-shadow:0 0 0 rgba(195,12,99,.28);}
+
+  /* ── 보드 ────────────────────────────────────────────────── */
+  .stage{flex:1; position:relative; display:flex; flex-direction:column; justify-content:center; gap:13px; min-height:0;}
+  .boardframe{
+    position:relative;
+    border:2px solid var(--ink);
+    background:
+      linear-gradient(0deg, rgba(154,239,214,.16), rgba(154,239,214,.16)),
+      var(--cream);
+    box-shadow:4px 4px 0 rgba(44,74,46,.16);
+    padding:9px 9px 10px;
+  }
+  .board{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:9px;
+  }
+  .card{
+    position:relative;
+    aspect-ratio:1 / 1.45;
+    perspective:900px;
+    display:block; width:100%;
+    background:transparent;
+    outline-offset:3px;
+    animation:deal .34s cubic-bezier(.2,.8,.3,1.1) backwards;
+  }
+  @keyframes deal{from{opacity:0; transform:translateY(9px) scale(.94);} to{opacity:1; transform:none;}}
+  .ci{
+    position:absolute; inset:0;
+    transform-style:preserve-3d;
+    transition:transform .36s cubic-bezier(.2,.72,.3,1.06);
+    will-change:transform;
+  }
+  .card.open .ci{transform:rotateY(180deg);}
+  .face{
+    position:absolute; inset:0;
+    -webkit-backface-visibility:hidden; backface-visibility:hidden;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    border:2px solid var(--ink);
+    overflow:hidden;
+  }
+  /* 뒷면 — 민트 체크 + 별 */
+  .face.back{
+    background-color:var(--mint);
+    background-image:
+      linear-gradient(45deg, rgba(255,255,255,.55) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.55) 75%),
+      linear-gradient(45deg, rgba(255,255,255,.55) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.55) 75%);
+    background-size:14px 14px;
+    background-position:0 0, 7px 7px;
+    box-shadow:inset 0 0 0 3px var(--mint-l), inset 0 0 0 5px var(--hot);
+  }
+  .face.back .bstar{
+    width:46%; max-width:52px; aspect-ratio:1; display:block;
+    filter:drop-shadow(1.5px 1.5px 0 rgba(195,12,99,.35));
+  }
+  .face.back .bline{
+    position:absolute; left:8px; right:8px; bottom:7px;
+    display:flex; align-items:center; justify-content:space-between;
+    font-size:7px; letter-spacing:1.1px; color:#1E7A63; opacity:.9;
+  }
+  .card:not(.open):not(.matched):active .ci{transform:scale(.965);}
+  .card.matched .ci{transform:rotateY(180deg);}
+  .card.matched .face.front{box-shadow:inset 0 0 0 3px var(--gold), inset 0 0 0 6px #FFF6C0;}
+
+  /* 앞면 */
+  .face.front{transform:rotateY(180deg); background:var(--cream);}
+  .face.front .art{
+    width:84%; aspect-ratio:1;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--mint-l);
+    box-shadow:0 0 0 1px rgba(44,74,46,.16);
+  }
+  .face.front .art svg{width:90%; height:90%; display:block; shape-rendering:crispEdges;}
+  .face.front .nm{
+    margin-top:6px; font-size:9.5px; letter-spacing:.5px; line-height:1;
+    color:var(--ink); text-align:center;
+  }
+  .face.front .nm i{font-style:normal; font-size:7px; letter-spacing:1px; color:var(--mint-dk); margin-left:3px;}
+  .card[data-key="aka"]   .face.front{background:#FFF6FA;}
+  .card[data-key="eve"]   .face.front{background:#F2FFFA;}
+  .card[data-key="bossa"] .face.front{background:#FBF6FF;}
+  .card[data-key="house"] .face.front{background:#FFF4F8;}
+  .card[data-key="teddy"] .face.front{background:#FFF9F0;}
+  .card[data-key="ribbon"] .face.front{background:#FFFFFF;}
+
+  /* 맞춤 반짝 */
+  .spark{position:absolute; inset:0; pointer-events:none; z-index:3;}
+  .spark i{
+    position:absolute; width:6px; height:6px; background:var(--gold);
+    box-shadow:0 0 0 1px rgba(195,12,99,.35);
+    animation:sp .55s ease-out forwards;
+  }
+  @keyframes sp{
+    0%{transform:translate(0,0) scale(.4); opacity:1;}
+    100%{transform:translate(var(--dx), var(--dy)) scale(1); opacity:0;}
+  }
+  .card.wrong .ci{animation:shake .3s ease;}
+  @keyframes shake{
+    0%,100%{transform:rotateY(180deg) translateX(0);}
+    30%{transform:rotateY(180deg) translateX(-3px);}
+    65%{transform:rotateY(180deg) translateX(3px);}
+  }
+
+  .hint{
+    flex:none; text-align:center;
+    font-size:9px; line-height:1.5; letter-spacing:.2px; color:var(--ink2);
+    word-break:keep-all; padding:0 6px;
+  }
+  .hint b{font-weight:400; color:var(--hot-dk);}
+  .footline{
+    flex:none; display:flex; align-items:center; gap:6px; justify-content:center;
+    font-size:7.5px; letter-spacing:1.3px; color:var(--mint-dk);
+  }
+  .footline .seam{width:18px; height:0; border-top:1px dotted rgba(66,184,150,.65);}
+
+  /* ── 클리어 모달 ─────────────────────────────────────────── */
+  .modal{
+    position:fixed; inset:0; z-index:40;
+    display:flex; align-items:center; justify-content:center;
+    padding:calc(12px + var(--sat)) 12px calc(12px + var(--sab));
+    background:rgba(20,42,30,.42);
+    -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px);
+  }
+  .modal[hidden]{display:none;}
+  .sheet{
+    position:relative; z-index:1;
+    width:100%; max-width:360px; max-height:100%;
+    overflow:auto; -webkit-overflow-scrolling:touch;
+    background:var(--cream);
+    border:3px solid var(--ink);
+    box-shadow:0 0 0 3px var(--cream), 0 0 0 5px var(--ink), 6px 6px 0 rgba(20,42,30,.25);
+    padding:16px 14px 14px;
+    animation:pop .34s cubic-bezier(.2,.8,.3,1.2);
+  }
+  @keyframes pop{0%{transform:translateY(14px) scale(.94); opacity:0;} 100%{transform:none; opacity:1;}}
+  .sheet::before{
+    content:""; position:absolute; left:0; right:0; top:0; height:6px;
+    background:repeating-linear-gradient(90deg, var(--hot) 0 8px, var(--mint) 8px 16px, var(--gold) 16px 24px);
+    opacity:.95;
+  }
+  .sheet h2{
+    margin-top:4px; text-align:center;
+    font-size:21px; font-weight:400; letter-spacing:1px; line-height:1.25;
+    color:var(--hot-dk);
+  }
+  .sheet .sub{
+    margin-top:6px; text-align:center;
+    font-size:10px; letter-spacing:.4px; color:var(--ink2);
+  }
+  .sheet .sub b{font-weight:400; color:var(--ink);}
+  .tstamp{
+    margin:9px auto 0; width:max-content;
+    display:flex; align-items:center; gap:6px;
+    font-size:9px; letter-spacing:.8px; color:#FFF0F6;
+    background:var(--hot); border:1px solid var(--hot-dk);
+    padding:4px 8px 3px;
+  }
+  .sec-lab{
+    display:flex; align-items:center; gap:6px;
+    margin:14px 0 6px; font-size:9px; letter-spacing:1.1px; color:var(--ink2);
+  }
+  .sec-lab .seam{flex:1; height:0; border-top:1px dotted rgba(44,74,46,.35);}
+
+  /* 오늘의 보물 상품 카드 */
+  .tcard{
+    display:flex; gap:10px; align-items:stretch;
+    border:2px solid var(--ink); background:#FFFFFF;
+    padding:8px; box-shadow:3px 3px 0 rgba(44,74,46,.14);
+  }
+  .tthumb{
+    flex:none; width:92px; aspect-ratio:1;
+    display:flex; align-items:center; justify-content:center;
+    background:
+      linear-gradient(45deg, rgba(154,239,214,.35) 25%, transparent 25%, transparent 75%, rgba(154,239,214,.35) 75%) 0 0/12px 12px,
+      linear-gradient(45deg, rgba(154,239,214,.35) 25%, transparent 25%, transparent 75%, rgba(154,239,214,.35) 75%) 6px 6px/12px 12px,
+      var(--mint-l);
+    border:1px solid var(--ink);
+    overflow:hidden;
+  }
+  .tthumb svg{width:90%; height:90%; display:block; shape-rendering:crispEdges;}
+  .tinfo{flex:1; min-width:0; display:flex; flex-direction:column; gap:3px;}
+  .tinfo .tk{font-size:8px; letter-spacing:.9px; color:var(--mint-dk);}
+  .tinfo .tn{font-size:12.5px; letter-spacing:-.1px; line-height:1.3; color:var(--ink); word-break:keep-all;}
+  .tinfo .tnote{font-size:8.5px; letter-spacing:.2px; color:var(--ink2); opacity:.8; line-height:1.35;}
+  .prices{display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; margin-top:auto;}
+  .prices .old{font-size:10px; color:#8A9A88; text-decoration:line-through;}
+  .prices .pct{
+    font-size:9px; color:#FFF0F6; background:var(--hot);
+    border:1px solid var(--hot-dk); padding:2px 4px 1px; letter-spacing:.4px;
+  }
+  .prices .now{font-size:16px; color:var(--hot-dk); letter-spacing:.3px;}
+  .gobtn{
+    margin-top:5px; display:block; width:100%; text-align:center;
+    font-size:10px; letter-spacing:.5px; line-height:1;
+    padding:8px 4px 7px;
+    background:var(--ink); color:#F2FADF;
+    border:2px solid var(--ink); text-decoration:none;
+    box-shadow:2px 2px 0 rgba(44,74,46,.22);
+  }
+  .gobtn:active{transform:translate(2px,2px); box-shadow:none;}
+
+  /* 쿠폰 */
+  .coupon{
+    position:relative;
+    border:2px dashed var(--hot-dk); background:#FFF9FC;
+    padding:10px 11px 11px;
+  }
+  .cp-lab{font-size:8px; letter-spacing:1px; color:var(--hot-dk);}
+  .cp-code{
+    margin-top:4px; display:flex; align-items:center; justify-content:space-between; gap:8px;
+    font-size:17px; letter-spacing:1.4px; color:var(--ink);
+  }
+  .cp-code span{overflow-wrap:anywhere;}
+  .cp-note{margin-top:5px; font-size:8px; letter-spacing:.2px; color:var(--ink2); opacity:.8;}
+  .copybtn{
+    margin-top:8px; width:100%;
+    font-size:11px; letter-spacing:.6px; line-height:1;
+    padding:10px 6px 9px;
+    background:var(--hot); color:#FFF0F6;
+    border:2px solid var(--hot-dk);
+    box-shadow:2px 2px 0 rgba(195,12,99,.3);
+    transition:background .15s ease, transform .08s ease;
+  }
+  .copybtn:active{transform:translate(2px,2px); box-shadow:none;}
+  .copybtn.done{background:var(--mint-dk); border-color:#1E7A63; color:#F2FFFB;}
+
+  .againbtn{
+    margin-top:12px; width:100%;
+    font-size:12px; letter-spacing:.7px; line-height:1;
+    padding:12px 6px 11px;
+    background:var(--cream); color:var(--hot-dk);
+    border:2px solid var(--hot-dk);
+    box-shadow:3px 3px 0 rgba(44,74,46,.2);
+  }
+  .againbtn:active{transform:translate(2px,2px); box-shadow:none;}
+
+  /* 클리어 축하 반짝이 — 패널 뒤(딤 배경 위)로만 떨어진다 */
+  .confetti{position:absolute; inset:0; pointer-events:none; z-index:0; overflow:hidden;}
+  .confetti i{
+    position:absolute; top:-12px; width:7px; height:7px;
+    animation:fall linear forwards;
+  }
+  @keyframes fall{
+    0%{transform:translateY(0) rotate(0deg); opacity:1;}
+    100%{transform:translateY(105vh) rotate(320deg); opacity:.15;}
+  }
+
+  #live{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;}
+
+  @media (prefers-reduced-motion: reduce){
+    .ci{transition-duration:.001s;}
+    .card.wrong .ci{animation:none;}
+    .sheet{animation:none;}
+    .confetti i{display:none;}
+  }
+  @media (max-height:640px){
+    .board{gap:6px;}
+    .boardframe{padding:7px;}
+    .face.front .nm{margin-top:3px; font-size:8px;}
+    .hint{font-size:8px;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="hud">
+    <div class="brand">
+      <span class="seam"></span>
+      <svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><g fill="#FF4D9A"><rect x="5" y="0" width="1" height="3"/><rect x="4" y="1" width="3" height="1"/><rect x="0" y="4" width="11" height="1"/><rect x="1" y="5" width="9" height="1"/><rect x="2" y="6" width="7" height="1"/><rect x="3" y="7" width="5" height="1"/><rect x="2" y="8" width="1" height="2"/><rect x="8" y="8" width="1" height="2"/><rect x="4" y="8" width="3" height="1"/><rect x="5" y="9" width="1" height="1"/></g></svg>
+      <span>ARCHIVE BOSSA HOUSE</span>
+      <span class="bt">TREASURE MATCH</span>
+      <span class="seam"></span>
+    </div>
+
+    <div class="statbar">
+      <div class="stat"><span class="lab">TIME</span><b id="statTime">00:00</b></div>
+      <div class="stat pairs"><span class="lab">PAIRS</span><b id="statPairs">0/6</b></div>
+      <div class="stat"><span class="lab">TRIES</span><b id="statTries">0</b></div>
+      <button type="button" class="rebtn" id="btnRestart">다시 시작</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="boardframe">
+      <div class="board" id="board" role="group" aria-label="카드 짝맞추기 보드 · 12장"></div>
+    </div>
+    <p class="hint">
+      같은 그림 <b>2장</b>을 뒤집어 <b>6쌍</b>을 모두 맞추면<br>오늘의 보물이 열려요
+    </p>
+  </main>
+
+  <div class="footline" aria-hidden="true">
+    <span class="seam"></span>
+    <span>EST. ARCHIVE BOSSA HOUSE</span>
+    <span class="seam"></span>
+  </div>
+</div>
+
+<!-- ── 클리어 결과 ─────────────────────────────────────────── -->
+<div class="modal" id="modal" hidden>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <h2 id="winTitle">오늘의 보물 발견!</h2>
+    <p class="sub" id="winSub">6쌍을 모두 맞췄어요</p>
+    <div class="tstamp" id="winStamp">TIME 00:00 · TRIES 0</div>
+
+    <div class="sec-lab"><span>오늘의 지정 보물</span><span class="seam"></span><span>1 POINT</span></div>
+    <div class="tcard">
+      <div class="tthumb" id="tthumb" aria-hidden="true"></div>
+      <div class="tinfo">
+        <span class="tk" id="tkind">BOSSA PICK</span>
+        <span class="tn" id="tname">상품명</span>
+        <span class="tnote" id="tnote">상품 설명</span>
+        <div class="prices">
+          <span class="old" id="told">48,000원</span>
+          <span class="pct" id="tpct">50%</span>
+          <span class="now" id="tnow">24,000원</span>
+        </div>
+        <a class="gobtn" id="tlink" href="https://archivebossahouse.com/" target="_blank" rel="noopener">상품 보러가기</a>
+      </div>
+    </div>
+
+    <div class="sec-lab"><span>50% 할인 쿠폰</span><span class="seam"></span><span>1 USE</span></div>
+    <div class="coupon">
+      <div class="cp-lab" id="cpLab">특정 상품 50% 할인</div>
+      <div class="cp-code"><span id="cpCode">TREASURE50-TEST</span></div>
+      <div class="cp-note" id="cpNote">발급일로부터 30일 · 주문 시 코드 입력</div>
+      <button type="button" class="copybtn" id="btnCopy">쿠폰 코드 복사</button>
+    </div>
+
+    <button type="button" class="againbtn" id="btnAgain">한 번 더 하기</button>
+  </div>
+</div>
+
+<p id="live" aria-live="polite"></p>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   TREASURE_CONFIG — 클리어 보상 설정
+   나중에 실제 카페24 정가 상품·쿠폰으로 바꿀 때는 이 객체만 고치면 된다.
+   · product.priceOriginal / priceSale  : 숫자(원). 화면에는 자동으로 "48,000원" 표기
+   · product.discountLabel              : 정가 옆 할인 배지 (예: '50%')
+   · product.thumb                      : 'jacket' (내장 픽셀 썸네일) 또는 이미지 URL
+   · product.url                        : '상품 보러가기' 링크
+   · coupon.code                        : 실제 발급 쿠폰 코드로 교체
+   ══════════════════════════════════════════════════════════════ */
+var TREASURE_CONFIG = {
+  product: {
+    kind: 'BOSSA PICK',
+    name: '빈티지 데님 트러커 자켓',
+    note: '오늘의 지정 보물 · 1점 한정',
+    thumb: 'jacket',                 /* 내장 픽셀 아트 (이미지 URL로 교체 가능) */
+    priceOriginal: 48000,
+    priceSale: 24000,
+    discountLabel: '50%',
+    url: 'https://archivebossahouse.com/'
+  },
+  coupon: {
+    label: '특정 상품 50% 할인',
+    code: 'TREASURE50-TEST',         /* 더미 코드 → 실제 쿠폰 코드로 교체 */
+    note: '발급일로부터 30일 · 주문 시 코드 입력'
+  },
+  replayLabel: '한 번 더 하기'
+};
+
+/* ── 캐릭터 픽셀 스프라이트 (myroom-test.html / mascot-widget.html 과 동일 데이터) ── */
+var SPR = {
+  aka:{
+    pal:{a:'#2B1F26',b:'#EB086C',c:'#9E0246',d:'#B2E9DE',e:'#2E8A7C'},
+    rows:[
+    '....................cc..................',
+    '...................cbbcc................',
+    '..................cbbbbbcc..............',
+    '..................cbbbbbbbccc...........',
+    '..................cbbbbbbbbbbcc.........',
+    '..................cbbbbbbbbbbbbc........',
+    '..................cbbcbbbbbbbbbc........',
+    '..................cbc.cbbbbbbbbc........',
+    '..................cbc.cbbbbbbbc.........',
+    '..................cbc..cbbbbbc..........',
+    '..................cbc...cbbbc...........',
+    '..................cbc....cbc............',
+    '..................cbc.....c.............',
+    '..................cbc...................',
+    '..................cbc...................',
+    '...........ccccc..cbc...................',
+    '........cccbbbbbcccbc...................',
+    '.......cbbbbbbbbbbbcc...................',
+    '......cbbbbbbbbbbbbbc...................',
+    '.....cbbbbbbbbbbbbbbbc..................',
+    '.....cbbbbbbbbbbbbbbbc..................',
+    '....cbbbbaaabbbbaaabbbc.................',
+    '....cbbbbaaabbbbaaabbbc.................',
+    '....cbbbbaaabbbbaaabbbc.................',
+    '....cbbbbbbbbbbbbbbbbbc.................',
+    '....cbbbbbbbbbbbbbbbbbc.................',
+    '....cbbbbbbbbbbabbbbbbc.................',
+    '....cbbbbbbbbaabbbbbbbc.................',
+    '....cbbbbbbaabbbbbbbbbc.................',
+    '.....cbbbbbbbbbbbbbbbc..................',
+    '.....cbbbbbbbbbbbbbbbc..................',
+    '......cbbbbbbbbbbbbbc...................',
+    '.......cbbbbbbbbbbbc....................',
+    '........cccbbbbbccc.....................',
+    '...........ccccc........................',
+    '........................................',
+    '........................................',
+    '........................................',
+    '........................................',
+    '........................................']
+  },
+  eve:{
+    pal:{a:'#2B1F26',b:'#1CD6C0',c:'#2E9A77',d:'#2F8E3C',e:'#1A5C26',f:'#11897B'},
+    rows:[
+    '...........................e............',
+    '..........................ede...........',
+    '.........................eddde..........',
+    '........................edddde..........',
+    '.......................edddde...........',
+    '......................edddde............',
+    '.....................edddde.............',
+    '.....................eddde..............',
+    '....................eddde...............',
+    '....................eeee................',
+    '...................c....................',
+    '..............cccccbecccc...............',
+    '...........cccbbbbbbebbbbccc............',
+    '..........cbbbbbbbbbebbbbbbbc...........',
+    '.........cbbbbbbbbbbbbbbbbbbbc..........',
+    '........cbbbbbbbbbbbbbbbbbbbbbc.........',
+    '.......cbbbbbbbbbbbbbbbbbbbbbbbc........',
+    '......cbbbbbbbbbbbbbbbbbbbbbbbbbc.......',
+    '......cbbbbbbbbbbbbbbbbbbbbbbbbbc.......',
+    '.....cbbbbbbaaabbbbbbbbbbbaaabbbbc......',
+    '.....cbbbbbbaaabbbbbbbbbbbaaabbbbc......',
+    '.....cbbfbbbaaabbbbbbbbbbbaaabbfbc......',
+    '.....cbbbbbbbbbbbbbbbbbbbbbbbbbbbc......',
+    '.....cbbbbbfbbbbbbbbbbbbbbbbfbbbbc......',
+    '.....cbbbbbbbbbbabbabbabbbbbbbbbbc......',
+    '.....cbbbfbbbbbbbaabaabbbbbbbbfbbc......',
+    '.....cbbbbbbbbbbbbbbbbbbbbbbbbbbbc......',
+    '......cbbbbbbbbbbbbbbbbbbbbbbbbbc.......',
+    '......cbbbbbbbbbbbbbbbbbbbbbbbbbc.......',
+    '.......cbbbbbbbbbbbbbbbbbbbbbbbc........',
+    '........cbbbbbbbbbbbbbbbbbbbbbc.........',
+    '.........cbbbbbbbbbbbbbbbbbbbc..........',
+    '..........ccbbbbbbbbbbbbbbbcc...........',
+    '............cccbbbbbbbbbccc.............',
+    '...............ccccccccc................',
+    '........................................',
+    '........................................',
+    '........................................',
+    '........................................',
+    '........................................']
+  },
+  bossa:{
+    pal:{a:'#2B1F26',b:'#AE7FBE',c:'#70487F',d:'#E9D4E6',e:'#A07E68',f:'#C894CD',g:'#FFE957'},
+    rows:[
+    '........................................',
+    '........................................',
+    '........................................',
+    '...............cccccccccc...............',
+    '............cccbbbbbbbbbbccc............',
+    '..........ccbbbbbbbggbbbbbbbcc..........',
+    '........ccbbbbbbbbbggbbbbbbbbbcc........',
+    '.......cbbbbbbbbbbbggbbbbbbbbbbbc.......',
+    '......cbbgbbbbbggggggggggbbbbbgbbc......',
+    '.....cbbbgbbbbbbggggggggbbbbbbgbbbc.....',
+    '....cbbbbggggbbbbbggggbbbbbggggbbbbc....',
+    '....cbbgggggbbbbbggggggbbbbbgggggbbc....',
+    '....cbbbbgggbbbbbggggggbbbbbgggbbbbc....',
+    '....cbbbbgbgbbbbbgbbbbgbbbbbgbgbbbbc....',
+    '....cbbbgbbbbbbbbbbbbbbbbbbbbbbgbbbc....',
+    '.....cbbbbbbbbbbbbbbbbbbbbbbbbbbbbc.....',
+    '......cccccccccccccccccccccccccccc......',
+    '.........eddddddddddddddddddddde........',
+    '.........eddddddddddddddddddddde........',
+    '.........eddddddddddddddddddddde........',
+    '.........eddddddddddddddddddddde........',
+    '.........eddddddddddddddddddddde........',
+    '.........eddddaaadddddddaaadddde........',
+    '.........eddddaaadddddddaaadddde........',
+    '.........eddddaaadddddddaaadddde........',
+    '.........eddddddddadddadddddddde........',
+    '.........eddfffddddaaaddddfffdde........',
+    '.........eddfffdddddddddddfffdde........',
+    '.........eddddddddddddddddddddde........',
+    '.........eddddddddddddddddddddde........',
+    '.........eddddddddddddddddddddde........',
+    '..........eddddddddddddddddddde.........',
+    '...........eedddddddddddddddee..........',
+    '.............eeeeeeeeeeeeeee............',
+    '........................................',
+    '........................................',
+    '........................................',
+    '........................................',
+    '........................................']
+  },
+  house:{
+    pal:{a:'#2B1F26',b:'#E20A68',c:'#A00248',d:'#FFF394',e:'#A3781E',f:'#C4203A',g:'#FFC4DF',h:'#A3781E'},
+    rows:[
+    '..................cccc..................',
+    '.................cbbbbc.................',
+    '................cbbbbbbc................',
+    '...............cbbbbbbbbc...............',
+    '..............cbbbbbbbbbbc..............',
+    '.............cbbbbbbbbbbbbc.............',
+    '............cbbbbbbbbbbbbbbc............',
+    '...........cbbbbbbbbbbbbbbbbc...........',
+    '..........cbbbbbbbbccbbbbbbbbc..........',
+    '.........cbbbbbbbbchhcbbbbbbbbc.........',
+    '........cbbbbbbbbchddhcbbbbbbbbc........',
+    '.......cbbbbbbbbchddddhcbbbbbbbbc.......',
+    '......cbbbbbbbbchddddddhcbbbbbbbbc......',
+    '.....cbbbbbbbbchddddddddhcbbbbbbbbc.....',
+    '....cbbbbbbbbchddddddddddhcbbbbbbbbc....',
+    '...cbbbbbbbbchddddddddddddhcbbbbbbbbc...',
+    '..cbbbbbbbbchddddddddddddddhcbbbbbbbbc..',
+    '..cbbbbbbbchddddddddddddddddhcbbbbbbbc..',
+    '..cbbbbbbchddddddddddddddddddhcbbbbbbc..',
+    '..cbbbbbchddddddddddddddddddddhcbbbbbc..',
+    '..cbbbbchddddddddddddddddddddddhcbbbbc..',
+    '..cbbbchddddddddddddddddddddddddhcbbbc..',
+    '..cbbchddddddaaadddddddddaaadddddhcbbc..',
+    '..cbbchddddddaaadddddddddaaadddddhcbbc..',
+    '..cccchddddddaaadddddddddaaadddddhcccc..',
+    '......hddddddddddddddddddddddddddh......',
+    '......hdddddddddhhhhhhhhhddddddddh......',
+    '......hddffffdddhggggggghdddffffdh......',
+    '......hdfddddfddhggggggghddfddddfh......',
+    '......hdfdffdfddhggggggghddfdffdfh......',
+    '......hdffffdfddhggggggghddffffdfh......',
+    '......hddddddfddhhhhhhhhhdddddddfh......',
+    '......hddffffdddddddddddddddffffdh......',
+    '......hddddddddddddddddddddddddddh......',
+    '......hddddddddddddddddddddddddddh......',
+    '......hhhhhhhhhhhhhhhhhhhhhhhhhhhh......',
+    '........................................',
+    '........................................',
+    '........................................',
+    '........................................']
+  }
+};
+
+/* 소품 픽셀 (myroom-test.html 의 곰인형·빅 리본 아트와 같은 도트 규칙) */
+var PROP_ART = {
+  teddy: function(){ return teddyArt(); },
+  ribbon: function(){ return ribbonArt(); }
+};
+
+/* ── 도트 헬퍼 (기존 파일과 동일 규칙) ───────────────────── */
+function R(x, y, w, h, f, op){
+  return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + f + '"' +
+         (op != null && op < 1 ? ' opacity="' + op + '"' : '') + '/>';
+}
+function art(rows, pal, unit){
+  unit = unit || 1;
+  var out = '';
+  for(var y = 0; y < rows.length; y++){
+    var row = rows[y], run = null, start = 0;
+    for(var x = 0; x <= row.length; x++){
+      var c = x < row.length ? row.charAt(x) : '.';
+      if(c !== run){
+        if(run && run !== '.' && pal[run]){
+          out += '<rect x="' + (start * unit) + '" y="' + (y * unit) + '" width="' + ((x - start) * unit) + '" height="' + unit + '" fill="' + pal[run] + '"/>';
+        }
+        run = c; start = x;
+      }
+    }
+  }
+  return out;
+}
+function dilateRows(rows){
+  var h = rows.length, w = rows[0].length, out = [];
+  for(var y = -1; y <= h; y++){
+    var line = '';
+    for(var x = -1; x <= w; x++){
+      var on = false;
+      for(var dy = -1; dy <= 1 && !on; dy++){
+        for(var dx = -1; dx <= 1 && !on; dx++){
+          var yy = y + dy, xx = x + dx;
+          if(yy >= 0 && yy < h && xx >= 0 && xx < w && rows[yy].charAt(xx) !== '.') on = true;
+        }
+      }
+      line += on ? 'o' : '.';
+    }
+    out.push(line);
+  }
+  return out;
+}
+
+/* ── 곰인형 (myroom-test.html teddyArt 그대로) ── */
+function teddyBlob(rects, fill, ink){
+  var s = '', i, r;
+  for(i = 0; i < rects.length; i++){ r = rects[i]; s += R(r[0] - 0.45, r[1] - 0.45, r[2] + 0.9, r[3] + 0.9, ink); }
+  for(i = 0; i < rects.length; i++){ r = rects[i]; s += R(r[0], r[1], r[2], r[3], fill); }
+  return s;
+}
+function teddyArt(){
+  var s = '';
+  var INK = '#6E4734', FUR = '#CBA383', HI = '#DDBCA4', EAR = '#F0CFBA', CRM = '#F9EBD8',
+      RIB = '#9A8BD8', RIB2 = '#7B6CC0';
+  s += teddyBlob([[20.5, 63.4, 2.5, 2.2], [23.9, 63.4, 2.5, 2.2]], FUR, INK);
+  s += R(21.0, 64.0, 1.5, 1.2, CRM);
+  s += R(24.4, 64.0, 1.5, 1.2, CRM);
+  s += teddyBlob([[20.3, 58.5, 6.4, 5.6], [21.0, 58.1, 5.0, 6.2]], FUR, INK);
+  s += R(20.8, 58.4, 4.8, 1.0, HI, .55);
+  s += teddyBlob([[18.7, 59.2, 2.1, 3.5]], FUR, INK);
+  s += teddyBlob([[26.2, 59.2, 2.1, 3.5]], FUR, INK);
+  s += R(19.1, 61.4, 1.2, 1.0, CRM);
+  s += R(26.7, 61.4, 1.2, 1.0, CRM);
+  s += R(21.0, 57.3, 1.7, 1.6, RIB2);
+  s += R(24.3, 57.3, 1.7, 1.6, RIB2);
+  s += R(22.4, 57.1, 2.2, 2.0, RIB);
+  s += R(22.4, 57.1, 2.2, 0.5, '#C0B6F0');
+  s += teddyBlob([[19.4, 50.7, 8.2, 1.8], [18.9, 52.1, 9.2, 4.2], [19.4, 56.0, 8.2, 1.3]], FUR, INK);
+  s += R(19.8, 51.6, 7.4, 0.8, HI, .45);
+  s += teddyBlob([[19.3, 49.6, 2.5, 2.5]], FUR, INK);
+  s += teddyBlob([[24.7, 49.6, 2.5, 2.5]], FUR, INK);
+  s += R(19.9, 50.2, 1.2, 1.2, EAR);
+  s += R(25.3, 50.2, 1.2, 1.2, EAR);
+  s += R(21.4, 54.3, 4.1, 2.4, CRM);
+  s += R(21.8, 54.7, 3.3, 1.7, CRM);
+  s += R(22.9, 54.7, 1.1, 0.8, INK);
+  s += R(23.2, 55.5, 0.5, 0.6, INK);
+  s += R(22.9, 56.0, 1.4, 0.4, INK);
+  s += R(20.4, 53.2, 1.1, 1.2, INK);
+  s += R(25.4, 53.2, 1.1, 1.2, INK);
+  return s;
+}
+/* ── 빅 리본 (myroom-test.html ribbonArt 그대로) ── */
+function ribbonArt(){
+  var s = '', X0 = 126, Y0 = 143, CW = 18, CH = 11;
+  var WING = '#FF6E9B', WING_L = '#FFB2CB',
+      KNOT = WING, KNOT_L = WING_L, KNOT_D = '#D8325F', DK = '#A8183F', PALE = '#FFE3EE';
+  var rows = [], r, c;
+  for(r = 0; r < CH; r++){ rows.push([]); for(c = 0; c < CW; c++) rows[r].push('.'); }
+  function put(c0, r0, r1, ch){ for(var rr = r0; rr <= r1; rr++) rows[rr][c0] = ch; }
+  var wingL = [[6,4,5],[5,3,6],[4,3,6],[3,2,7],[2,2,7],[1,2,7],[0,3,6]];
+  for(var i = 0; i < wingL.length; i++) put(wingL[i][0], wingL[i][1], wingL[i][2], 'w');
+  for(r = 2; r <= 7; r++) for(c = 7; c <= 10; c++) rows[r][c] = 'k';
+  put(6,8,8,'t'); put(7,8,8,'t');
+  put(5,9,10,'t'); put(6,9,10,'t');
+  var left = rows.map(function(row){ return row.slice(); });
+  for(r = 0; r < CH; r++) for(c = 0; c < CW; c++) if(left[r][c] !== '.') rows[r][CW - 1 - c] = left[r][c];
+  var pal = {w: WING, k: KNOT, t: WING};
+  var lines = rows.map(function(row){ return row.join(''); });
+  s += '<g transform="translate(' + X0 + ',' + Y0 + ')">';
+  s += art(dilateRows(lines), {o: DK}, 1);
+  s += '<g transform="translate(1,1)">';
+  s += art(lines, pal, 1);
+  for(r = 0; r < CH; r++){
+    for(c = 0; c < CW; c++){
+      if(rows[r][c] === '.') continue;
+      if(r > 0 && rows[r - 1][c] !== '.') continue;
+      s += R(c, r + .12, 1, .4, rows[r][c] === 'k' ? KNOT_L : WING_L);
+    }
+  }
+  var kx = 7.0, ky = 2.0, kw = 4.0, kh = 6.0;
+  var knot = 'M' + (kx + 1) + ' ' + ky +
+             'L' + (kx + kw - 1) + ' ' + ky +
+             'L' + (kx + kw - 1) + ' ' + (ky + 1) +
+             'L' + (kx + kw) + ' ' + (ky + 1) +
+             'L' + (kx + kw) + ' ' + (ky + kh - 1) +
+             'L' + (kx + kw - 1) + ' ' + (ky + kh - 1) +
+             'L' + (kx + kw - 1) + ' ' + (ky + kh) +
+             'L' + (kx + 1) + ' ' + (ky + kh) +
+             'L' + (kx + 1) + ' ' + (ky + kh - 1) +
+             'L' + kx + ' ' + (ky + kh - 1) +
+             'L' + kx + ' ' + (ky + 1) +
+             'L' + (kx + 1) + ' ' + (ky + 1) + 'Z';
+  s += '<path d="' + knot + '" fill="' + KNOT + '" stroke="' + KNOT_D +
+       '" stroke-width=".3" stroke-opacity=".55" stroke-linejoin="round"/>';
+  s += '<path d="' + knot + '" fill="none" stroke="' + KNOT_D +
+       '" stroke-width=".9" stroke-opacity=".1" stroke-linejoin="round"/>';
+  s += R(kx + .12, ky + 1.6, .45, kh - 2.6, KNOT_D, .2);
+  s += R(kx + 1.2, ky + kh - .75, kw - 2.4, .45, KNOT_D, .18);
+  s += R(kx + 1.2, ky + .32, kw - 2.4, .45, KNOT_L, .9);
+  s += R(3.2, 3.4, 1.4, 1.4, PALE);
+  s += R(CW - 4.6, 3.4, 1.4, 1.4, PALE);
+  s += '<rect x="8.55" y="3.6" width="1.1" height="1.1" rx=".55" fill="' + PALE + '"/>';
+  s += '</g></g>';
+  return s;
+}
+
+/* ── 카드 뒷면 별 ─────────────────────────────────────────── */
+var STAR_ROWS = [
+  '......cc......',
+  '.....cccc.....',
+  '.....cccc.....',
+  '....cccccc....',
+  '....cccccc....',
+  'cccccccccccccc',
+  'cccccccccccccc',
+  '.cccccccccccc.',
+  '..cccccccccc..',
+  '..cccccccccc..',
+  '...ccc..ccc...',
+  '..ccc....ccc..',
+  '..cc......cc..',
+  '..............'
+];
+function starSVG(){
+  return '<svg class="bstar" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true">' +
+         '<g transform="translate(0.4,0.4)">' + art(STAR_ROWS, {c:'#C30C63'}) + '</g>' +
+         art(STAR_ROWS, {c:'#FFF7E6'}) + '</svg>';
+}
+
+/* ── 상품 더미 썸네일 (빈티지 데님 트러커 자켓) ────────────── */
+var JACKET_ROWS = [
+  '....dddddddddddd....',
+  '..dddddddddddddddd..',
+  '.ddddDDccccccDDdddd.',
+  '.ddddDDDccccDDDdddd.',
+  '.dddddDDccccDDddddd.',
+  '.ddddddddccdddddddd.',
+  '.dddddddddddddddddd.',
+  '.dddddddddddddddddd.',
+  '.dddddddddddddddddd.',
+  '.dddddddddddddddddd.',
+  '.dddddddddddddddddd.',
+  '.dddddddddddddddddd.',
+  '.dddddddddddddddddd.',
+  '.dddddddddddddddddd.',
+  '.dddddddddddddddddd.',
+  '.dddddddddddddddddd.',
+  '.dddddddddddddddddd.',
+  '....................'
+];
+function jacketSVG(){
+  var s = '<svg viewBox="-1 -1 22 22" shape-rendering="crispEdges" aria-hidden="true">';
+  s += art(dilateRows(JACKET_ROWS), {o:'#22364A'});
+  s += '<g transform="translate(0.5,0.5)">';
+  s += art(JACKET_ROWS, {d:'#6C97C4', D:'#4A719B', c:'#FFF7E6'});
+  /* 어깨·소매 이음선 */
+  s += R(5.4, 2.2, .5, 15.2, '#3F6A96');
+  s += R(14.1, 2.2, .5, 15.2, '#3F6A96');
+  /* 앞여밈 + 버튼 */
+  s += R(9.6, 6.0, .8, 10.6, '#8FB4D8');
+  s += R(9.4, 7.2, 1.2, 1.2, '#F7D77A');
+  s += R(9.4, 10.2, 1.2, 1.2, '#F7D77A');
+  s += R(9.4, 13.2, 1.2, 1.2, '#F7D77A');
+  /* 가슴 포켓 2개 */
+  s += R(2.4, 7.6, 3.0, .5, '#8FB4D8');
+  s += R(2.9, 8.1, 2.4, 1.9, '#7BA5CC');
+  s += R(14.6, 7.6, 3.0, .5, '#8FB4D8');
+  s += R(14.7, 8.1, 2.4, 1.9, '#7BA5CC');
+  /* 소매 커프스 · 밑단 */
+  s += R(0.9, 14.6, 4.6, 1.5, '#4A719B');
+  s += R(14.5, 14.6, 4.6, 1.5, '#4A719B');
+  s += R(0.9, 15.6, 17.6, 1.1, '#4A719B');
+  s += '</g></svg>';
+  return s;
+}
+
+/* ── 게임 상태 ───────────────────────────────────────────── */
+var PAIRS = [
+  {key:'aka',    name:'아카',   en:'AKA'},
+  {key:'eve',    name:'이브',   en:'EVE'},
+  {key:'bossa',  name:'보사',   en:'BOSSA'},
+  {key:'house',  name:'하우스', en:'HOUSE'},
+  {key:'teddy',  name:'곰인형', en:'TEDDY'},
+  {key:'ribbon', name:'빅 리본', en:'RIBBON'}
+];
+var TOTAL_PAIRS = PAIRS.length;
+
+var board   = document.getElementById('board');
+var elTime  = document.getElementById('statTime');
+var elPairs = document.getElementById('statPairs');
+var elTries = document.getElementById('statTries');
+var modal   = document.getElementById('modal');
+var live    = document.getElementById('live');
+var confetti= document.getElementById('confetti');
+
+var state = {
+  deck: [],            /* [{key, idx, el}] */
+  open: [],            /* 지금 뒤집힌 카드 엘리먼트 */
+  lock: false,
+  tries: 0,
+  matched: 0,
+  startedAt: 0,
+  timer: null,
+  running: false
+};
+
+function shuffle(a){
+  for(var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function fmtTime(ms){
+  var t = Math.floor(ms / 1000);
+  var m = Math.floor(t / 60), s = t % 60;
+  return ('0' + m).slice(-2) + ':' + ('0' + s).slice(-2);
+}
+function speak(t){ live.textContent = t; }
+
+/* 카드 앞면 아트 */
+function faceArt(key){
+  if(key === 'teddy')  return '<svg viewBox="15 47.5 13.5 19" shape-rendering="crispEdges" aria-hidden="true">' + teddyArt() + '</svg>';
+  if(key === 'ribbon') return '<svg viewBox="124.5 142 21 14" shape-rendering="crispEdges" aria-hidden="true">' + ribbonArt() + '</svg>';
+  var sp = SPR[key];
+  return '<svg viewBox="0 0 40 40" shape-rendering="crispEdges" aria-hidden="true">' + art(sp.rows, sp.pal) + '</svg>';
+}
+
+function buildDeck(){
+  var make = [];
+  PAIRS.forEach(function(p){ make.push(p.key); make.push(p.key); });
+  shuffle(make);
+
+  board.innerHTML = '';
+  state.deck = [];
+  state.open = [];
+  state.lock = false;
+  state.tries = 0;
+  state.matched = 0;
+
+  make.forEach(function(key, i){
+    var info = PAIRS.filter(function(p){ return p.key === key; })[0];
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'card';
+    btn.dataset.key = key;
+    btn.dataset.idx = String(i);
+    btn.style.animationDelay = (i * 22) + 'ms';
+    btn.setAttribute('aria-label', '카드 ' + (i + 1) + ' · 뒤집기');
+    btn.innerHTML =
+      '<span class="ci">' +
+        '<span class="face back">' + starSVG() +
+          '<span class="bline"><span>BOSSA</span><span>Y2K</span></span>' +
+        '</span>' +
+        '<span class="face front"><span class="art">' + faceArt(key) + '</span>' +
+          '<span class="nm">' + info.name + '<i>' + info.en + '</i></span>' +
+        '</span>' +
+      '</span>' +
+      '<span class="spark" aria-hidden="true"></span>';
+    btn.addEventListener('click', function(){ onCard(btn); });
+    board.appendChild(btn);
+    state.deck.push({key:key, el:btn});
+  });
+
+  elPairs.textContent = '0/' + TOTAL_PAIRS;
+  elTries.textContent = '0';
+  elTime.textContent = '00:00';
+}
+
+function startTimer(){
+  stopTimer();
+  state.startedAt = Date.now();
+  state.running = true;
+  state.timer = setInterval(function(){
+    if(!state.running) return;
+    elTime.textContent = fmtTime(Date.now() - state.startedAt);
+  }, 200);
+}
+function stopTimer(){
+  if(state.timer) clearInterval(state.timer);
+  state.timer = null;
+  state.running = false;
+}
+function elapsed(){
+  return state.startedAt ? (Date.now() - state.startedAt) : 0;
+}
+
+function onCard(btn){
+  if(state.lock) return;
+  if(btn.classList.contains('matched') || btn.classList.contains('open')) return;
+
+  if(!state.running) startTimer();     /* 첫 탭에서 시작 */
+
+  btn.classList.add('open');
+  btn.setAttribute('aria-label', '카드 · ' + labelOf(btn.dataset.key) + ' 공개');
+  state.open.push(btn);
+
+  if(state.open.length === 2){
+    state.tries++;
+    elTries.textContent = String(state.tries);
+    var a = state.open[0], b = state.open[1];
+
+    if(a.dataset.key === b.dataset.key){
+      /* 짝 맞음 */
+      state.lock = true;
+      state.matched++;
+      elPairs.textContent = state.matched + '/' + TOTAL_PAIRS;
+      blink(a); blink(b);
+      setTimeout(function(){
+        a.classList.remove('open');
+        b.classList.remove('open');
+        a.classList.add('matched');
+        b.classList.add('matched');
+        a.setAttribute('aria-label', '카드 · ' + labelOf(a.dataset.key) + ' · 짝 맞춤');
+        b.setAttribute('aria-label', '카드 · ' + labelOf(b.dataset.key) + ' · 짝 맞춤');
+        state.open = [];
+        state.lock = false;
+        speak(labelOf(a.dataset.key) + ' 짝을 맞췄어요. ' + state.matched + '쌍 중 ' + state.matched + '쌍 완료.');
+        if(state.matched === TOTAL_PAIRS) setTimeout(win, 520);
+      }, 340);
+    }else{
+      /* 짝 아님 — 잠깐 보여주고 되돌림 */
+      state.lock = true;
+      a.classList.add('wrong'); b.classList.add('wrong');
+      speak('짝이 아니에요.');
+      setTimeout(function(){
+        a.classList.remove('open', 'wrong');
+        b.classList.remove('open', 'wrong');
+        a.setAttribute('aria-label', '카드 · 뒤집기');
+        b.setAttribute('aria-label', '카드 · 뒤집기');
+        state.open = [];
+        state.lock = false;
+      }, 720);
+    }
+  }
+}
+function labelOf(key){
+  var hit = PAIRS.filter(function(p){ return p.key === key; })[0];
+  return hit ? hit.name : key;
+}
+
+/* 맞춘 카드 위 반짝이 */
+function blink(card){
+  var box = card.querySelector('.spark');
+  if(!box) return;
+  box.innerHTML = '';
+  var cols = ['#FFD34E', '#FF4D9A', '#9AEFD6', '#FFFFFF'];
+  for(var i = 0; i < 7; i++){
+    var i2 = document.createElement('i');
+    var ang = (Math.PI * 2 * i) / 7 + Math.random() * .5;
+    var dist = 16 + Math.random() * 16;
+    i2.style.left = 'calc(50% - 3px)';
+    i2.style.top  = 'calc(50% - 3px)';
+    i2.style.background = cols[i % cols.length];
+    i2.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+    i2.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(1) + 'px');
+    i2.style.animationDelay = (i * 14) + 'ms';
+    box.appendChild(i2);
+  }
+  setTimeout(function(){ box.innerHTML = ''; }, 700);
+}
+
+/* ── 클리어 처리 ─────────────────────────────────────────── */
+function wonAlready(){
+  return !modal.hidden;
+}
+function win(){
+  stopTimer();
+  var ms = elapsed();
+  elTime.textContent = fmtTime(ms);
+
+  var p = TREASURE_CONFIG.product, c = TREASURE_CONFIG.coupon;
+  document.getElementById('winSub').textContent = '6쌍을 모두 맞췄어요 · 오늘의 보물이 열렸습니다';
+  document.getElementById('winStamp').textContent = 'TIME ' + fmtTime(ms) + ' · TRIES ' + state.tries;
+  document.getElementById('tkind').textContent  = p.kind;
+  document.getElementById('tname').textContent  = p.name;
+  document.getElementById('tnote').textContent  = p.note;
+  document.getElementById('told').textContent   = money(p.priceOriginal);
+  document.getElementById('tpct').textContent    = p.discountLabel;
+  document.getElementById('tnow').textContent    = money(p.priceSale);
+  document.getElementById('tlink').href          = p.url;
+  document.getElementById('cpLab').textContent   = c.label;
+  document.getElementById('cpCode').textContent  = c.code;
+  document.getElementById('cpNote').textContent  = c.note;
+  document.getElementById('btnAgain').textContent = TREASURE_CONFIG.replayLabel;
+  document.getElementById('tthumb').innerHTML    =
+    (p.thumb === 'jacket' || !p.thumb) ? jacketSVG() : '<img src="' + p.thumb + '" alt="" style="width:100%;height:100%;object-fit:cover">';
+
+  var btnCopy = document.getElementById('btnCopy');
+  btnCopy.classList.remove('done');
+  btnCopy.textContent = '쿠폰 코드 복사';
+
+  modal.hidden = false;
+  burst();
+  speak('오늘의 보물 발견! 6쌍을 모두 맞췄어요. 쿠폰 코드를 복사할 수 있어요.');
+  setTimeout(function(){ document.getElementById('btnCopy').focus(); }, 420);
+}
+function money(n){
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
+}
+function burst(){
+  confetti.innerHTML = '';
+  var cols = ['#FF4D9A', '#9AEFD6', '#FFD34E', '#FFC3D8', '#42B896', '#FFF7E6'];
+  for(var i = 0; i < 26; i++){
+    var it = document.createElement('i');
+    it.style.left = (Math.random() * 100).toFixed(2) + '%';
+    it.style.background = cols[i % cols.length];
+    it.style.width = (5 + Math.random() * 5).toFixed(1) + 'px';
+    it.style.height = (5 + Math.random() * 5).toFixed(1) + 'px';
+    it.style.animationDuration = (1.5 + Math.random() * 1.4).toFixed(2) + 's';
+    it.style.animationDelay = (Math.random() * .5).toFixed(2) + 's';
+    confetti.appendChild(it);
+  }
+  setTimeout(function(){ confetti.innerHTML = ''; }, 3600);
+}
+
+/* ── 쿠폰 복사 ───────────────────────────────────────────── */
+function copyCode(){
+  var code = document.getElementById('cpCode').textContent;
+  var btn = document.getElementById('btnCopy');
+  function ok(){
+    btn.classList.add('done');
+    btn.textContent = '복사 완료!';
+    speak('쿠폰 코드를 복사했어요.');
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function(){
+      btn.classList.remove('done');
+      btn.textContent = '쿠폰 코드 복사';
+    }, 1900);
+  }
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = code;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, code.length);
+    var done = false;
+    try{ done = document.execCommand('copy'); }catch(e){ done = false; }
+    document.body.removeChild(ta);
+    if(done) ok();
+    else { speak('복사가 안 됐어요. 코드를 길게 눌러 직접 복사해 주세요.'); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(ok, fallback);
+  }else{
+    fallback();
+  }
+}
+
+/* ── 다시 시작 ───────────────────────────────────────────── */
+function restart(closeModal){
+  if(closeModal) modal.hidden = true;
+  stopTimer();
+  state.startedAt = 0;
+  buildDeck();
+  speak('새 게임을 시작해요. 카드 12장, 6쌍을 맞춰 보세요.');
+}
+
+/* ── 묶기 ───────────────────────────────────────────────── */
+document.getElementById('btnRestart').addEventListener('click', function(){ restart(true); });
+document.getElementById('btnAgain').addEventListener('click', function(){ restart(true); });
+document.getElementById('btnCopy').addEventListener('click', copyCode);
+
+/* 모달 바깥(어두운 배경) 누르면 닫기 — 게임은 그대로 다시 */
+modal.addEventListener('click', function(ev){
+  if(ev.target === modal) modal.hidden = true;
+});
+document.addEventListener('keydown', function(ev){
+  if(ev.key === 'Escape' && !modal.hidden) modal.hidden = true;
+});
+
+/* 첫 실행 */
+buildDeck();
+</script>
+</body>
+</html>
