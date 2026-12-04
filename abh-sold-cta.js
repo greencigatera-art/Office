@@ -107,7 +107,7 @@
       d.querySelectorAll(".imgArea img,.prdImg img,.thumbnail img"),
       function (im) { return im.getAttribute("alt") || ""; }
     ).join(" ");
-    var pdet = d.querySelector("#prdDetail");
+    var pdet = document.getElementById("prdDetail");
     var detail = "";
     if (pdet) {
       var cl = pdet.cloneNode(true);
