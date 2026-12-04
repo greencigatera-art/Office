@@ -37,7 +37,7 @@
   /* 화면에 내려온 실제 결제가(ec-data-price)가 판매가보다 낮으면
      이미 회원 할인이 적용된 화면이다 → 안내를 붙이지 않는다. */
   function alreadyDiscounted(container, orgText) {
-    var eff = parseInt(container.getAttribute("ec-data-price"), 10);
+    var eff = parseInt(String(container.getAttribute("ec-data-price") || "").replace(/,/g, ""), 10);
     var org = won(orgText);
     if (!eff || !org) return false;
     return eff < org;
