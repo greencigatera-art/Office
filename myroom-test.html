@@ -29,6 +29,14 @@
     window.AB_LEGACY = q.legacy === '1';   /* 자사몰 기존 회원 ?legacy=1 */
     /* 회원 ID — 자사몰이 iframe 주소에 ?mid=로 넘겨준다. 있으면 저장소 키를 회원별로 분리한다 */
     window.AB_MID = String(q.mid || '').replace(/[^0-9A-Za-z_\-\.@]/g, '').slice(0, 40);
+    /* 회원등급 — 자사몰이 iframe 주소 ?grade= 또는 postMessage {type:'AB_GRADE'} 로
+       로그인 회원의 실제 카페24 회원등급명(Cutie·Pretty·Princess·Queen)을 넘겨준다.
+       대소문자·앞뒤 공백은 정리하고 대문자로 표시한다. */
+    window.AB_GRADE = (function(){
+      var g = String(q.grade || '').replace(/\s+/g, ' ').trim();
+      g = g.replace(/[^0-9A-Za-z\uAC00-\uD7A3 ._\-]/g, '').slice(0, 20);
+      return g.toUpperCase();
+    })();
   }catch(e){}
   window.AB_PROD = prod;
   if(prod) document.documentElement.classList.add('prod');
@@ -2607,9 +2615,11 @@ function renderStatus(bondUp){
   el('pen').textContent = ch.en;
   el('portrait').innerHTML = charArtWithDeco(ch.id);
 
-  var g = gradeOf(S.aff), gb = el('grade');
+  /* 배지 = 자사몰이 넘겨준 실제 회원등급(있을 때) · 없으면 내부 점수(테스트 URL 단독 접근) */
+  var g = AB_GRADE || gradeOf(S.aff), gb = el('grade');
+  var gk = g.toLowerCase();
   gb.textContent = g;
-  gb.className = 'grade' + (g === 'CUTIE' ? '' : ' ' + g.toLowerCase());   /* pretty · princess · queen */
+  gb.className = 'grade' + (gk === 'pretty' || gk === 'princess' || gk === 'queen' ? ' ' + gk : '');   /* pretty · princess · queen */
 
   /* 캐릭터 호감도 — 고른 파트너의 레벨·게이지 */
   renderBond(bondUp);
@@ -3659,6 +3669,9 @@ document.addEventListener('click', function(e){
    · 상단 적립금 칩 = 로그인 회원의 실제 가용적립금
      부모 페이지가 iframe 주소(?mileage=숫자) 또는
      postMessage {type:'AB_MILEAGE', mileage:숫자} 로 넘겨준다. 아직 못 받았으면 '—'.
+   · 우측 상단 등급 배지 = 로그인 회원의 실제 카페24 회원등급명
+     부모 페이지가 iframe 주소(?grade=Cutie) 또는
+     postMessage {type:'AB_GRADE', grade:'Cutie'} 로 넘겨준다. 못 받으면 내부 점수(gradeOf).
    · 주문내역·관심상품·적립금 칩 클릭 = 실제 카페24 마이페이지로 이동
      iframe 안이면 부모에게 {type:'AB_NAV', url:'/myshop/...'} 를 보내 부모 창이 이동한다. */
 var AB_MILEAGE = null;
@@ -3673,6 +3686,22 @@ function setMileage(v){
   AB_MILEAGE = n;
   var b = document.getElementById('mileageval');
   if(b) b.textContent = commaNum(n);
+}
+/* ── 실제 회원등급 — 자사몰 부모가 넘겨준 등급명을 배지에 그대로 쓴다 ──
+   자사몰 회원등급은 CUTIE·PRETTY·PRINCESS·QUEEN 이지만, 등급명이 바뀌어도
+   받은 그대로 대문자 표시하고 색 클래스는 pretty·princess·queen 만 붙인다. */
+var AB_GRADE = window.AB_GRADE || '';
+function normGrade(v){
+  var g = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+  g = g.replace(/[^0-9A-Za-z\uAC00-\uD7A3 ._\-]/g, '').slice(0, 20);
+  return g.toUpperCase();
+}
+function setGrade(v){
+  var g = normGrade(v);
+  if(!g) return;
+  AB_GRADE = g;
+  window.AB_GRADE = g;
+  try{ renderStatus(); }catch(e){}
 }
 function shopNav(path){
   var inFrame = false;
@@ -4074,6 +4103,11 @@ window.addEventListener('message', function(ev){
     if(isShopOrigin(ev.origin) || window.AB_PROD) setMileage(d.mileage);
     return;
   }
+  /* 실제 회원등급 — 자사몰 부모가 넘겨준다 */
+  if(d.type === 'AB_GRADE'){
+    if(isShopOrigin(ev.origin) || window.AB_PROD) setGrade(d.grade);
+    return;
+  }
   if(d.type !== 'AB_LEGACY_MEMBER' || !d.legacy) return;
   if(!isShopOrigin(ev.origin)) return;
   grantLegacyLashes();
@@ -4087,6 +4121,11 @@ function boot(){
   try{
     var mm = /[?&]mileage=(-?\d+)/.exec(location.search);
     if(mm) setMileage(mm[1]);
+  }catch(e){}
+  /* 자사몰 부모가 iframe 주소로 넘겨준 실제 회원등급 (없으면 내부 점수) */
+  try{
+    var gm = /[?&]grade=([^&]*)/.exec(location.search);
+    if(gm) setGrade(decodeURIComponent(gm[1].replace(/\+/g, ' ')));
   }catch(e){}
   /* 테스트용 ?aff=0~100 — 현재 파트너 호감도를 바로 맞춰 구간별 말투를 확인 */
   var m = /[?&]aff=(\d+)/.exec(location.search);
