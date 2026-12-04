@@ -108,7 +108,14 @@
       function (im) { return im.getAttribute("alt") || ""; }
     ).join(" ");
     var pdet = d.querySelector("#prdDetail");
-    var detail = pdet ? pdet.textContent.replace(/\s+/g, " ").slice(0, 600) : "";
+    var detail = "";
+    if (pdet) {
+      var cl = pdet.cloneNode(true);
+      [].forEach.call(cl.querySelectorAll("style,script,noscript"), function (n) {
+        n.parentNode.removeChild(n);
+      });
+      detail = cl.textContent.replace(/\s+/g, " ").slice(0, 3000);
+    }
     var hay = name + " " + detail + " " + alts;
 
     var brand = findBrand(hay);
