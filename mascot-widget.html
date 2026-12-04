@@ -288,6 +288,20 @@
       '오늘 뭐 볼 거야? 난 다 좋아!!', '블프 세일 12/4까지야!! 얼른 가!!'
     ]
   };
+  /* 12/4 23:55부터 블프 멘트를 시즌오프 30% 세일 멘트로 자동 전환 */
+  var SEASON_OFF_AT = Date.parse('2026-12-04T23:55:00+09:00');
+  var SEASON_OFF = {
+    '블프 세일 12/4까지래. 알아서 해': '시즌오프 30% 세일 중이래. 알아서 봐',
+    '블프 세일 12/4까지래. 알아서 챙겨': '시즌오프 30% 세일 중이래. 알아서 챙겨',
+    '블랙프라이데이 세일... 12/4까지래요': '시즌오프 30% 세일 중이래요... 구경해 보세요',
+    '블랙프라이데이 세일 12/4까지. 놓치지 마': '시즌오프 30% 세일 중이야. 놓치지 마',
+    '블랙프라이데이 세일 12/4까지야!! 얼른 가!!': '시즌오프 30% 세일 중이야!! 얼른 가!!',
+    '블프 세일 12/4까지야!! 얼른 가!!': '시즌오프 30% 세일 중이야!! 얼른 가!!'
+  };
+  function seasonOff(t){
+    if(Date.now() < SEASON_OFF_AT) return t;
+    return SEASON_OFF[t] || t;
+  }
   var sayTimer = null, hideTimer = null, lastText = '';
   function memberPool(){
     var base = MSAY[CHAR] || MSAY.house, out = [];
@@ -304,6 +318,7 @@
     var pool = MODE === 'member' ? memberPool() : (SAY[CHAR] || SAY.house);
     var t = pool[Math.floor(Math.random() * pool.length)];
     if(t === lastText) t = pool[(Math.floor(Math.random() * pool.length) + 1) % pool.length];
+    t = seasonOff(t);
     lastText = t;
     return t;
   }
