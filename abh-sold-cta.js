@@ -70,22 +70,29 @@
     return best;
   }
 
-  function findItem(name, other) {
+  function lastItem(text) {
     var best = null, bestPos = -1, i, re, m, last;
     for (i = 0; i < ITEMS.length; i++) {
       re = new RegExp(ITEMS[i][0].source, "gi");
       last = -1;
-      while ((m = re.exec(name)) !== null) {
+      while ((m = re.exec(text)) !== null) {
         last = m.index + m[0].length;
         if (m.index === re.lastIndex) re.lastIndex++;
       }
       if (last > bestPos) { bestPos = last; best = ITEMS[i]; }
     }
-    if (best) return best;
-    for (i = 0; i < ITEMS.length; i++) {
-      if (ITEMS[i][0].test(other)) return ITEMS[i];
+    return best;
+  }
+
+  function firstItem(text) {
+    for (var i = 0; i < ITEMS.length; i++) {
+      if (ITEMS[i][0].test(text)) return ITEMS[i];
     }
     return null;
+  }
+
+  function findItem(name, detail, alts) {
+    return lastItem(name) || lastItem(detail) || firstItem(alts);
   }
 
   function isSoldOut(d) {
@@ -119,7 +126,7 @@
     var hay = name + " " + detail + " " + alts;
 
     var brand = findBrand(hay);
-    var item = findItem(name, detail + " " + alts);
+    var item = findItem(name, detail, alts);
     var url, label, extra = "";
     if (brand) {
       url = brand[1];
