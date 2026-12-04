@@ -2,10 +2,11 @@
 <html lang="ko"><head><meta charset="utf-8"><title>drag harness</title>
 <style>body{margin:0;font:12px monospace}#f{width:390px;height:700px;border:1px solid #999}#out{white-space:pre-wrap;padding:8px}</style>
 </head><body>
-<iframe id="f" src="../mascot-widget.html?char=aka"></iframe>
+<iframe id="f" scrolling="no"></iframe>
 <div id="out">running…</div>
 <script>
 var fr = document.getElementById('f'), out = document.getElementById('out');
+fr.src = '../mascot-widget.html?char=aka&t=' + Date.now();   /* Pages 캐시 회피 */
 function num(t, i){ var m = /translate3d\(([-\d.]+)px, ?([-\d.]+)px/.exec(t || ''); return m ? [parseFloat(m[1]), parseFloat(m[2])] : null; }
 fr.addEventListener('load', function(){ setTimeout(run, 800); });
 function run(){
