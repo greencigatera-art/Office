@@ -11,6 +11,12 @@ fr.addEventListener('load', function(){ setTimeout(run, 800); });
 function run(){
   var w = fr.contentWindow, d = w.document, rig = d.getElementById('rig'), bub = d.getElementById('bub');
   var W = w.innerWidth, H = w.innerHeight, res = {viewport:[W,H], steps:[]};
+  /* 위젯의 rAF 호출을 감싸 프레임 수와 예외를 기록한다 */
+  var origRAF = w.requestAnimationFrame.bind(w), frames = 0, errs = [];
+  w.requestAnimationFrame = function(cb){
+    return origRAF(function(ts){ frames++; try{ cb(ts); }catch(e){ errs.push(String((e && e.message) || e)); } });
+  };
+  w.onerror = function(m, s, l, c){ errs.push(m + ' @' + l + ':' + c); };
   function pev(type, x, y){
     var ev = new w.PointerEvent(type, {clientX:x, clientY:y, pointerId:7, pointerType:'touch', isPrimary:true,
       button:0, buttons:(type === 'pointerup' ? 0 : 1), bubbles:true, cancelable:true});
@@ -39,11 +45,11 @@ function run(){
 
   /* 2) 플링 궤적 기록 */
   function flyTrace(){
-    var trace = [], t1 = performance.now();
+    var trace = [], t1 = performance.now(), f0 = frames;
     var iv = setInterval(function(){
       var p = pos();
-      trace.push({t:Math.round(performance.now() - t1), x:p && +p[0].toFixed(1), y:p && +p[1].toFixed(1)});
-      if(performance.now() - t1 > 2600){ clearInterval(iv); res.trace = trace; tapTest(); }
+      trace.push({t:Math.round(performance.now() - t1), x:p && +p[0].toFixed(1), y:p && +p[1].toFixed(1), f:frames - f0, s:rig.getAttribute('style').length});
+      if(performance.now() - t1 > 2600){ clearInterval(iv); res.trace = trace; res.errors = errs; res.frames = frames - f0; tapTest(); }
     }, 60);
   }
 
