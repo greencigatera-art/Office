@@ -407,7 +407,7 @@
     rig.style.transform = 'translate3d(' + pos.x + 'px,' + pos.y + 'px,0)';
     fitBubble();
   }
-  function startLoop(){ if(!rafId){ lastTs = 0; rafId = requestAnimationFrame(tick); } }
+  function startLoop(){ if(!rafId) rafId = requestAnimationFrame(tick); }
   function thump(){
     mon.style.animation = 'none';
     mon.style.transform = 'scale(1.16,.84)';
@@ -416,7 +416,7 @@
   }
   function goHome(){
     backFrom.x = pos.x; backFrom.y = pos.y;
-    backT0 = performance.now(); PH = 'back'; lastTs = 0; startLoop();
+    backT0 = performance.now(); PH = 'back'; lastTs = 0; startLoop();   /* lastTs=0 은 새 구간의 첫 프레임부터 다시 시간을 재기 위함 */
   }
   function tick(ts){
     rafId = 0;
