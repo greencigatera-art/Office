@@ -37,6 +37,13 @@
       g = g.replace(/[^0-9A-Za-z\uAC00-\uD7A3 ._\-]/g, '').slice(0, 20);
       return g.toUpperCase();
     })();
+    /* 회원 이름 — 자사몰이 iframe 주소 ?nick= 또는 postMessage({type:'AB_NICK'|'AB_USER'}) 로
+       로그인한 회원의 실제 이름을 넘겨준다. 회원이 EDIT로 직접 정한 닉네임이 있으면 덮지 않는다. */
+    window.AB_NICK = (function(){
+      var n = String(q.nick || '').replace(/\s+/g, ' ').trim();
+      n = n.replace(/[^0-9A-Za-z\uAC00-\uD7A3 ._\-]/g, '').slice(0, 10);
+      return n;
+    })();
   }catch(e){}
   window.AB_PROD = prod;
   if(prod) document.documentElement.classList.add('prod');
@@ -2325,7 +2332,7 @@ var BASE_KEY = 'akabossa_myroom_v1';
 /* 회원 ID별로 저장소를 분리한다 — 같은 기기에서 다른 회원으로 로그인해도
    앞 회원이 뽑은 파트너·모은 소품(인조속눈썹 등)·쿠폰이 섞이지 않는다. */
 var KEY = BASE_KEY + (MID ? '::' + MID : '');
-var DEFAULT_STATE = {char:'aka', nick:'지연', aff:38, pulls:0, items:{}, on:{}, coupons:[], lastWelcome:null, charChosen:false, weather:'snow', sock:0, attended:[], eveGift:false, bond:{}, preAtt:[]};
+var DEFAULT_STATE = {char:'aka', nick:'지연', nickEdited:false, aff:38, pulls:0, items:{}, on:{}, coupons:[], lastWelcome:null, charChosen:false, weather:'snow', sock:0, attended:[], eveGift:false, bond:{}, preAtt:[]};
 var WELCOME_LABEL = {'10':'10% 할인 쿠폰', '20':'20% 할인 쿠폰', '30':'30% 할인 쿠폰', '40':'40% 할인 쿠폰'};
 var S = null;
 function loadState(){
@@ -2342,7 +2349,8 @@ function loadState(){
       var p = JSON.parse(raw);
       if(p && typeof p === 'object'){
         st.char = p.char || 'aka';
-        st.nick = (p.nick || '지연').slice(0, 8);
+        st.nick = (p.nick || '지연').slice(0, 10);
+        st.nickEdited = !!p.nickEdited;   /* EDIT 버튼으로 직접 정한 닉네임 — 회원 이름으로 덮지 않는다 */
         st.aff = typeof p.aff === 'number' ? Math.max(0, Math.min(100, p.aff)) : 38;
         st.pulls = p.pulls || 0;
         st.items = p.items || {};
@@ -2449,8 +2457,9 @@ function importWelcome(){
 
   if(isNew){
     if(nick){
-      var n = nick.trim().slice(0, 8);
-      if(n && n !== S.nick){ S.nick = n; changed = true; }
+      var n = nick.trim().slice(0, 10);
+      /* 가챠에서 직접 적은 닉네임도 회원이 고른 이름이라 회원 이름으로 덮지 않는다 */
+      if(n && n !== S.nick){ S.nick = n; S.nickEdited = true; changed = true; }
     }
     if(cname){
       var hit = CHARS.filter(function(c){ return c.name === cname || c.id === cname; })[0];
@@ -3703,6 +3712,48 @@ function setGrade(v){
   window.AB_GRADE = g;
   try{ renderStatus(); }catch(e){}
 }
+/* ── 실제 회원 이름 — 자사몰 부모가 넘겨준 이름을 상단 닉네임에 쓴다 ──
+   기본값 '지연' 대신 로그인 회원의 실제 이름을 표시하되, 회원이 EDIT 버튼으로
+   직접 정한 닉네임(nickEdited)이나 웰컴 가챠에서 적은 닉네임은 그대로 둔다. */
+var AB_NICK = window.AB_NICK || '';
+function normNick(v){
+  var n = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+  n = n.replace(/[^0-9A-Za-z\uAC00-\uD7A3 ._\-]/g, '').slice(0, 10);
+  return n;
+}
+function setNick(v){
+  var n = normNick(v);
+  if(!n) return;
+  AB_NICK = n;
+  window.AB_NICK = n;
+  if(S && S.nickEdited) return;          /* 직접 정한 닉네임 유지 */
+  if(S && S.nick !== n){ S.nick = n; try{ saveState(); }catch(e){} }
+  try{ renderStatus(); }catch(e){}
+}
+/* ── 실제 회원 ID — iframe 주소 ?mid= 또는 postMessage({type:'AB_MID'|'AB_USER'}) ──
+   카페24 회원 데이터가 늦게 준비돼 메시지로만 오면 저장소 키를 회원별로 옮긴다.
+   지금 화면 상태는 그 회원의 저장소가 비어 있을 때만 옮겨 담는다. */
+function normMid(v){
+  return String(v == null ? '' : v).replace(/[^0-9A-Za-z_\-\.@]/g, '').slice(0, 40);
+}
+function setMid(v){
+  var m = normMid(v);
+  if(!m || m === MID || m.indexOf('{') >= 0) return;
+  var nk = BASE_KEY + '::' + m, hadOwn = false;
+  try{ hadOwn = !!localStorage.getItem(nk); }catch(e){}
+  MID = m;
+  window.AB_MID = m;
+  KEY = nk;
+  if(hadOwn){
+    try{ S = loadState(); }catch(e){}
+    try{ buildRoom(); }catch(e){}
+    try{ renderStatus(); }catch(e){}
+    try{ renderCheckin(); }catch(e){}
+  }else{
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  }
+  try{ postToShop(); }catch(e){}
+}
 function shopNav(path){
   var inFrame = false;
   try{ inFrame = !!(window.parent && window.parent !== window); }catch(e){}
@@ -3801,6 +3852,7 @@ el('nicksave').addEventListener('click', function(){
   var v = (el('nickinput').value || '').trim().slice(0, 8);
   if(!v){ Sound.sfx('err'); return; }
   S.nick = v;
+  S.nickEdited = true;   /* 직접 정한 닉네임 — 회원 이름이 와도 덮지 않는다 */
   saveState();
   renderStatus();
   closeSheet(el('sh-nick'));
@@ -4108,6 +4160,19 @@ window.addEventListener('message', function(ev){
     if(isShopOrigin(ev.origin) || window.AB_PROD) setGrade(d.grade);
     return;
   }
+  /* 실제 회원 이름·ID — 자사몰 부모가 넘겨준다 (AB_USER 한 번에, 또는 AB_NICK/AB_MID 따로) */
+  if(d.type === 'AB_USER'){
+    if(isShopOrigin(ev.origin) || window.AB_PROD){ setMid(d.mid); setNick(d.nick); }
+    return;
+  }
+  if(d.type === 'AB_NICK'){
+    if(isShopOrigin(ev.origin) || window.AB_PROD) setNick(d.nick);
+    return;
+  }
+  if(d.type === 'AB_MID'){
+    if(isShopOrigin(ev.origin) || window.AB_PROD) setMid(d.mid);
+    return;
+  }
   if(d.type !== 'AB_LEGACY_MEMBER' || !d.legacy) return;
   if(!isShopOrigin(ev.origin)) return;
   grantLegacyLashes();
@@ -4126,6 +4191,15 @@ function boot(){
   try{
     var gm = /[?&]grade=([^&]*)/.exec(location.search);
     if(gm) setGrade(decodeURIComponent(gm[1].replace(/\+/g, ' ')));
+  }catch(e){}
+  /* 자사몰 부모가 iframe 주소로 넘겨준 실제 회원 이름·ID (없으면 기본값·익명 저장소) */
+  try{
+    var nm = /[?&]nick=([^&]*)/.exec(location.search);
+    if(nm) setNick(decodeURIComponent(nm[1].replace(/\+/g, ' ')));
+  }catch(e){}
+  try{
+    var im = /[?&]mid=([^&]*)/.exec(location.search);
+    if(im) setMid(decodeURIComponent(im[1].replace(/\+/g, ' ')));
   }catch(e){}
   /* 테스트용 ?aff=0~100 — 현재 파트너 호감도를 바로 맞춰 구간별 말투를 확인 */
   var m = /[?&]aff=(\d+)/.exec(location.search);
