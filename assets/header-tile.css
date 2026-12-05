@@ -1,0 +1,424 @@
+/* ==========================================================================
+   ARCHIVE BOSSA HOUSE — 우유크림 타일 풀헤더 (B안) 라이브 적용
+   2026-12-05 · 작성: 미쿠
+   - 배경: 우유크림 1x1 심리스 타일 (24x24px 원본, PC 8px / 모바일 3px 로 반복)
+   - 로고: 91x17 타일 규격 투명 PNG (2184x408 원본)
+   - PC  : 유틸 38px + 로고 728x136(상단 46px) + 메뉴 44px(상단 194px) = 헤더 252px
+   - 모바일(<=1024px): 헤더 78px, 로고 273x51, 좌 햄버거 · 우 장바구니/검색
+   ※ 셀렉터에 #header#header(중복 id)를 쓴 이유: 스킨 본문의 후행 !important 규칙을
+     순서와 무관하게 이기기 위해서입니다.
+   ========================================================================== */
+
+/* ---------- 공통 ---------- */
+#header#header.layout01 {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  background-color: #FCF9F1 !important;
+  background-image: url("//greencigatera-art.github.io/Office/assets/tile-bg-milkcream.png") !important;
+  background-repeat: repeat !important;
+  background-attachment: scroll !important;
+  z-index: 998;
+  margin: 0 0 18px !important;
+}
+
+/* 타일 격자와 같은 피치로 서는 위·아래 마감 띠 (핑크·민트 교대) */
+#header#header.layout01:before,
+#header#header.layout01:after {
+  content: "" !important;
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 5 !important;
+  pointer-events: none !important;
+  background-repeat: repeat !important;
+}
+#header#header.layout01:before { top: 0 !important; }
+#header#header.layout01:after  { bottom: 0 !important; }
+
+#header#header .inner {
+  display: block !important;
+  position: static !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  height: auto !important;
+  flex-direction: row !important;
+}
+#header#header .top_nav_box {
+  position: static !important;
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-wrap: nowrap !important;
+}
+
+/* 로고 */
+#header#header .top_logo {
+  position: absolute !important;
+  left: 50% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: block !important;
+  transform: translateX(-50%) !important;
+  -webkit-transform: translateX(-50%) !important;
+  flex-basis: auto !important;
+  order: 0 !important;
+  overflow: visible !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  max-width: none !important;
+  max-height: none !important;
+  z-index: 2 !important;
+}
+#header#header .top_logo a {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  background: none !important;
+  overflow: visible !important;
+}
+#header#header .top_logo img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: fill !important;
+  border: 0 !important;
+}
+
+/* 우측 아이콘 (마이페이지·장바구니·검색) */
+#header#header .top_mypage {
+  position: absolute !important;
+  right: 34px !important;
+  top: 46px !important;
+  height: 136px !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 6px !important;
+  list-style: none !important;
+  float: none !important;
+  z-index: 4 !important;
+}
+#header#header .top_mypage > li {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  float: none !important;
+  position: static !important;
+}
+#header#header .top_mypage > li > a {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  font-size: 0 !important;
+  line-height: 1 !important;
+  background: none !important;
+}
+#header#header .top_mypage svg {
+  width: 24px !important;
+  height: 24px !important;
+  display: block !important;
+}
+#header#header .top_mypage svg [stroke="#000"],
+#header#header .top_mypage svg [stroke="#000000"] { stroke: #D9588F !important; }
+#header#header .top_mypage svg [fill="#000"],
+#header#header .top_mypage svg [fill="#000000"] { fill: #D9588F !important; }
+#header#header .top_mypage a.xans-layout-orderbasketcount { position: relative !important; }
+#header#header .top_mypage a.xans-layout-orderbasketcount .count {
+  position: absolute !important;
+  top: -5px !important;
+  right: -7px !important;
+  width: 15px !important;
+  height: 15px !important;
+  border-radius: 50% !important;
+  background: #D9588F !important;
+  color: #fff !important;
+  font-size: 9px !important;
+  line-height: 15px !important;
+  text-align: center !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+}
+#header#header .top_mypage .mo_nav { display: none !important; }
+
+/* ---------- PC (1025px 이상) ---------- */
+@media all and (min-width:1025px) {
+  #header#header.layout01 {
+    height: 252px !important;
+    min-height: 252px !important;
+    background-size: 8px 8px !important;
+    /* 로고 좌상단(50%-364px, 46px)과 타일 원점을 정확히 일치
+       (background-position % 는 (컨테이너-타일) 기준이라 +4px 보정) */
+    background-position: calc(50% - 360px) 46px !important;
+  }
+  #header#header.layout01:before,
+  #header#header.layout01:after {
+    height: 6px !important;
+    background-size: 16px 100% !important;
+    background-position-x: calc(50% - 360px) !important;
+    background-image:
+      repeating-linear-gradient(to right, #F4A9CE 0 4.4px, rgba(0,0,0,0) 4.4px 16px),
+      repeating-linear-gradient(to right, rgba(0,0,0,0) 0 8px, #A9E5CD 8px 12.4px, rgba(0,0,0,0) 12.4px 16px) !important;
+  }
+
+  /* 상단 유틸 줄 */
+  #header#header .toparea {
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 38px !important;
+    margin: 0 !important;
+    padding: 0 34px !important;
+    box-sizing: border-box !important;
+    float: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    background: none !important;
+    z-index: 3 !important;
+  }
+  #header#header .toparea,
+  #header#header .toparea a,
+  #header#header .toparea button,
+  #header#header .toparea span,
+  #header#header .toparea strong {
+    color: #C9558A !important;
+    font-size: 11px !important;
+    font-weight: 400 !important;
+    line-height: 1 !important;
+  }
+  #header#header .toparea .icoArrowBottom { display: none !important; }
+  #header#header .toparea .xans-layout-shoppinginfo li { margin: 0 12px 0 0 !important; }
+
+  /* 로고 위치·크기 (91 x 17 타일 = 728 x 136px) */
+  #header#header .top_logo {
+    top: 46px !important;
+    width: 728px !important;
+    height: 136px !important;
+  }
+
+  /* 메뉴 줄 */
+  #header#header div[data-ez-module="menu-main/1"] {
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: 194px !important;
+    width: 100% !important;
+    height: 44px !important;
+    margin: 0 !important;
+    z-index: 2 !important;
+  }
+  #header#header .top_category {
+    display: block !important;
+    width: 100% !important;
+    position: static !important;
+    float: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    z-index: auto !important;
+  }
+  #header#header .top_category > ul {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 54px !important;
+    width: 100% !important;
+    height: 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    flex-wrap: nowrap !important;
+    float: none !important;
+  }
+  #header#header .top_category > ul > li {
+    display: block !important;
+    float: none !important;
+    position: relative !important;
+    height: 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    align-items: initial !important;
+  }
+  #header#header .top_category > ul > li > a {
+    display: block !important;
+    height: 44px !important;
+    line-height: 44px !important;
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    letter-spacing: .12em !important;
+    color: #C9558A !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    white-space: nowrap !important;
+  }
+  /* 기존 호버 밑줄은 타일 벽 위에서 어색해 제거 */
+  #header#header .top_category > ul > li > a:after { display: none !important; }
+  #header#header .top_category > ul > li:hover > a,
+  #header#header .top_category > ul > li.on > a { color: #D9588F !important; }
+
+  /* 드롭다운: 메뉴 줄 바로 아래로 */
+  #header#header .top_category li.on .sub_cate01,
+  #header#header .top_category .sub-category {
+    top: 44px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    background-color: #FFFDF8 !important;
+    border: 1px solid #F4E7D6 !important;
+    box-shadow: 0 8px 20px rgba(180,140,110,.16) !important;
+    z-index: 30 !important;
+  }
+}
+
+/* ---------- 모바일 (1024px 이하) ---------- */
+@media all and (max-width:1024px) {
+  #header#header.layout01 {
+    height: 78px !important;
+    min-height: 78px !important;
+    margin: 0 0 10px !important;
+    background-size: 3px 3px !important;
+    /* 로고 좌상단(50%-136.5px) 일치 (+1.5px 보정) */
+    background-position: calc(50% - 135px) 13.5px !important;
+  }
+  #header#header.layout01:before,
+  #header#header.layout01:after {
+    height: 3px !important;
+    background-size: 6px 100% !important;
+    background-position-x: calc(50% - 135px) !important;
+    background-image:
+      repeating-linear-gradient(to right, #F4A9CE 0 1.65px, rgba(0,0,0,0) 1.65px 6px),
+      repeating-linear-gradient(to right, rgba(0,0,0,0) 0 3px, #A9E5CD 3px 4.65px, rgba(0,0,0,0) 4.65px 6px) !important;
+  }
+  #header#header .inner {
+    height: 78px !important;
+    position: relative !important;
+  }
+  #header#header .top_nav_box { height: 78px !important; }
+  #header#header .toparea { display: none !important; }
+  #header#header div[data-ez-module="menu-main/1"] { display: none !important; }
+  #header#header .top_category { display: none !important; }
+
+  /* 로고 273 x 51 (91 x 17 타일 x 3px) */
+  #header#header .top_logo {
+    top: 13.5px !important;
+    width: 273px !important;
+    height: 51px !important;
+    display: block !important;
+  }
+
+  /* 아이콘: 좌 햄버거 / 우 장바구니·검색 */
+  #header#header .top_mypage {
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 78px !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    z-index: 4 !important;
+  }
+  #header#header .top_mypage > li {
+    display: none !important;
+    position: absolute !important;
+    top: 0 !important;
+    height: 78px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #header#header .top_mypage > li.mo_nav {
+    display: flex !important;
+    left: 11px !important;
+    width: 26px !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #header#header .top_mypage > li:has(a.xans-layout-orderbasketcount) {
+    display: flex !important;
+    right: 33px !important;
+    width: 21px !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #header#header .top_mypage > li.top_search {
+    display: flex !important;
+    right: 6px !important;
+    width: 21px !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #header#header .top_mypage svg {
+    width: 21px !important;
+    height: 21px !important;
+    display: block !important;
+  }
+  #header#header .top_mypage svg [stroke="#000"],
+  #header#header .top_mypage svg [stroke="#000000"] { stroke: #D9588F !important; }
+  #header#header .top_mypage svg [fill="#000"],
+  #header#header .top_mypage svg [fill="#000000"] { fill: #D9588F !important; }
+
+  /* 햄버거 3줄 (기존 icoNav 막대 사용) */
+  #header#header .top_mypage a.eNavFold .icon.icoNav {
+    display: block !important;
+    width: 20px !important;
+    height: 1.8px !important;
+    margin: -8.2px auto 0 !important;
+    color: #D9588F !important;
+    background: #D9588F !important;
+    box-shadow: 0 6.1px 0 #D9588F, 0 12.2px 0 #D9588F !important;
+  }
+  #header#header .top_mypage a.eNavFold .icon.icoNav:before { display: none !important; }
+
+  /* 모바일 장바구니 수량 배지 */
+  #header#header .top_mypage a.xans-layout-orderbasketcount .count {
+    top: 22px !important;
+    right: -7px !important;
+  }
+}
+
+/* 스크롤 고정: PC 는 메뉴 줄만 남는 컴팩트 바로 (헤더 252px 중 194px 위로 이동) */
+@media all and (min-width:1025px) {
+  #header#header.fixed {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 !important;
+    transform: translateY(-194px) !important;
+    -webkit-transform: translateY(-194px) !important;
+    box-shadow: 0 6px 14px rgba(150,120,95,.10) !important;
+  }
+}
