@@ -30,21 +30,33 @@
   }
   #mon svg{display:block;width:100%;height:100%;shape-rendering:crispEdges;image-rendering:pixelated;}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  /* 말풍선 — 폭은 글자에 맞춰(max-content) 잡고 max-width에서만 줄바꿈한다.
+     부모 컨테이너(#rig 56px)의 남은 폭에 끌려 좁아지지 않게 width를 명시한다. */
   #bub{
-    position:absolute;left:28px;bottom:58px;max-width:168px;pointer-events:none;
+    position:absolute;left:0;top:0;pointer-events:none;box-sizing:border-box;
+    width:-webkit-max-content;width:max-content;
+    min-width:84px;max-width:200px;
     background:#fff;border:2px solid #2C4A2E;border-radius:9px;
-    padding:5px 8px;color:#2C4A2E;font-size:11px;line-height:1.45;letter-spacing:-.2px;
-    box-shadow:2px 2px 0 rgba(44,74,46,.16);word-break:keep-all;
+    padding:6px 9px;color:#2C4A2E;font-size:11.5px;line-height:1.5;letter-spacing:-.2px;
+    box-shadow:2px 2px 0 rgba(44,74,46,.18);
+    word-break:keep-all;white-space:normal;overflow-wrap:break-word;
     opacity:0;transform:translateY(5px);transition:opacity .4s ease, transform .4s ease;
   }
   #bub.on{opacity:1;transform:translateY(0);}
   #bub:after{
-    content:'';position:absolute;left:12px;bottom:-7px;width:0;height:0;
+    content:'';position:absolute;left:calc(var(--tail,18px) - 6px);bottom:-8px;width:0;height:0;
     border:6px solid transparent;border-top-color:#2C4A2E;border-bottom:0;
   }
   #bub:before{
-    content:'';position:absolute;left:13.5px;bottom:-4px;width:0;height:0;
+    content:'';position:absolute;left:calc(var(--tail,18px) - 4.5px);bottom:-5px;width:0;height:0;
     border:4.5px solid transparent;border-top-color:#fff;border-bottom:0;z-index:1;
+  }
+  /* 캐릭터가 화면 위쪽에 있어 말풍선을 아래로 뒤집은 경우 */
+  #bub.below:after{
+    bottom:auto;top:-8px;border-top:0;border-bottom:6px solid #2C4A2E;
+  }
+  #bub.below:before{
+    bottom:auto;top:-5px;border-top:0;border-bottom:4.5px solid #fff;
   }
   @media (prefers-reduced-motion: reduce){#mon{animation:none;transition:none}}
 </style>
@@ -237,10 +249,26 @@
     apply({mode:'guest', char:q.char, on:{hat:q.hat === '1', lashes:q.lashes === '1', lens:q.lens === '1'}, nick:''});
   }
 
+  /* 자사몰(layout.html)이 캐릭터 상자의 화면 좌표를 알려줄 수 있다.
+     iframe이 화면 전체를 덮는 임베드에서는 이 좌표 그대로 캐릭터·말풍선을 그린다. */
+  function applyPlace(d){
+    var x = Number(d.x), y = Number(d.y), w = Number(d.w), h = Number(d.h);
+    if(isFinite(x) && isFinite(y)){
+      pos.x = x + ((isFinite(w) && w > 0 ? w : 56) - 56) / 2;
+      pos.y = y + ((isFinite(h) && h > 0 ? h : 56) - 56) / 2;
+    }
+    var vw = Number(d.vw), vh = Number(d.vh);
+    if(isFinite(vw) && vw > 0) VW = Math.round(vw);
+    if(isFinite(vh) && vh > 0) VH = Math.round(vh);
+    place();
+  }
+
   /* 부모(자사몰)에서 상태를 갱신해 보낼 때 */
   window.addEventListener('message', function(ev){
     var d = ev.data;
-    if(!d || d.type !== 'ab_mascot') return;
+    if(!d) return;
+    if(d.type === 'ab_mascot_place'){ applyPlace(d); return; }
+    if(d.type !== 'ab_mascot') return;
     if(LOGIN && d.mode !== 'guest' && (d.char || d.on)) d.mode = 'member';
     apply(d);
     if(d.text) showBubble(String(d.text));
@@ -361,6 +389,7 @@
   function showBubble(text){
     bub.textContent = text ? String(text) : pickText();
     bub.classList.add('on');
+    fitBubble();                 /* 새 문구 폭·높이로 위치 다시 잡기(잘림 방지) */
     clearTimeout(hideTimer);
     hideTimer = setTimeout(function(){ bub.classList.remove('on'); }, 5500);
   }
@@ -395,13 +424,26 @@
     pos.x = Math.max(0, Math.min(VW - 56, pos.x));
     pos.y = Math.max(0, Math.min(VH - 56, pos.y));
   }
+  /* 말풍선 위치 — 캐릭터(rig) 기준으로 띄우되 화면(VW×VH) 안으로 클램프한다.
+     자사몰에서는 부모가 알려준 캐릭터의 화면 좌표를 pos 로 쓰므로(아래 applyPlace),
+     캐릭터가 화면 어느 위치에 있든 말풍선이 좌우로 나가거나 위에서 잘리지 않는다. */
+  var TAIL_MIN = 16;                 /* 꼬리가 모서리를 넘지 않게 남기는 최소 여백 */
   function fitBubble(){
     if(!bub.classList.contains('on')) return;
-    bub.style.left = '28px'; bub.style.top = ''; bub.style.bottom = '58px';
-    var bw = bub.offsetWidth, bh = bub.offsetHeight, left = 28;
-    if(pos.x + left + bw > VW - 2) left = Math.max(0, VW - 2 - bw - pos.x);
-    bub.style.left = left + 'px';
-    if(pos.y - 58 - bh < 2){ bub.style.bottom = ''; bub.style.top = '58px'; }  /* 위가 막히면 아래로 */
+    var bw = bub.offsetWidth, bh = bub.offsetHeight;
+    var cx = pos.x + 28;                                 /* 꼬리가 가리킬 x(캐릭터 중앙 부근) */
+    var left = Math.max(6, Math.min(VW - 6 - bw, cx));    /* 화면 좌우 클램프 */
+    bub.style.left = (left - pos.x) + 'px';
+    var above = pos.y - bh - 8;                           /* 캐릭터 위로 남는 여유 */
+    if(above >= 6){
+      bub.style.top = -(bh + 8) + 'px';
+      bub.classList.remove('below');
+    }else{
+      bub.style.top = '64px';                             /* 위가 막히면 아래로 뒤집기 */
+      bub.classList.add('below');
+    }
+    var tail = Math.max(TAIL_MIN, Math.min(bw - TAIL_MIN, cx - left));
+    bub.style.setProperty('--tail', tail + 'px');
   }
   function place(){
     rig.style.transform = 'translate3d(' + pos.x + 'px,' + pos.y + 'px,0)';
