@@ -211,11 +211,10 @@
     background: none !important;
     z-index: 3 !important;
   }
+  /* 스킨의 '#header li{color:#fff}' 규칙 때문에 li 안의 텍스트 노드(좋아요 등)가
+     흰색으로 남아 안 보이던 문제 — toparea 내부 전체를 로즈핑크로 통일 */
   #header#header .toparea,
-  #header#header .toparea a,
-  #header#header .toparea button,
-  #header#header .toparea span,
-  #header#header .toparea strong {
+  #header#header .toparea * {
     color: #C9558A !important;
     font-size: 11px !important;
     font-weight: 400 !important;
