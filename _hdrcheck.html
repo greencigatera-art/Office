@@ -15,11 +15,15 @@
 (function(){
   var q = new URLSearchParams(location.search);
   var w = +(q.get('w')||1440), h = +(q.get('h')||900), z = +(q.get('z')||1);
+  var ox = +(q.get('ox')||0), oy = +(q.get('oy')||0);
   var u = q.get('u') || 'https://archivebossahouse.com/';
+  var wrap = document.getElementById('wrap');
   var f = document.getElementById('f');
   f.style.width = w+'px';
   f.style.height = h+'px';
   if (z !== 1) f.style.transform = 'scale('+z+')';
+  wrap.style.marginLeft = (-ox)+'px';
+  wrap.style.marginTop = (-oy)+'px';
   f.src = u;
 })();
 </script>
