@@ -1,4 +1,4 @@
-/* abh-seasonoff-guest.js — 아카보사하우스 SEASON OFF 30% 비회원 안내 (2026-12-05)
+/* abh-seasonoff-guest.js — 아카이브보사하우스 SEASON OFF 30% 비회원 안내 (2026-12-05)
    1) 상품상세의 'BLACK FRIDAY' 표시문구를 'SEASON OFF'로 바꾼다(전체 사용자).
    2) 비회원(게스트)에게 SEASON OFF 30% 상품의 로그인 안내를 띄운다.
       - 목록/카테고리/검색/메인 진열: 상품 카드 가격 아래 짧은 태그
