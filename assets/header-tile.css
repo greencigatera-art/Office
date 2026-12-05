@@ -173,8 +173,8 @@
 #header#header .top_mypage a.xans-layout-orderbasketcount { position: relative !important; }
 #header#header .top_mypage a.xans-layout-orderbasketcount .count {
   position: absolute !important;
-  top: -7px !important;
-  right: -7px !important;
+  top: -8px !important;
+  right: -5px !important;
   left: auto !important;
   bottom: auto !important;
   width: 14px !important;
