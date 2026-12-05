@@ -177,10 +177,10 @@
   right: -5px !important;
   left: auto !important;
   bottom: auto !important;
-  width: 14px !important;
+  width: auto !important;
   height: 14px !important;
-  min-width: 0 !important;
-  border-radius: 50% !important;
+  min-width: 14px !important;
+  border-radius: 999px !important;
   background: var(--abh-pink) !important;
   color: #fff !important;
   font-size: 9px !important;
@@ -191,9 +191,8 @@
   align-items: center !important;
   justify-content: center !important;
   margin: 0 !important;
-  padding: 0 !important;
+  padding: 0 3px !important;
   box-sizing: border-box !important;
-  overflow: hidden !important;
 }
 /* 수량 0 이면 카페24 기본대로 숨김 (스킨의 display:flex 를 이기도록 명시) */
 #header#header .top_mypage a.xans-layout-orderbasketcount .count.displaynone { display: none !important; }
