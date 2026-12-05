@@ -1,6 +1,13 @@
 /* ==========================================================================
    ARCHIVE BOSSA HOUSE — 우유크림 타일 풀헤더 (B안) 라이브 적용
    2026-12-05 · 작성: 미쿠
+   v2 (2026-12-05 17:52) — ① 장바구니 수량 배지(.count)를 가방 아이콘 오른쪽 위
+      모서리에 14px 원으로 정위치(스킨의 left/bottom 값이 남아 배지가 아래로 삐져나오던 문제
+      → left/bottom:auto, display:flex 중앙정렬, 내부 .EC-Layout-Basket-count 의 회색 원 제거,
+      수량 0일 때는 카페24 기본 규칙대로 숨김)
+      ② 아이콘·메뉴·유틸 글씨 색을 로고 타일 파스텔 핑크 계열로 통일
+      (로고 추출: 메인 #F8BAD9 / 음영 #DE8AB5 → 살짝만 대비 살린 #D97CA9, hover #C25E8B)
+      ③ 모바일 햄버거 3줄을 헤더 세로 중앙(y=39px)에 정렬(기존 -10px/음수 마진으로 8px 위로 쏠림)
    - 배경: 우유크림 1x1 심리스 타일 (24x24px 원본, PC 8px / 모바일 3px 로 반복)
    - 로고: 91x17 타일 규격 투명 PNG (2184x408 원본)
    - PC  : 유틸 38px + 로고 728x136(상단 46px) + 메뉴 44px(상단 194px) = 헤더 252px
@@ -8,6 +15,12 @@
    ※ 셀렉터에 #header#header(중복 id)를 쓴 이유: 스킨 본문의 후행 !important 규칙을
      순서와 무관하게 이기기 위해서입니다.
    ========================================================================== */
+
+/* ---------- 색 (로고 타일 파스텔 핑크) ---------- */
+#header#header {
+  --abh-pink: #D97CA9;        /* 아이콘·메뉴·유틸 글씨 기본 */
+  --abh-pink-deep: #C25E8B;   /* hover·active */
+}
 
 /* ---------- 공통 ---------- */
 #header#header.layout01 {
@@ -150,26 +163,59 @@
   display: block !important;
 }
 #header#header .top_mypage svg [stroke="#000"],
-#header#header .top_mypage svg [stroke="#000000"] { stroke: #D9588F !important; }
+#header#header .top_mypage svg [stroke="#000000"] { stroke: var(--abh-pink) !important; }
 #header#header .top_mypage svg [fill="#000"],
-#header#header .top_mypage svg [fill="#000000"] { fill: #D9588F !important; }
+#header#header .top_mypage svg [fill="#000000"] { fill: var(--abh-pink) !important; }
+
+/* 장바구니 수량 배지 — 가방 아이콘 오른쪽 위 모서리에 14px 원
+   (스킨이 left/bottom 도 함께 지정해 배지가 아이콘 아래로 삐져나왔으므로 left/bottom:auto 로 고정,
+    숫자는 .count 원 안에 flex 로 정중앙, 내부 span 의 회색 원 배경은 제거) */
 #header#header .top_mypage a.xans-layout-orderbasketcount { position: relative !important; }
 #header#header .top_mypage a.xans-layout-orderbasketcount .count {
   position: absolute !important;
-  top: -5px !important;
+  top: -7px !important;
   right: -7px !important;
-  width: 15px !important;
-  height: 15px !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 0 !important;
   border-radius: 50% !important;
-  background: #D9588F !important;
+  background: var(--abh-pink) !important;
   color: #fff !important;
   font-size: 9px !important;
-  line-height: 15px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
   text-align: center !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+/* 수량 0 이면 카페24 기본대로 숨김 (스킨의 display:flex 를 이기도록 명시) */
+#header#header .top_mypage a.xans-layout-orderbasketcount .count.displaynone { display: none !important; }
+#header#header .top_mypage a.xans-layout-orderbasketcount .count .EC-Layout-Basket-count {
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  left: auto !important;
+  bottom: auto !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  display: block !important;
+  color: #fff !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  text-align: center !important;
 }
 #header#header .top_mypage .mo_nav { display: none !important; }
 
@@ -215,7 +261,7 @@
      흰색으로 남아 안 보이던 문제 — toparea 내부 전체를 로즈핑크로 통일 */
   #header#header .toparea,
   #header#header .toparea * {
-    color: #C9558A !important;
+    color: var(--abh-pink) !important;
     font-size: 11px !important;
     font-weight: 400 !important;
     line-height: 1 !important;
@@ -278,7 +324,7 @@
     font-size: 13px !important;
     font-weight: 400 !important;
     letter-spacing: .12em !important;
-    color: #C9558A !important;
+    color: var(--abh-pink) !important;
     margin: 0 !important;
     padding: 0 !important;
     white-space: nowrap !important;
@@ -286,7 +332,7 @@
   /* 기존 호버 밑줄은 타일 벽 위에서 어색해 제거 */
   #header#header .top_category > ul > li > a:after { display: none !important; }
   #header#header .top_category > ul > li:hover > a,
-  #header#header .top_category > ul > li.on > a { color: #D9588F !important; }
+  #header#header .top_category > ul > li.on > a { color: var(--abh-pink-deep) !important; }
 
   /* 드롭다운: 메뉴 줄 바로 아래로 */
   #header#header .top_category li.on .sub_cate01,
@@ -385,27 +431,36 @@
     display: block !important;
   }
   #header#header .top_mypage svg [stroke="#000"],
-  #header#header .top_mypage svg [stroke="#000000"] { stroke: #D9588F !important; }
+  #header#header .top_mypage svg [stroke="#000000"] { stroke: var(--abh-pink) !important; }
   #header#header .top_mypage svg [fill="#000"],
-  #header#header .top_mypage svg [fill="#000000"] { fill: #D9588F !important; }
+  #header#header .top_mypage svg [fill="#000000"] { fill: var(--abh-pink) !important; }
 
-  /* 햄버거 3줄 (기존 icoNav 막대 사용) */
+  /* 햄버거: 헤더(78px) 세로 중앙 y=39px 에 3줄 묶음 중심을 맞춤
+     (기존 스킨이 top:-10px + 음수 마진을 써서 8px 위로 쏠려 있었음)
+     3줄 = 높이 2px × 간격 6.1px → 묶음 높이 14.2px, 중심 = top + 7.1px */
+  #header#header .top_mypage a.eNavFold {
+    display: block !important;
+    position: relative !important;
+    width: 26px !important;
+    height: 78px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
   #header#header .top_mypage a.eNavFold .icon.icoNav {
     display: block !important;
+    position: absolute !important;
+    top: calc(50% - 7.1px) !important;
+    left: 50% !important;
     width: 20px !important;
-    height: 1.8px !important;
-    margin: -8.2px auto 0 !important;
-    color: #D9588F !important;
-    background: #D9588F !important;
-    box-shadow: 0 6.1px 0 #D9588F, 0 12.2px 0 #D9588F !important;
+    height: 2px !important;
+    margin: 0 !important;
+    transform: translateX(-50%) !important;
+    -webkit-transform: translateX(-50%) !important;
+    color: var(--abh-pink) !important;
+    background: var(--abh-pink) !important;
+    box-shadow: 0 6.1px 0 var(--abh-pink), 0 12.2px 0 var(--abh-pink) !important;
   }
   #header#header .top_mypage a.eNavFold .icon.icoNav:before { display: none !important; }
-
-  /* 모바일 장바구니 수량 배지 */
-  #header#header .top_mypage a.xans-layout-orderbasketcount .count {
-    top: 22px !important;
-    right: -7px !important;
-  }
 }
 
 /* 스크롤 고정: PC 는 메뉴 줄만 남는 컴팩트 바로 (헤더 252px 중 194px 위로 이동) */
