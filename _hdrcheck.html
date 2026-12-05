@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>header check</title>
+<style>
+  html,body{margin:0;padding:0;background:#fff;overflow:hidden;}
+  #wrap{position:relative;overflow:hidden;}
+  #f{border:0;display:block;transform-origin:0 0;}
+</style>
+</head>
+<body>
+<div id="wrap"><iframe id="f" src="about:blank" scrolling="no"></iframe></div>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var w = +(q.get('w')||1440), h = +(q.get('h')||900), z = +(q.get('z')||1);
+  var u = q.get('u') || 'https://archivebossahouse.com/';
+  var f = document.getElementById('f');
+  f.style.width = w+'px';
+  f.style.height = h+'px';
+  if (z !== 1) f.style.transform = 'scale('+z+')';
+  f.src = u;
+})();
+</script>
+</body>
+</html>
