@@ -8,16 +8,18 @@
       ② 아이콘·메뉴·유틸 글씨 색을 로고 타일 파스텔 핑크 계열로 통일
       (로고 추출: 메인 #F8BAD9 / 음영 #DE8AB5 → 살짝만 대비 살린 #D97CA9, hover #C25E8B)
       ③ 모바일 햄버거 3줄을 헤더 세로 중앙(y=39px)에 정렬(기존 -10px/음수 마진으로 8px 위로 쏠림)
-   v4 (2026-12-08 01:15) — 새 필기체 도트 로고 헤더 시안(지연 님 승인) 적용.
+   v5 (2026-12-08 01:00) — 아이콘 색 확정: 4종(햄버거·장바구니·돋보기·마이페이지 사람) 모두 브랜드 핑크 #D97CA9.
+      (직전 #222222 통일은 지연 님 지시로 취소. 세 아이콘의 얇은 선 두께 통일은 그대로 유지)
+   v4 (2026-12-08 00:50) — 새 필기체 도트 로고 헤더 시안(지연 님 승인) 적용.
       · 헤더 배경: 모눈 타일 → 웜 크림 단색 #FAF6EE
       · 헤더 위·아래 핑크·민트 점선 띠(:before/:after) 제거
       · 로고: 스킨 기본 타일 로고를 숨기고 새 필기체 도트 로고(archive-bossa-house-script-logo.png)를
-        가운데 배경으로 — PC 560x?·모바일 258x? (7.45:1 비율 유지, contain)
-      · 아이콘 3종(햄버거·장바구니·돋보기)·사람 아이콘 선 색을 --abh-ink(#222222)로 통일
-   v3 (2026-12-08 00:50) — 장바구니(쇼핑백) 아이콘만 선이 두껍고 색이 진해 보이던 문제 수정.
-      스킨 인라인 스타일의 `#header .top_mypage a.xans-layout-orderbasketcount svg path{fill:#ff73c1!important;stroke:#ff73c1!important}`
-      가 이 아이콘에만 밝은 핑크(#FF73C1) 1px 테두리를 덧그려, 채움(#D97CA9) 위에 다른 색 테두리가 붙어
-      햄버거·돋보기보다 두껍고 진하게 보였음 → 이 아이콘의 stroke 를 없애고 채움색만 --abh-pink 로 통일.
+        가운데 배경으로 — PC 560px 폭 · 모바일 min(258px, 66vw) (7.45:1 비율 유지, contain)
+      · 장바구니 아이콘에만 덧그려져 있던 #FF73C1 1px stroke 제거 → 세 아이콘 선 두께 통일
+   v3 (2026-12-08 00:35) — 원인 규명: 스킨 인라인 스타일
+      `#header .top_mypage a.xans-layout-orderbasketcount svg path{fill:#ff73c1!important;stroke:#ff73c1!important}`
+      가 장바구니 아이콘에만 #FF73C1 1px stroke 를 덧그려, 채움(#D97CA9) 위에 밝은 테두리가 붙어
+      혼자 두껍고 진해 보였습니다. (스킨 인라인 규칙은 남아 있으나 아래 규칙이 우선순위로 덮습니다)
    - 배경: 우유크림 1x1 심리스 타일 (24x24px 원본, PC 8px / 모바일 3px 로 반복)
    - 로고: 91x17 타일 규격 투명 PNG (2184x408 원본)
    - PC  : 유틸 38px + 로고 728x136(상단 46px) + 메뉴 44px(상단 194px) = 헤더 252px
@@ -28,9 +30,8 @@
 
 /* ---------- 색 (로고 타일 파스텔 핑크) ---------- */
 #header#header {
-  --abh-pink: #D97CA9;        /* 메뉴·유틸 글씨 */
+  --abh-pink: #D97CA9;        /* 메뉴·유틸 글씨 + 헤더 아이콘 4종 선 색 */
   --abh-pink-deep: #C25E8B;   /* hover·active */
-  --abh-ink: #222222;         /* 2026-12-08: 헤더 아이콘(햄버거·장바구니·돋보기·사람) 선 색 */
 }
 
 /* ---------- 공통 ---------- */
@@ -174,9 +175,9 @@
   display: block !important;
 }
 #header#header .top_mypage svg [stroke="#000"],
-#header#header .top_mypage svg [stroke="#000000"] { stroke: var(--abh-ink) !important; }
+#header#header .top_mypage svg [stroke="#000000"] { stroke: var(--abh-pink) !important; }
 #header#header .top_mypage svg [fill="#000"],
-#header#header .top_mypage svg [fill="#000000"] { fill: var(--abh-ink) !important; }
+#header#header .top_mypage svg [fill="#000000"] { fill: var(--abh-pink) !important; }
 
 /* 장바구니 수량 배지 — 가방 아이콘 오른쪽 위 모서리에 14px 원
    (스킨이 left/bottom 도 함께 지정해 배지가 아이콘 아래로 삐져나왔으므로 left/bottom:auto 로 고정,
@@ -441,9 +442,9 @@
     display: block !important;
   }
   #header#header .top_mypage svg [stroke="#000"],
-  #header#header .top_mypage svg [stroke="#000000"] { stroke: var(--abh-ink) !important; }
+  #header#header .top_mypage svg [stroke="#000000"] { stroke: var(--abh-pink) !important; }
   #header#header .top_mypage svg [fill="#000"],
-  #header#header .top_mypage svg [fill="#000000"] { fill: var(--abh-ink) !important; }
+  #header#header .top_mypage svg [fill="#000000"] { fill: var(--abh-pink) !important; }
 
   /* 햄버거: 헤더(78px) 세로 중앙 y=39px 에 3줄 묶음 중심을 맞춤
      (기존 스킨이 top:-10px + 음수 마진을 써서 8px 위로 쏠려 있었음)
@@ -466,9 +467,9 @@
     margin: 0 !important;
     transform: translateX(-50%) !important;
     -webkit-transform: translateX(-50%) !important;
-    color: var(--abh-ink) !important;
-    background: var(--abh-ink) !important;
-    box-shadow: 0 6.1px 0 var(--abh-ink), 0 12.2px 0 var(--abh-ink) !important;
+    color: var(--abh-pink) !important;
+    background: var(--abh-pink) !important;
+    box-shadow: 0 6.1px 0 var(--abh-pink), 0 12.2px 0 var(--abh-pink) !important;
   }
   #header#header .top_mypage a.eNavFold .icon.icoNav:before { display: none !important; }
 }
@@ -492,7 +493,7 @@
    그 때문에 혼자 두껍고 진한 핑크로 보였습니다. stroke 를 없애고 채움색만 --abh-pink(#D97CA9)로
    통일하면 두께는 채움 리본 1.6/24 비율(모바일 21px 에서 약 1.4px), 색은 다른 두 아이콘과 같아집니다. */
 #header#header .top_mypage a.xans-layout-orderbasketcount svg path {
-  fill: var(--abh-ink) !important;
+  fill: var(--abh-pink) !important;
   stroke: none !important;
   stroke-width: 0 !important;
 }
