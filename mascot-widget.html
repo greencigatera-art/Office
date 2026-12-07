@@ -25,11 +25,22 @@
     position:absolute;left:0;top:0;width:56px;height:56px;
     image-rendering:pixelated;
     transform-origin:50% 100%;
-    transition:transform .12s ease-out;
+    transition:transform .12s ease-out, opacity .22s ease;
     animation:bob 2.6s ease-in-out infinite;
   }
   #mon svg{display:block;width:100%;height:100%;shape-rendering:crispEdges;image-rendering:pixelated;}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  /* 빙글빙글 돌리거나 던졌을 때 — 어지러워서 휘청이는 모션 */
+  #mon.dizzy{animation:dizzy .95s ease-in-out;}
+  @keyframes dizzy{
+    0%{transform:rotate(0) scale(1)}
+    14%{transform:rotate(-16deg) scale(1.06,.94)}
+    30%{transform:rotate(13deg) scale(.96,1.05)}
+    46%{transform:rotate(-10deg)}
+    62%{transform:rotate(8deg)}
+    78%{transform:rotate(-4deg)}
+    100%{transform:rotate(0)}
+  }
   /* 말풍선 — 폭은 글자에 맞춰(max-content) 잡고 max-width에서만 줄바꿈한다.
      부모 컨테이너(#rig 56px)의 남은 폭에 끌려 좁아지지 않게 width를 명시한다. */
   #bub{
@@ -179,8 +190,43 @@
     if(d.on && typeof d.on === 'object'){
       ON = {hat:!!d.on.hat, lashes:!!d.on.lashes, lens:!!d.on.lens};
     }
+    /* 비로그인이면 부모가 어떤 char 를 보내든 10분 슬롯 캐릭터를 쓴다 */
+    if(MODE === 'member'){
+      clearTimeout(rotTimer); rotTimer = null; rotChar = '';
+    }else{
+      if(!rotChar){ rotChar = rotSlot(); rotSchedule(); }
+      CHAR = rotChar;
+    }
     render();
   }
+
+  /* ── 비로그인 10분 슬롯 로테이션 (2026-12-08) ─────────────────
+     시각 기준 10분 슬롯으로 캐릭터를 정한다 → 새로고침·페이지 이동에도
+     같은 슬롯의 캐릭터가 이어지고, 한 페이지에 머물러도 슬롯이 바뀌면
+     다음 캐릭터로 전환된다. 로그인 회원이 고른 캐릭터는 건드리지 않는다. */
+  var ROT_ORDER = ['aka', 'eve', 'bossa', 'house'];
+  var ROT_MS = 600000;
+  var rotTimer = null, rotChar = '';
+  function rotSlot(){ return ROT_ORDER[Math.floor(Date.now() / ROT_MS) % ROT_ORDER.length]; }
+  function rotApply(){
+    if(MODE !== 'guest'){ clearTimeout(rotTimer); rotTimer = null; return; }
+    var c = rotSlot();
+    if(c === rotChar) return;
+    rotChar = c;
+    mon.style.opacity = '0';                 /* 살짝 사라졌다가 */
+    setTimeout(function(){
+      CHAR = c; render();
+      mon.style.opacity = '1';               /* 새 캐릭터로 나타난다 */
+    }, 220);
+  }
+  function rotSchedule(){
+    clearTimeout(rotTimer);
+    var wait = ROT_MS - (Date.now() % ROT_MS) + 80;
+    rotTimer = setTimeout(function(){ rotApply(); rotSchedule(); }, wait);
+  }
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'visible' && MODE === 'guest'){ rotApply(); rotSchedule(); }
+  });
 
   /* ── URL 파라미터 (iframe src 로 바로 쏠 때) ── */
   var q = location.search.replace(/^\?/, '').split('&').reduce(function(a, kv){
@@ -244,9 +290,9 @@
   if(LOGIN){
     var mc = memberChoice();
     if(mc) apply({mode:'member', char:mc.char, on:mc.on, nick:mc.nick});
-    else apply({mode:'guest', char:q.char, on:{hat:q.hat === '1', lashes:q.lashes === '1', lens:q.lens === '1'}, nick:''});
+    else apply({mode:'guest', char:rotSlot(), on:{hat:q.hat === '1', lashes:q.lashes === '1', lens:q.lens === '1'}, nick:''});
   }else{
-    apply({mode:'guest', char:q.char, on:{hat:q.hat === '1', lashes:q.lashes === '1', lens:q.lens === '1'}, nick:''});
+    apply({mode:'guest', char:rotSlot(), on:{hat:q.hat === '1', lashes:q.lashes === '1', lens:q.lens === '1'}, nick:''});
   }
 
   /* 자사몰(layout.html)이 캐릭터 상자의 화면 좌표를 알려줄 수 있다.
@@ -256,6 +302,9 @@
     if(isFinite(x) && isFinite(y)){
       pos.x = x + ((isFinite(w) && w > 0 ? w : 56) - 56) / 2;
       pos.y = y + ((isFinite(h) && h > 0 ? h : 56) - 56) / 2;
+      /* 자사몰에서는 iframe 이 pointer-events:none 이라 손가락이 위젯에 닿지 않는다.
+         대신 부모가 알려주는 캐릭터 좌표로 같은 회전·던지기 감지를 돌린다. */
+      mFeed(x, y);
     }
     var vw = Number(d.vw), vh = Number(d.vh);
     if(isFinite(vw) && vw > 0) VW = Math.round(vw);
@@ -268,6 +317,8 @@
     var d = ev.data;
     if(!d) return;
     if(d.type === 'ab_mascot_place'){ applyPlace(d); return; }
+    if(d.type === 'ab_mascot_spin'){ reaction('spin'); return; }
+    if(d.type === 'ab_mascot_throw'){ reaction('throw'); return; }
     if(d.type !== 'ab_mascot') return;
     if(LOGIN && d.mode !== 'guest' && (d.char || d.on)) d.mode = 'member';
     apply(d);
@@ -366,7 +417,10 @@
     if(Date.now() < SEASON_OFF_AT) return t;
     return SEASON_OFF[t] || t;
   }
-  var sayTimer = null, hideTimer = null, lastText = '';
+  /* 빙글빙글 돌리거나(회전 각도 누적) 빠르게 왕복 흔들거나, 빠르게 던지면 나오는 대사 */
+  var DIZZY_SAY = ['아야.', '뭐야뭐야', '응? 왜그래요 ㅠㅠ', '어지러워... 잠깐만', '빙글빙글... 나 멀미 나요 ㅠㅠ'];
+  var THROW_SAY = ['아야.', '뭐야뭐야', '응? 왜그래요 ㅠㅠ', '으아 떴다!!', '어디로 던지는 거야 ㅠㅠ'];
+  var sayFirst = null, sayInt = null, hideTimer = null, lastText = '';
   function memberPool(){
     var base = MSAY[CHAR] || MSAY.house, out = [];
     for(var i = 0; i < base.length; i++){
@@ -393,13 +447,94 @@
     clearTimeout(hideTimer);
     hideTimer = setTimeout(function(){ bub.classList.remove('on'); }, 5500);
   }
-  function startSay(){
-    clearTimeout(sayTimer);
-    clearInterval(sayTimer);
-    setTimeout(showBubble, 4000);
-    sayTimer = setInterval(showBubble, 30000);
+  function startSay(delay){
+    clearTimeout(sayFirst); clearInterval(sayInt);
+    sayFirst = setTimeout(function(){
+      showBubble();
+      sayInt = setInterval(showBubble, 30000);
+    }, (delay === undefined ? 4000 : delay));
   }
   startSay();
+
+  /* ── 회전·왕복 흔들기·던지기 반응 ─────────────────────────────
+     반응 대사가 뜨면 30초 정기 대사는 그 뒤로 미룬다(말풍선이 겹쳐 바뀌지 않게). */
+  var dizzyT = null, reactT = 0;
+  function dizzyAnim(){
+    mon.classList.remove('dizzy');
+    void mon.offsetWidth;                     /* 같은 모션이 연속으로도 다시 돌게 */
+    mon.classList.add('dizzy');
+    clearTimeout(dizzyT);
+    dizzyT = setTimeout(function(){ mon.classList.remove('dizzy'); }, 980);
+  }
+  function reaction(kind){
+    var now = performance.now();
+    if(now - reactT < 2200) return;           /* 연속으로 두 번 튀지 않게 */
+    reactT = now;
+    var pool = kind === 'spin' ? DIZZY_SAY : THROW_SAY;
+    showBubble(pool[Math.floor(Math.random() * pool.length)]);
+    dizzyAnim();
+    startSay(30000);
+  }
+
+  /* 같은 감지기에 두 갈래 좌표가 들어온다.
+     ① 위젯이 직접 손가락·마우스를 받을 때의 포인터 좌표
+     ② 자사몰처럼 부모가 ab_mascot_place 로 알려주는 캐릭터 좌표 */
+  var mPts = [];
+  function mReset(){ mPts.length = 0; }
+  function mFeed(x, y){
+    var t = performance.now(), last = mPts[mPts.length - 1];
+    if(last){
+      var dx = x - last.x, dy = y - last.y;
+      if(dx * dx + dy * dy < 1.5) return;     /* 반올림 오차·제자리 떨림 */
+      if(t - last.t > 700) mPts.length = 0;   /* 멈췄다 다시 움직이면 새 동작으로 */
+    }
+    mPts.push({x:x, y:y, t:t});
+    while(mPts.length > 2 && t - mPts[0].t > 2600) mPts.shift();
+    checkMotion();
+  }
+  function mTurn(){                            /* 최근 2.6초 동안 돈 각도(라디안, 부호 유지) */
+    var s = 0;
+    for(var i = 2; i < mPts.length; i++){
+      var ax = mPts[i-1].x - mPts[i-2].x, ay = mPts[i-1].y - mPts[i-2].y;
+      var bx = mPts[i].x - mPts[i-1].x, by = mPts[i].y - mPts[i-1].y;
+      if(ax*ax + ay*ay < 1 || bx*bx + by*by < 1) continue;   /* 1px 미만은 반올림 잡음 */
+      var ang = Math.atan2(ax*by - ay*bx, ax*bx + ay*by);
+      if(Math.abs(ang) < 1.0) s += ang;        /* 좌표가 튄 구간은 버린다 */
+    }
+    return s;
+  }
+  function mShake(){                           /* 최근 1초 왕복 방향 전환 횟수 */
+    var now = performance.now(), n = 0, dir = 0, total = 0;
+    for(var i = 1; i < mPts.length; i++){
+      if(now - mPts[i].t > 1000) continue;
+      var dx = mPts[i].x - mPts[i-1].x;
+      if(Math.abs(dx) < 3) continue;
+      total += Math.abs(dx);
+      var d = dx > 0 ? 1 : -1;
+      if(dir && d !== dir) n++;
+      dir = d;
+    }
+    return {n:n, total:total};
+  }
+  function mSpeed(){                           /* 최근 150ms 이동 속도(px/ms) */
+    var last = mPts[mPts.length - 1];
+    if(!last) return 0;
+    for(var i = mPts.length - 2; i >= 0; i--){
+      if(last.t - mPts[i].t >= 150){
+        var dt = Math.max(1, last.t - mPts[i].t);
+        var dx = last.x - mPts[i].x, dy = last.y - mPts[i].y;
+        return Math.sqrt(dx*dx + dy*dy) / dt;
+      }
+    }
+    return 0;
+  }
+  function checkMotion(){
+    if(mPts.length < 4) return;
+    if(Math.abs(mTurn()) > Math.PI * 2.05){ mReset(); reaction('spin'); return; }   /* 2.6초 안에 한 바퀴 이상 */
+    var sh = mShake();
+    if(sh.n >= 3 && sh.total > 80){ mReset(); reaction('spin'); return; }
+    if(mSpeed() > 1.0) reaction('throw');
+  }
 
   /* ── 꾹 눌러 잡기 · 드래그 · 플링 ──────────────────────────────
      · 짧은 탭(185ms 미만)  : 지금처럼 말풍선만 띄운다.
@@ -514,6 +649,7 @@
     if(ptr) return;
     ptr = {sx:x, sy:y, bx:pos.x, by:pos.y, t0:performance.now(), grabbed:false};
     samples = []; sample(x, y);
+    mReset(); mFeed(x, y);
     clearTimeout(grabTimer); grabTimer = setTimeout(startGrab, GRAB_MS);
   }
   function gMove(x, y, e){
@@ -525,7 +661,7 @@
     }
     if(e && e.cancelable) e.preventDefault();                     /* 잡힌 뒤에만 스크롤 막음 */
     pos.x = ptr.bx + dx; pos.y = ptr.by + dy;
-    clampPos(); place(); sample(x, y);
+    clampPos(); place(); sample(x, y); mFeed(x, y);
     var v = velocity(), a = Math.max(-12, Math.min(12, v.x * 45));
     mon.style.transform = 'rotate(' + a.toFixed(1) + 'deg) scale(1.1,.92)';
   }
@@ -537,6 +673,7 @@
     if(grabbed){
       var v = velocity();
       vel.x = v.x; vel.y = v.y;
+      if(Math.sqrt(v.x*v.x + v.y*v.y) > 0.85) reaction('throw');   /* 빠르게 던지면 */
       PH = 'fly'; lastTs = 0; startLoop();
       mon.style.transform = 'scale(.94,1.06)';
       setTimeout(function(){ if(PH !== 'drag' && PH !== 'fly') mon.style.transform = ''; }, 120);
