@@ -220,7 +220,8 @@
     }, 220);
   }
   function rotSchedule(){
-    clearTimeout(rotTimer);
+    clearTimeout(rotTimer); rotTimer = null;
+    if(MODE !== 'guest') return;              /* 로그인 회원은 로테이션 없음 */
     var wait = ROT_MS - (Date.now() % ROT_MS) + 80;
     rotTimer = setTimeout(function(){ rotApply(); rotSchedule(); }, wait);
   }
