@@ -388,8 +388,8 @@
   /* 로고 273 x 51 (91 x 17 타일 x 3px) */
   #header#header .top_logo {
     top: 14px !important;
-    width: 258px !important;
-    height: 50px !important;    /* 새 필기체 로고 258x34.6 — 좌 햄버거·우 장바구니와 겹치지 않게 */
+    width: min(258px, 66vw) !important;   /* 390px 258 / 360px 238 — 좌 햄버거·우 장바구니와 겹치지 않게 */
+    height: 50px !important;
     display: block !important;
   }
 
