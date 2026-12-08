@@ -78,11 +78,13 @@
     }
   }
 
-  /* ---- 3) 상품 상세 안내 박스 ---- */
-  function detailNotice() {
-    var detail = document.querySelector(".xans-product-detail");
-    if (!detail || document.getElementById("abh-so-notice")) return;
-
+  /* ---- 상품 상세가 '지금 실제 SEASON OFF 할인 화면'인지 판정 ----
+     아래 3가지를 모두 만족할 때만 true다. 하나라도 아니면 이 스크립트는
+     가격을 손대지 않는다(신상·일반 상품, 품절, 할인 미적용).
+       1) 상품번호가 Season Off 목록(IN)에 있거나 cate_no=151 경로로 들어옴
+       2) 할인판매가(#span_product_price_sale)에 숫자가 실제로 내려옴
+       3) 품절(.sub_sold)이 화면에 노출되지 않음 */
+  function detailProductNo() {
     var no = 0;
     var input = document.querySelector('input[name="product_no"]');
     if (input && input.value) no = parseInt(input.value, 10) || 0;
@@ -90,17 +92,34 @@
       var m = /\/product\/[^\/]*\/(\d+)/.exec(location.pathname);
       if (m) no = parseInt(m[1], 10);
     }
-    if (!no) return;
+    return no;
+  }
+
+  function seasonSaleActive() {
+    var detail = document.querySelector(".xans-product-detail");
+    if (!detail) return false;
+
+    var no = detailProductNo();
+    if (!no) return false;
 
     // Season Off 상품이면 표시 (카테고리 경로로 들어온 경우도 포함)
     var inSeason = !!IN[no] || /\/category\/[^\/]*\/151\//.test(location.pathname);
-    if (!inSeason) return;
+    if (!inSeason) return false;
 
     // 할인판매가가 실제로 내려온 경우에만 (품절/미적용 상품 제외)
     var sale = document.getElementById("span_product_price_sale");
-    if (!sale || !/\d/.test(sale.textContent)) return;
+    if (!sale || !/\d/.test(sale.textContent)) return false;
     var subSold = detail.querySelector(".action_button .sub_sold");
-    if (subSold && subSold.offsetParent !== null && window.getComputedStyle(subSold).display !== "none") return;
+    if (subSold && subSold.offsetParent !== null && window.getComputedStyle(subSold).display !== "none") return false;
+
+    return true;
+  }
+
+  /* ---- 3) 상품 상세 안내 박스 ---- */
+  function detailNotice() {
+    var detail = document.querySelector(".xans-product-detail");
+    if (!detail || document.getElementById("abh-so-notice")) return;
+    if (!seasonSaleActive()) return;
 
     // 회원에게는 서버가 이미 세일가를 적용해 내려준다 → 안내를 붙이지 않는다
     var info = document.getElementById("ec-product-price-info");
@@ -120,10 +139,25 @@
     anchor.parentNode.insertBefore(box, anchor.nextSibling);
   }
 
-  /* ---- 4) 판매가 취소선 (상세, 설정 저장이 안 되는 항목 보정) ---- */
+  /* ---- 4) 판매가 취소선 (상세, 설정 저장이 안 되는 항목 보정) ----
+     실제 Season Off 할인 상품에만 긋는다. 그 밖의 상품(신상 27건 등)의
+     판매가에는 절대 취소선을 남기지 않는다. */
   function strikeOriginal() {
     var org = document.getElementById("span_product_price_text");
-    if (org) org.style.textDecoration = "line-through";
+    if (!org) return;
+
+    if (!seasonSaleActive()) {
+      // 이 스크립트가 그었던 취소선만 되돌린다(사이트 자체 스타일은 건드리지 않음)
+      if (org.getAttribute("data-abh-so-struck") === "1") {
+        org.style.textDecoration = "";
+        org.removeAttribute("data-abh-so-struck");
+      }
+      return;
+    }
+
+    // 실제 할인 화면이면 정가(#span_product_price_text)에 취소선을 긋고 표시해 둔다
+    org.style.textDecoration = "line-through";
+    org.setAttribute("data-abh-so-struck", "1");
   }
 
   /* ---- 스타일 ---- */
