@@ -8,6 +8,10 @@
       ② 아이콘·메뉴·유틸 글씨 색을 로고 타일 파스텔 핑크 계열로 통일
       (로고 추출: 메인 #F8BAD9 / 음영 #DE8AB5 → 살짝만 대비 살린 #D97CA9, hover #C25E8B)
       ③ 모바일 햄버거 3줄을 헤더 세로 중앙(y=39px)에 정렬(기존 -10px/음수 마진으로 8px 위로 쏠림)
+   v6 (2026-12-08 14:2x) — 지연 님 선택 1번(네모 픽셀 타일 · 블랙 원톤 · 2줄 Archive/Bossa House) 리마스터 로고 적용.
+      · 로고: archive-bossa-house-script-logo.png → header-logo-remaster-20261208.png (1830x682, 약 2.68:1)
+      · 2줄 로고라 세로가 길어져 PC 높이 136→144px(상단 44px, 표시 386x144) · 모바일 높이 50→66px(상단 6px, 표시 약 177x66)
+      · 배경색(#FAF6EE)·핑크 아이콘(#D97CA9)·카테고리 가로 스크롤 규칙은 그대로
    v5 (2026-12-08 01:00) — 아이콘 색 확정: 4종(햄버거·장바구니·돋보기·마이페이지 사람) 모두 브랜드 핑크 #D97CA9.
       (직전 #222222 통일은 지연 님 지시로 취소. 세 아이콘의 얇은 선 두께 통일은 그대로 유지)
    v4 (2026-12-08 00:50) — 새 필기체 도트 로고 헤더 시안(지연 님 승인) 적용.
@@ -113,7 +117,7 @@
   font-size: 0 !important;
   line-height: 0 !important;
   /* 2026-12-08: 새 필기체 도트 로고(투명 PNG)를 배경으로 그립니다 */
-  background: url("//greencigatera-art.github.io/Office/assets/archive-bossa-house-script-logo.png") no-repeat center center / contain !important;
+  background: url("//greencigatera-art.github.io/Office/assets/header-logo-remaster-20261208.png") no-repeat center center / contain !important;
   overflow: visible !important;
 }
 #header#header .top_logo img {
@@ -280,11 +284,11 @@
   #header#header .toparea .icoArrowBottom { display: none !important; }
   #header#header .toparea .xans-layout-shoppinginfo li { margin: 0 12px 0 0 !important; }
 
-  /* 로고 위치·크기 (91 x 17 타일 = 728 x 136px) */
+  /* 로고 위치·크기 (2줄 타일 로고 2.68:1 → 386 x 144px) */
   #header#header .top_logo {
-    top: 46px !important;
+    top: 44px !important;
     width: 560px !important;
-    height: 136px !important;   /* 새 필기체 로고는 7.45:1 — 560x75 로 가운데 정렬 */
+    height: 144px !important;   /* contain 이라 세로가 기준: 144 x 2.68 = 386px 폭, 아래 메뉴줄(194px)까지 6px 여유 */
   }
 
   /* 메뉴 줄 */
@@ -386,11 +390,11 @@
   #header#header div[data-ez-module="menu-main/1"] { display: none !important; }
   #header#header .top_category { display: none !important; }
 
-  /* 로고 273 x 51 (91 x 17 타일 x 3px) */
+  /* 로고 177 x 66 (2줄 타일 로고 2.68:1) */
   #header#header .top_logo {
-    top: 14px !important;
-    width: min(258px, 66vw) !important;   /* 390px 258 / 360px 238 — 좌 햄버거·우 장바구니와 겹치지 않게 */
-    height: 50px !important;
+    top: 6px !important;
+    width: min(258px, 46vw) !important;   /* 390px 179 / 360px 165 — 좌 햄버거·우 장바구니와 겹치지 않게 */
+    height: 66px !important;
     display: block !important;
   }
 
