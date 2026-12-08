@@ -116,8 +116,8 @@
   padding: 0 !important;
   font-size: 0 !important;
   line-height: 0 !important;
-  /* 2026-12-08: 새 필기체 도트 로고(투명 PNG)를 배경으로 그립니다 */
-  background: url("//greencigatera-art.github.io/Office/assets/header-logo-remaster-20261208.png") no-repeat center center / contain !important;
+  /* 2026-12-08: 위 웨이브 핑크 포인트 버전의 필기체 도트 로고(투명 PNG)를 배경으로 그립니다 */
+  background: url("//greencigatera-art.github.io/Office/assets/header-logo-pink-20261208.png") no-repeat center center / contain !important;
   overflow: visible !important;
 }
 #header#header .top_logo img {
