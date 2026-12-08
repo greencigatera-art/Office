@@ -497,3 +497,16 @@
   stroke: none !important;
   stroke-width: 0 !important;
 }
+
+/* ---------- 카테고리 하위분류 탭 좌우 스크롤 복구 (2026-12-08) ---------- */
+/* 스킨 CSS가 .ec-base-tab.typeMenu .menu 에 flex-wrap:wrap 을 걸어 하위분류가 두 줄로 접혔고,
+   탭 영역은 height:40px + overflow-y:hidden 이라 둘째 줄(Vests·Puffer Jackests)이 잘려
+   보이지도, 좌우로 밀리지도 않았습니다. 한 줄 유지 + 가로 스크롤로 되돌립니다. */
+.ec-base-tab.typeMenu .menu{
+  flex-wrap: nowrap !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.ec-base-tab.typeMenu .menu::-webkit-scrollbar{ display: none; }
+.ec-base-tab.typeMenu .menu > li{ flex: 0 0 auto; }
