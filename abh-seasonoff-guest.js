@@ -205,3 +205,53 @@
     start();
   }
 })();
+
+/* ── 브랜드 순위 탭 줄: 모바일에서 손가락으로 밀어 넘기기 (2026-12-10) ──
+   iOS 인앱 브라우저에서 .bsh-tabbar 의 overflow-x 스크롤이 먹지 않는 경우가 있어,
+   가로 방향 드래그를 직접 감지해 scrollLeft 를 움직인다. 세로 스크롤은 건드리지 않고,
+   실제로 끌었을 때만 뒤따르는 click 을 막아 탭 선택이 엉뚱하게 바뀌지 않게 한다. */
+(function () {
+  "use strict";
+  function bind(bar) {
+    if (!bar || bar.__abDragBound) return;
+    bar.__abDragBound = 1;
+    var sx = 0, sy = 0, sl = 0, locked = null, moved = false;
+    bar.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 1) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+      sl = bar.scrollLeft; locked = null; moved = false;
+    }, { passive: true });
+    bar.addEventListener("touchmove", function (e) {
+      if (e.touches.length !== 1) return;
+      var x = e.touches[0].clientX, y = e.touches[0].clientY;
+      var dx = x - sx, dy = y - sy;
+      if (locked === null) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        locked = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      }
+      if (locked !== "x") return;
+      if (e.cancelable) e.preventDefault();
+      if (Math.abs(dx) > 8) moved = true;
+      bar.scrollLeft = sl - dx;
+    }, { passive: false });
+    bar.addEventListener("touchend", function () {
+      if (moved) {
+        bar.__abNoClick = true;
+        setTimeout(function () { bar.__abNoClick = false; }, 350);
+      }
+      locked = null; moved = false;
+    }, { passive: true });
+    bar.addEventListener("touchcancel", function () { locked = null; moved = false; }, { passive: true });
+    bar.addEventListener("click", function (e) {
+      if (bar.__abNoClick) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+  }
+  function scan() {
+    var bars = document.querySelectorAll(".bsh-tabbar");
+    for (var i = 0; i < bars.length; i++) bind(bars[i]);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", scan);
+  else scan();
+  setTimeout(scan, 1200);
+  setTimeout(scan, 4000);
+})();
