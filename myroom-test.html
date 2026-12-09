@@ -3786,6 +3786,13 @@ if(mileageChip){
   });
 }
 
+function couponCondText(label){
+  var m = /(\d{1,2})\s*%/.exec(label || '');
+  var p = m ? parseInt(m[1], 10) : 0;
+  if(p >= 30) return '7만 원 이상 · 30일';
+  if(p > 0) return '3만 원 이상 · 30일';
+  return '30일';
+}
 function renderCoupons(){
   var box = el('couponlist');
   if(!S.coupons.length){
@@ -3800,10 +3807,10 @@ function renderCoupons(){
          '<div class="t1">' + c.label + (c.from === 'welcome' ? ' <span style="color:#12A97A;font-size:8px">WELCOME</span>' : '') +
          (c.from === 'complete' ? ' <span style="color:#C30C63;font-size:8px">12/25 쿠폰</span>' : '') +
          '</div>' +
-         '<div class="t2">' + c.code + ' · ~12/25</div></div>' +
+         '<div class="t2">' + c.code + ' · ' + couponCondText(c.label) + '</div></div>' +
          '<span class="st">사용가능</span></div>';
   }
-  h += '<p class="note">쿠폰번호는 <b>이 화면 아래 ‘쿠폰인증번호 등록’</b>란에 입력하면 자사몰 쿠폰으로 등록돼요. 주문서에서 <b>쿠폰 적용</b>을 눌러 골라야 할인이 들어갑니다.</p>';
+  h += '<p class="note">쿠폰번호는 <b>이 화면 아래 ‘쿠폰인증번호 등록’</b>란에 입력하면 자사몰 쿠폰으로 등록돼요. 등록한 뒤 주문서에서 <b>쿠폰 적용</b>을 눌러 골라야 할인이 들어가고, 시즌오프 30% 상품에는 쿠폰을 쓸 수 없어요.</p>';
   box.innerHTML = h;
 }
 function renderInv(){
