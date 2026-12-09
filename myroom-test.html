@@ -3789,7 +3789,7 @@ if(mileageChip){
 function renderCoupons(){
   var box = el('couponlist');
   if(!S.coupons.length){
-    box.innerHTML = '<p class="note" style="border:0;margin:0;padding:14px 0;text-align:center;">아직 받은 쿠폰이 없어요.<br>🎟 쿠폰은 12/25 마지막 날 출석하면 받을 수 있어요!</p>';
+    box.innerHTML = '<p class="note" style="border:0;margin:0;padding:14px 0;text-align:center;">아직 받은 쿠폰이 없어요.<br>🎟 쿠폰은 12/25 마지막 날 출석하면 받을 수 있어요!<br><br>이미 받은 쿠폰은 <b>이 화면 아래 ‘쿠폰인증번호 등록’</b>에 번호를 넣으면 자사몰 쿠폰으로 등록돼요.</p>';
     return;
   }
   var h = '';
@@ -3803,7 +3803,7 @@ function renderCoupons(){
          '<div class="t2">' + c.code + ' · ~12/25</div></div>' +
          '<span class="st">사용가능</span></div>';
   }
-  h += '<p class="note">테스트 화면용 쿠폰입니다. 실제 자사몰 할인 적용은 별도 설정이 필요해요.</p>';
+  h += '<p class="note">쿠폰번호는 <b>이 화면 아래 ‘쿠폰인증번호 등록’</b>란에 입력하면 자사몰 쿠폰으로 등록돼요. 주문서에서 <b>쿠폰 적용</b>을 눌러 골라야 할인이 들어갑니다.</p>';
   box.innerHTML = h;
 }
 function renderInv(){
