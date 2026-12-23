@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>오닉스 노래방 라방</title>
+<style>
+  :root {
+    --bg: #0f0b18;
+    --panel: #191326;
+    --panel-2: #241b36;
+    --border: #4a3a6b;
+    --ink: #f7f1ff;
+    --muted: #b8a8d8;
+    --mint: #42f59b;
+    --mint-dark: #158f53;
+    --rose: #ff5c8a;
+    --rose-dark: #9e1f47;
+    --gold: #ffe066;
+    --cyan: #5ce1e6;
+    --pixel: 'Galmuri11', 'Pretendard', monospace;
+    --arcade: 'Press Start 2P', 'Galmuri11', monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--pixel);
+    overflow: hidden;
+    -webkit-font-smoothing: none;
+  }
+
+  .app-shell {
+    width: 100%;
+    height: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background: #120d1e;
+    border-left: 2px solid #2b2042;
+    border-right: 2px solid #2b2042;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  @media (min-width: 520px) {
+    body {
+      background:
+        radial-gradient(circle at 20% 20%, #2a1847 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, #12362a 0%, transparent 45%),
+        #09060f;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app-shell {
+      height: min(820px, 100%);
+      border: 4px solid #4a3a6b;
+      box-shadow: 0 0 0 4px #0b0713, 0 24px 64px rgba(0,0,0,0.65);
+    }
+  }
+
+  /* Top LIVE HUD */
+  .hud {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: calc(10px + env(safe-area-inset-top)) 12px 8px;
+    background: #161022;
+    border-bottom: 3px solid var(--border);
+    z-index: 10;
+  }
+
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #d9264e;
+    color: #fff;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: bold;
+    border: 2px solid #ff8aa4;
+    box-shadow: 2px 2px 0 #570a1c;
+    line-height: 1;
+  }
+
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    background: #fff;
+    animation: blink 1s steps(2) infinite;
+  }
+
+  .viewer-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: #231938;
+    border: 2px solid #6b5696;
+    padding: 5px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .viewer-num {
+    font-family: var(--arcade);
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: -0.5px;
+  }
+
+  .round-box {
+    background: #231938;
+    border: 2px solid #6b5696;
+    padding: 5px 8px;
+    font-size: 11px;
+    color: var(--cyan);
+    white-space: nowrap;
+  }
+
+  .mute-btn {
+    appearance: none;
+    background: #231938;
+    border: 2px solid #6b5696;
+    color: var(--gold);
+    font-family: var(--pixel);
+    font-size: 12px;
+    padding: 4px 7px;
+    cursor: pointer;
+    line-height: 1;
+    min-width: 30px;
+    min-height: 26px;
+  }
+
+  .mute-btn.off {
+    color: #7c6f94;
+    border-color: #3d3154;
+  }
+
+  /* Level & gauge bar */
+  .stats-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: #120c1d;
+    border-bottom: 2px solid #2c2044;
+    font-size: 11px;
+  }
+
+  .lv-badge {
+    background: #2f234a;
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    padding: 2px 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .xp-wrap {
+    flex: 1;
+    height: 12px;
+    background: #0b0713;
+    border: 2px solid #59467e;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .xp-fill {
+    height: 100%;
+    width: 15%;
+    background: repeating-linear-gradient(
+      90deg,
+      #42f59b 0px,
+      #42f59b 8px,
+      #27cc7a 8px,
+      #27cc7a 10px
+    );
+    transition: width 0.25s steps(6);
+  }
+
+  .heart-stat {
+    color: #ff7ba5;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 11px;
+  }
+
+  /* Stage viewport */
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 220px;
+    background: #151020;
+    overflow: hidden;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+  }
+
+  canvas#stage {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  /* TJ toast overlay */
+  .tj-toast {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: #0e1433;
+    border: 3px solid var(--cyan);
+    color: #fff;
+    padding: 6px 12px;
+    font-size: 12px;
+    box-shadow: 0 4px 0 #05081a;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s steps(3), transform 0.15s steps(3);
+    white-space: nowrap;
+    z-index: 6;
+    text-align: center;
+  }
+
+  .tj-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .tj-num {
+    color: var(--gold);
+    font-family: var(--arcade);
+    font-size: 10px;
+    margin-right: 6px;
+  }
+
+  /* Floating delta popup */
+  .delta-pop {
+    position: absolute;
+    top: 48px;
+    right: 14px;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 4px 8px;
+    border: 2px solid #000;
+    pointer-events: none;
+    z-index: 7;
+    animation: floatPop 1.05s steps(10) forwards;
+    text-shadow: 1px 1px 0 #000;
+  }
+
+  .delta-pop.up { background: #173d2c; color: var(--mint); border-color: var(--mint); }
+  .delta-pop.down { background: #421426; color: #ff7ba5; border-color: var(--rose); }
+  .delta-pop.gold { background: #40320d; color: var(--gold); border-color: var(--gold); }
+
+  /* Now singing lyric strip */
+  .lyric-strip {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 50px;
+    background: rgba(12, 8, 24, 0.88);
+    border: 2px solid #ff7ba5;
+    padding: 6px 10px;
+    text-align: center;
+    font-size: 12px;
+    color: #fff;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.65);
+    display: none;
+    z-index: 5;
+  }
+
+  .lyric-strip.active { display: block; }
+  .lyric-strip .song-tag {
+    color: var(--gold);
+    font-size: 10px;
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  /* Streamer profile tag on canvas */
+  .streamer-tag {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    background: rgba(15, 11, 24, 0.78);
+    border: 2px solid rgba(255,255,255,0.28);
+    padding: 4px 8px;
+    font-size: 11px;
+    line-height: 1.3;
+    z-index: 4;
+  }
+
+  .streamer-tag strong {
+    color: #fff;
+    display: block;
+  }
+
+  .streamer-tag span {
+    color: var(--cyan);
+    font-size: 10px;
+  }
+
+  /* Live chat overlay panel */
+  .chat-panel {
+    background: var(--panel);
+    border-top: 3px solid var(--border);
+    padding: 8px 10px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .chat-feed {
+    height: 88px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 4px;
+    padding: 2px 2px 0;
+  }
+
+  .chat-msg {
+    font-size: 12px;
+    line-height: 1.35;
+    padding: 3px 6px;
+    background: rgba(255,255,255,0.04);
+    border-left: 3px solid #6b5696;
+    word-break: keep-all;
+  }
+
+  .chat-msg.leave {
+    border-left-color: var(--rose);
+    color: #ff9cb9;
+    background: rgba(255,92,138,0.08);
+  }
+
+  .chat-msg.hype {
+    border-left-color: var(--mint);
+    color: #b8ffda;
+    background: rgba(66,245,155,0.08);
+  }
+
+  .chat-msg.sys {
+    border-left-color: var(--gold);
+    color: var(--gold);
+    background: rgba(255,224,102,0.08);
+  }
+
+  .chat-nick {
+    color: var(--cyan);
+    margin-right: 5px;
+    font-weight: bold;
+  }
+
+  .chat-nick.pink { color: #ff8dc7; }
+  .chat-nick.gold { color: var(--gold); }
+  .chat-nick.mint { color: var(--mint); }
+
+  /* Highlighted active request box */
+  .request-card {
+    background: #271b3d;
+    border: 3px solid var(--gold);
+    box-shadow: 0 3px 0 #0b0713;
+    padding: 9px 11px;
+    min-height: 66px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .request-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--gold);
+    gap: 6px;
+  }
+
+  .request-text {
+    font-size: 14px;
+    line-height: 1.35;
+    color: #fff;
+    word-break: keep-all;
+  }
+
+  /* Two main choice buttons */
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 8px 10px 12px;
+    background: var(--panel);
+    flex-shrink: 0;
+  }
+
+  .px-btn {
+    appearance: none;
+    border: 3px solid #000;
+    padding: 14px 8px;
+    min-height: 54px;
+    font-family: var(--pixel);
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1.2;
+    position: relative;
+    transition: transform 0.06s steps(2);
+    color: #09130d;
+  }
+
+  .px-btn.accept {
+    background: var(--mint);
+    border-color: #c2ffe0;
+    box-shadow: 0 5px 0 var(--mint-dark), 0 7px 0 #062113;
+    color: #062113;
+  }
+
+  .px-btn.refuse {
+    background: var(--rose);
+    border-color: #ffc2d4;
+    box-shadow: 0 5px 0 var(--rose-dark), 0 7px 0 #26050e;
+    color: #fff;
+  }
+
+  .px-btn:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #000;
+  }
+
+  .px-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  /* Start & End Overlays */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(12, 8, 22, 0.86);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    z-index: 30;
+    gap: 14px;
+  }
+
+  .overlay.hidden { display: none; }
+
+  .title-card {
+    background: #1b132b;
+    border: 4px solid var(--gold);
+    box-shadow: 6px 6px 0 #08040f;
+    padding: 20px 18px;
+    width: 100%;
+    max-width: 340px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .title-badge {
+    display: inline-block;
+    align-self: center;
+    background: #d9264e;
+    color: #fff;
+    padding: 4px 10px;
+    font-size: 11px;
+    border: 2px solid #ff9db3;
+  }
+
+  .game-title {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.3;
+    color: var(--gold);
+    text-shadow: 3px 3px 0 #592600;
+  }
+
+  .game-sub {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--muted);
+    word-break: keep-all;
+  }
+
+  .best-box {
+    background: #110b1c;
+    border: 2px dashed #5d4a84;
+    padding: 8px;
+    font-size: 11px;
+    color: var(--cyan);
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    text-align: left;
+  }
+
+  .result-cell {
+    background: #110b1c;
+    border: 2px solid #4a3a6b;
+    padding: 8px;
+    font-size: 11px;
+  }
+
+  .result-cell strong {
+    display: block;
+    font-size: 14px;
+    color: var(--gold);
+    margin-top: 3px;
+  }
+
+  .start-btn {
+    background: var(--gold);
+    color: #1f1400;
+    border: 3px solid #fff3b8;
+    box-shadow: 0 5px 0 #9c7200;
+    font-family: var(--pixel);
+    font-size: 16px;
+    font-weight: bold;
+    padding: 14px 16px;
+    min-height: 50px;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  .start-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #9c7200;
+  }
+
+  @keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0.25; }
+  }
+
+  @keyframes floatPop {
+    0% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; transform: translateY(-28px); }
+  }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="hud">
+    <div class="live-pill"><span class="live-dot"></span>실시간</div>
+    <div class="viewer-box">
+      <span>시청자</span>
+      <span class="viewer-num" id="viewerNum">1686</span>
+    </div>
+    <div class="round-box" id="roundBox">1 / 10곡</div>
+    <button class="mute-btn" id="btnMute" type="button" aria-label="소리 켜기 끄기">🔊</button>
+  </header>
+
+  <div class="stats-strip">
+    <span class="lv-badge" id="lvBadge">LV.1 그냥 민간인</span>
+    <div class="xp-wrap"><div class="xp-fill" id="xpFill"></div></div>
+    <span class="heart-stat" id="heartStat">♥ 95</span>
+  </div>
+
+  <main class="stage-wrap">
+    <canvas id="stage" width="180" height="190"></canvas>
+
+    <div class="streamer-tag">
+      <strong>오닉스 (임선영)</strong>
+      <span>@asdf8841</span>
+    </div>
+
+    <div class="tj-toast" id="tjToast">
+      <span class="tj-num" id="tjNum">TJ 41892</span>
+      <span id="tjMsg">예약 완료!</span>
+    </div>
+
+    <div class="lyric-strip" id="lyricStrip">
+      <span class="song-tag" id="lyricSong">♪ 루카루카 나이트피버</span>
+      <span id="lyricLine">루카루카☆나이트피버! 따라와~</span>
+    </div>
+  </main>
+
+  <section class="chat-panel">
+    <div class="chat-feed" id="chatFeed"></div>
+    <div class="request-card" id="requestCard">
+      <div class="request-meta">
+        <span id="reqNick">★ 미쿠덕후</span>
+        <span id="reqTag">신청곡 요청</span>
+      </div>
+      <div class="request-text" id="reqText">언니 루카루카 나이트피버 해주세요</div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button class="px-btn accept" id="btnAccept" type="button">그래? 알겟어!</button>
+    <button class="px-btn refuse" id="btnRefuse" type="button">아니, 싫어..</button>
+  </div>
+
+  <!-- Start overlay -->
+  <div class="overlay" id="startOverlay">
+    <div class="title-card">
+      <span class="title-badge">● ON AIR · 노래방 라방</span>
+      <h1 class="game-title">오닉스<br>노래방 라방</h1>
+      <p class="game-sub">
+        시청자 채팅 신청곡을 받아 줄지 말지 골라 보세요.<br>
+        불러주면 미러볼 터지면서 떡상!<br>
+        거절하면 시청자 나갈지도 몰라요.
+      </p>
+      <div class="best-box" id="startBest">최고 시청자: 1,686명 · 최고 LV.1</div>
+      <button class="start-btn" id="btnStart" type="button">▶ 방송 시작하기</button>
+    </div>
+  </div>
+
+  <!-- End overlay -->
+  <div class="overlay hidden" id="endOverlay">
+    <div class="title-card">
+      <span class="title-badge" id="endBadge">방송 종료</span>
+      <h2 class="game-title" id="endTitle">오늘 라방 레전드!</h2>
+      <div class="result-grid">
+        <div class="result-cell">최종 시청자<strong id="endViewers">0명</strong></div>
+        <div class="result-cell">최종 레벨<strong id="endLv">LV.1</strong></div>
+        <div class="result-cell">완창한 곡<strong id="endAccept">0곡</strong></div>
+        <div class="result-cell">거절한 곡<strong id="endRefuse">0곡</strong></div>
+      </div>
+      <div class="best-box" id="endSummary">최고 기록 갱신!</div>
+      <button class="start-btn" id="btnRestart" type="button">↻ 다시 방송하기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const MAX_ROUNDS = 10;
+  const LEVELS = [
+    { lv: 1, name: "그냥 민간인", minXp: 0 },
+    { lv: 2, name: "방구석 1열", minXp: 100 },
+    { lv: 3, name: "단골 코노", minXp: 240 },
+    { lv: 4, name: "펌프 15레벨", minXp: 420 },
+    { lv: 5, name: "노래방 고인물", minXp: 650 }
+  ];
+
+  const REQUEST_POOL = [
+    {
+      nick: "piegod95",
+      nickColor: "pink",
+      tag: "신청곡",
+      text: "언니 루카루카 나이트피버 해주세요",
+      song: "루카루카☆나이트피버",
+      audioSrc: "song-eurobeat.mp3",
+      tj: "28194",
+      lyric: "루카루카★나이트피버! 리듬에 몸을 맡겨~",
+      acceptViewers: [320, 480],
+      acceptHearts: [45, 70],
+      acceptXp: 110,
+      refuseViewers: [-280, -180],
+      hypeChats: [
+        ["yu1mu", "언니 이걸 진짜 하노 ㅋㅋㅋㅋ"],
+        ["bin__666", "나도 이거 옛날에 불렀긔"],
+        ["promegaD", "조명 어지럽겠는데요ㅠㅜ"]
+      ],
+      leaveChats: [
+        ["piegod95", "ㅇㅋ염 그럼 안들음 ㅂㅂ"],
+        ["bareground", "그럼 리모컨 왜 듦…(ㅈㅅ)"]
+      ]
+    },
+    {
+      nick: "주닷동창",
+      nickColor: "gold",
+      tag: "신청곡",
+      text: "언니 월드 이즈 마인 가능?",
+      song: "월드 이즈 마인",
+      audioSrc: "song-pop.mp3",
+      tj: "27501",
+      lyric: "세상에서 제일 가는 공주님~♪",
+      acceptViewers: [260, 410],
+      acceptHearts: [35, 60],
+      acceptXp: 95,
+      refuseViewers: [-230, -140],
+      hypeChats: [
+        ["ns2vbv", "주전자닷컴 감성 ㄹㅇㅋㅋ"],
+        ["bluehayes", "ㅋㅋㅋ"]
+      ],
+      leaveChats: [
+        ["주닷동창", "아쉽긴한데 ㅇㅋ염"],
+        ["퇴장함", "걍 잘래"]
+      ]
+    },
+    {
+      nick: "bin__666",
+      nickColor: "cyan",
+      tag: "신청곡",
+      text: "응급실 좀 불러줘요 요즘 좀 우울함",
+      song: "응급실 (izi)",
+      audioSrc: "song-ballad.mp3",
+      tj: "14517",
+      lyric: "후회하고 있어요~ 우리 다투던 그날♪",
+      acceptViewers: [210, 350],
+      acceptHearts: [30, 50],
+      acceptXp: 85,
+      refuseViewers: [-190, -100],
+      hypeChats: [
+        ["promegaD", "감정 잡는거 개웃기노ㅠㅜ"],
+        ["piegod95", "이거 2000년대 갬성이긔"]
+      ],
+      leaveChats: [
+        ["bin__666", "언니 너무 단호하네.."],
+        ["복학생", "난 걍 나감"]
+      ]
+    },
+    {
+      nick: "ang_cabbage",
+      nickColor: "gold",
+      tag: "무리수",
+      text: "Tears +2키로 완창 가능함?",
+      song: "Tears (+2키)",
+      audioSrc: "song-rock.mp3",
+      tj: "8752",
+      lyric: "잔인한~ 여자라~ 나를 욕하지는 마~!!",
+      acceptViewers: [380, 590],
+      acceptHearts: [60, 95],
+      acceptXp: 130,
+      refuseViewers: [-90, 120],
+      tsundereRefuse: true,
+      tsundereLine: "목 나가는거보다 낫지 ㅇㅋ염 ㅋㅋㅋㅋ",
+      hypeChats: [
+        ["yu1mu", "난 하루에 저만큼 소리도 못지르는데.."],
+        ["ang_cabbage", "성대 찌릿하겠다 ㄹㅇ"]
+      ],
+      leaveChats: [
+        ["ang_cabbage", "하긴 안될거같긴 함 ㅋㅋ"],
+        ["현실인간", "단호박 ㅋ"]
+      ]
+    },
+    {
+      nick: "산타냥이",
+      nickColor: "mint",
+      tag: "신청곡",
+      text: "스웨터 크리스마스니까 캐롤 한곡만",
+      song: "미리 메리 크리스마스",
+      audioSrc: "song-pop.mp3",
+      tj: "33412",
+      lyric: "하얀 눈이 내려올 때면~ 온 세상이 물들고♪",
+      acceptViewers: [250, 390],
+      acceptHearts: [40, 65],
+      acceptXp: 90,
+      refuseViewers: [-210, -110],
+      hypeChats: [
+        ["ang_cabbage", "찌릿한 크리스마스노"],
+        ["bluehayes", "고양이 총들고있는거 뭐여요"]
+      ],
+      leaveChats: [
+        ["산타냥이", "그럼 그 스웨터 뭔데요…(ㅈㅅ)"],
+        ["루돌프", "나감 ㅂㅂ"]
+      ]
+    },
+    {
+      nick: "1987_TSLA",
+      nickColor: "pink",
+      tag: "신청곡",
+      text: "아모르파티 틀어봐요",
+      song: "아모르 파티",
+      audioSrc: "song-eurobeat.mp3",
+      tj: "47692",
+      lyric: "인생은 지금이야~ 아모르 파티♪",
+      acceptViewers: [300, 460],
+      acceptHearts: [50, 80],
+      acceptXp: 105,
+      refuseViewers: [-250, -150],
+      hypeChats: [
+        ["bareground", "펌프 15레벨 뛸거같노"],
+        ["piegod95", "방구석 텐션 뭐임 ㅋㅋ"]
+      ],
+      leaveChats: [
+        ["1987_TSLA", "아 안해주노"],
+        ["코노유저", "옆방 갈게요"]
+      ]
+    },
+    {
+      nick: "멜트러버",
+      nickColor: "cyan",
+      tag: "신청곡",
+      text: "언니 멜트 불러주면 안됨?",
+      song: "멜트 (Melt)",
+      audioSrc: "song-ballad.mp3",
+      tj: "26815",
+      lyric: "아침에 눈을 떠서~ 가장 먼저 생각하는 건♪",
+      acceptViewers: [240, 370],
+      acceptHearts: [35, 58],
+      acceptXp: 90,
+      refuseViewers: [-220, -130],
+      hypeChats: [
+        ["piegod95", "나도 언니랑 같은시기에 들었긔"],
+        ["bluehayes", "추억이노 ㄹㅇ"]
+      ],
+      leaveChats: [
+        ["멜트러버", "에이 걍 나감"],
+        ["구경꾼", "표정 겁나 무표정이네 ㅋ"]
+      ]
+    },
+    {
+      nick: "ns2vbv",
+      nickColor: "gold",
+      tag: "엉뚱신청",
+      text: "애국가 4절까지 진지하게 ㄱㄱ",
+      song: "애국가 4절",
+      audioSrc: "song-ballad.mp3",
+      tj: "1",
+      lyric: "동해물과 백두산이~ 마르고 닳도록♪",
+      acceptViewers: [420, 620],
+      acceptHearts: [55, 90],
+      acceptXp: 120,
+      refuseViewers: [-60, 140],
+      tsundereRefuse: true,
+      tsundereLine: "아니 진짜 1번 누를뻔했노 ㅋㅋㅋㅋ",
+      hypeChats: [
+        ["bareground", "1번이 진짜 애국가여요?"],
+        ["ns2vbv", "진짜 부르네 개웃기다 ㅋ"]
+      ],
+      leaveChats: [
+        ["ns2vbv", "안해주길래 ㅇㅋ염"],
+        ["bluehayes", "ㅋㅋㅋ"]
+      ]
+    },
+    {
+      nick: "아이유팬",
+      nickColor: "pink",
+      tag: "신청곡",
+      text: "좋은 날 3단고음 한번만요",
+      song: "좋은 날",
+      audioSrc: "song-pop.mp3",
+      tj: "33319",
+      lyric: "나는요~ 오빠가~ 좋은걸~ 어떡해♪",
+      acceptViewers: [290, 440],
+      acceptHearts: [45, 72],
+      acceptXp: 100,
+      refuseViewers: [-240, -140],
+      hypeChats: [
+        ["yu1mu", "음..? 의외로 잘 부르노"],
+        ["promegaD", "고음 ㅈㄴ 시원하네"]
+      ],
+      leaveChats: [
+        ["아이유팬", "그래 안부르면 ㅇㅋ염"],
+        ["시청자99", "하트 뺐음"]
+      ]
+    },
+    {
+      nick: "롤링걸러",
+      nickColor: "mint",
+      tag: "신청곡",
+      text: "막곡으로 롤링걸 달립시다",
+      song: "롤링걸 (Rolling Girl)",
+      audioSrc: "song-eurobeat.mp3",
+      tj: "27988",
+      lyric: "한 번 더! 한 번 더! 굴러갈게 오늘도♪",
+      acceptViewers: [360, 540],
+      acceptHearts: [65, 100],
+      acceptXp: 125,
+      refuseViewers: [-310, -200],
+      hypeChats: [
+        ["piegod95", "숨 안차노 ㄷㄷ"],
+        ["bin__666", "나였으면 바로 쓰러짐.."]
+      ],
+      leaveChats: [
+        ["롤링걸러", "막곡 거절은 좀.. ㅂㅂ"],
+        ["잠들기전", "잘자요"]
+      ]
+    },
+    {
+      nick: "테스형",
+      nickColor: "gold",
+      tag: "신청곡",
+      text: "테스형 원키로 시원하게 부탁",
+      song: "테스형!",
+      audioSrc: "song-rock.mp3",
+      tj: "74128",
+      lyric: "아~ 테스형! 세상이 왜 이래~♪",
+      acceptViewers: [220, 380],
+      acceptHearts: [32, 54],
+      acceptXp: 85,
+      refuseViewers: [-180, -110],
+      hypeChats: [
+        ["bareground", "갑자기 나훈아여요?"],
+        ["1987_TSLA", "어지럽다 진짜 ㅋㅋ"]
+      ],
+      leaveChats: [
+        ["테스형", "세상이 왜 이래… 나감"],
+        ["알바생", "서비스 시간 끝남"]
+      ]
+    }
+  ];
+
+  const AMBIENT_CHATS = [
+    ["bareground", "무슨 얘기 하는거여요"],
+    ["bluehayes", "ㅋㅋㅋ"],
+    ["yu1mu", "어제 입은 옷도 저거 아녔어요?..(ㅈㅅ)"],
+    ["promegaD", "조명 어지럽겠는데요ㅠㅜ"],
+    ["bin__666", "난 저 흰 리모컨 만지기도 귀찮은데.."],
+    ["piegod95", "나도 저 스웨터 있긔"],
+    ["ns2vbv", "의심이 끝도없다"]
+  ];
+
+  // State
+  let viewers = 1686;
+  let hearts = 95;
+  let xp = 0;
+  let round = 1;
+  let accepted = 0;
+  let refused = 0;
+  let busy = false;
+  let currentReq = null;
+  let deck = [];
+  let mode = "remote"; // "remote" | "sing" | "refuse" | "idle"
+  let modeTimer = 0;
+  let animTick = 0;
+  let particles = [];
+  let chatAmbientTimer = null;
+
+  // DOM
+  const canvas = document.getElementById("stage");
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+
+  const viewerNum = document.getElementById("viewerNum");
+  const roundBox = document.getElementById("roundBox");
+  const lvBadge = document.getElementById("lvBadge");
+  const xpFill = document.getElementById("xpFill");
+  const heartStat = document.getElementById("heartStat");
+  const chatFeed = document.getElementById("chatFeed");
+  const reqNick = document.getElementById("reqNick");
+  const reqTag = document.getElementById("reqTag");
+  const reqText = document.getElementById("reqText");
+  const btnAccept = document.getElementById("btnAccept");
+  const btnRefuse = document.getElementById("btnRefuse");
+  const tjToast = document.getElementById("tjToast");
+  const tjNum = document.getElementById("tjNum");
+  const tjMsg = document.getElementById("tjMsg");
+  const lyricStrip = document.getElementById("lyricStrip");
+  const lyricSong = document.getElementById("lyricSong");
+  const lyricLine = document.getElementById("lyricLine");
+  const stageWrap = document.querySelector(".stage-wrap");
+  const startOverlay = document.getElementById("startOverlay");
+  const endOverlay = document.getElementById("endOverlay");
+  const startBest = document.getElementById("startBest");
+
+  // Real MP3 karaoke tracks (works on iPhone app AND shared web links!)
+  const btnMute = document.getElementById("btnMute");
+  let isMuted = false;
+  let activeAudio = null;
+  let advanceTimer = null;
+
+  function stopSong() {
+    if (activeAudio) {
+      try {
+        activeAudio.pause();
+        activeAudio.currentTime = 0;
+      } catch (_) {}
+      activeAudio = null;
+    }
+  }
+
+  function playSong(src) {
+    stopSong();
+    if (isMuted || !src) return;
+    try {
+      const a = new Audio(src);
+      a.volume = 0.78;
+      a.loop = true;
+      activeAudio = a;
+      const p = a.play();
+      if (p && p.catch) p.catch(() => {});
+    } catch (_) {}
+  }
+
+  btnMute.addEventListener("click", () => {
+    isMuted = !isMuted;
+    btnMute.textContent = isMuted ? "🔇" : "🔊";
+    btnMute.classList.toggle("off", isMuted);
+    if (isMuted) stopSong();
+  });
+
+  // Audio (guarded for iPhone screens without AudioContext)
+  function playBlip(kind) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ac = new AC();
+      const now = ac.currentTime;
+      const notes =
+        kind === "accept" ? [523, 659, 784, 1046] :
+        kind === "refuse" ? [330, 262] :
+        kind === "gold"   ? [587, 784, 988, 1175] :
+                            [440, 554];
+      notes.forEach((freq, i) => {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+        gain.gain.setValueAtTime(0.05, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.14);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.15);
+      });
+    } catch (_) {}
+  }
+
+  function rand(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function loadBest() {
+    const bv = parseInt(localStorage.getItem("onyx_karaoke_best_viewers") || "1686", 10);
+    const bl = parseInt(localStorage.getItem("onyx_karaoke_best_lv") || "1", 10);
+    return { bv: isNaN(bv) ? 1686 : bv, bl: isNaN(bl) ? 1 : bl };
+  }
+
+  function saveBest(v, l) {
+    const { bv, bl } = loadBest();
+    let updated = false;
+    if (v > bv) {
+      localStorage.setItem("onyx_karaoke_best_viewers", String(v));
+      updated = true;
+    }
+    if (l > bl) {
+      localStorage.setItem("onyx_karaoke_best_lv", String(l));
+      updated = true;
+    }
+    return updated;
+  }
+
+  function getLevelInfo() {
+    let cur = LEVELS[0];
+    let next = LEVELS[1];
+    for (let i = 0; i < LEVELS.length; i++) {
+      if (xp >= LEVELS[i].minXp) {
+        cur = LEVELS[i];
+        next = LEVELS[i + 1] || null;
+      }
+    }
+    const pct = next
+      ? Math.max(4, Math.min(100, ((xp - cur.minXp) / (next.minXp - cur.minXp)) * 100))
+      : 100;
+    return { ...cur, pct };
+  }
+
+  function updateHUD() {
+    viewerNum.textContent = String(Math.max(0, viewers));
+    roundBox.textContent = `${Math.min(round, MAX_ROUNDS)} / ${MAX_ROUNDS}곡`;
+    heartStat.textContent = `♥ ${hearts}`;
+    const lv = getLevelInfo();
+    lvBadge.textContent = `LV.${lv.lv} ${lv.name}`;
+    xpFill.style.width = `${lv.pct}%`;
+  }
+
+  function addChat(nick, text, cls = "", nickColor = "") {
+    const el = document.createElement("div");
+    el.className = `chat-msg ${cls}`;
+    el.innerHTML = `<span class="chat-nick ${nickColor}">${nick}</span>${text}`;
+    chatFeed.appendChild(el);
+    while (chatFeed.children.length > 4) {
+      chatFeed.removeChild(chatFeed.firstChild);
+    }
+  }
+
+  function spawnDelta(text, cls = "up") {
+    const el = document.createElement("div");
+    el.className = `delta-pop ${cls}`;
+    el.textContent = text;
+    stageWrap.appendChild(el);
+    setTimeout(() => el.remove(), 1100);
+  }
+
+  function showToast(num, msg) {
+    tjNum.textContent = num;
+    tjMsg.textContent = msg;
+    tjToast.classList.add("show");
+    setTimeout(() => tjToast.classList.remove("show"), 1600);
+  }
+
+  function spawnParticles(type) {
+    const count = type === "sing" ? 12 : 6;
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: rand(22, 158),
+        y: rand(65, 130),
+        vx: (Math.random() - 0.5) * 0.9,
+        vy: -0.5 - Math.random() * 0.9,
+        life: rand(36, 72),
+        type,
+        color:
+          type === "sing"
+            ? ["#ff5c8a", "#42f59b", "#ffe066", "#5ce1e6"][rand(0, 3)]
+            : "#ff5c8a"
+      });
+    }
+  }
+
+  function buildDeck() {
+    // Always put the requested 루카루카 나이트피버 first!
+    const first = REQUEST_POOL[0];
+    const rest = REQUEST_POOL.slice(1).sort(() => Math.random() - 0.5);
+    return [first, ...rest.slice(0, MAX_ROUNDS - 1)];
+  }
+
+  function loadCurrentRequest() {
+    currentReq = deck[round - 1];
+    reqNick.textContent = `★ ${currentReq.nick}`;
+    reqTag.textContent = currentReq.tag;
+    reqText.textContent = currentReq.text;
+    addChat(currentReq.nick, currentReq.text, "sys", currentReq.nickColor || "gold");
+    mode = "remote";
+    lyricStrip.classList.remove("active");
+    btnAccept.disabled = false;
+    btnRefuse.disabled = false;
+    busy = false;
+  }
+
+  function startGame() {
+    viewers = 1686;
+    hearts = 95;
+    xp = 0;
+    round = 1;
+    accepted = 0;
+    refused = 0;
+    particles = [];
+    chatFeed.innerHTML = "";
+    deck = buildDeck();
+    startOverlay.classList.add("hidden");
+    endOverlay.classList.add("hidden");
+    addChat("알림", "오닉스님 라방 켬", "sys", "gold");
+    addChat("piegod95", "어 오늘 고양이 스웨터네", "", "pink");
+    updateHUD();
+    loadCurrentRequest();
+    playBlip("start");
+
+    if (chatAmbientTimer) clearInterval(chatAmbientTimer);
+    chatAmbientTimer = setInterval(() => {
+      if (busy || !startOverlay.classList.contains("hidden") || !endOverlay.classList.contains("hidden")) return;
+      if (Math.random() < 0.45) {
+        const [n, t] = AMBIENT_CHATS[rand(0, AMBIENT_CHATS.length - 1)];
+        addChat(n, t, "", ["", "pink", "mint"][rand(0, 2)]);
+      }
+    }, 3400);
+  }
+
+  function endGame() {
+    stopSong();
+    if (advanceTimer) clearTimeout(advanceTimer);
+    if (chatAmbientTimer) clearInterval(chatAmbientTimer);
+    btnAccept.disabled = true;
+    btnRefuse.disabled = true;
+    lyricStrip.classList.remove("active");
+    const lv = getLevelInfo();
+    const isBest = saveBest(viewers, lv.lv);
+    const { bv } = loadBest();
+
+    document.getElementById("endViewers").textContent = `${viewers.toLocaleString()}명`;
+    document.getElementById("endLv").textContent = `LV.${lv.lv} ${lv.name}`;
+    document.getElementById("endAccept").textContent = `${accepted}곡`;
+    document.getElementById("endRefuse").textContent = `${refused}곡`;
+
+    if (viewers < 300) {
+      document.getElementById("endBadge").textContent = "조기 방종…";
+      document.getElementById("endTitle").textContent = "시청자 다 나감 ㅠㅠ";
+    } else if (lv.lv >= 4) {
+      document.getElementById("endBadge").textContent = "떡상 대성공!";
+      document.getElementById("endTitle").textContent = "오늘 라방 레전드!";
+    } else {
+      document.getElementById("endBadge").textContent = "방송 종료";
+      document.getElementById("endTitle").textContent = "즐거웠던 노래방!";
+    }
+
+    document.getElementById("endSummary").textContent = isBest
+      ? `🎉 최고 기록 갱신! 역대 최고 ${bv.toLocaleString()}명`
+      : `역대 최고 시청자: ${bv.toLocaleString()}명`;
+
+    endOverlay.classList.remove("hidden");
+  }
+
+  function advanceRound() {
+    stopSong();
+    if (viewers <= 100 || round >= MAX_ROUNDS) {
+      endGame();
+      return;
+    }
+    round++;
+    updateHUD();
+    loadCurrentRequest();
+  }
+
+  function handleAccept() {
+    if (busy || !currentReq) return;
+    busy = true;
+    btnAccept.disabled = true;
+    btnRefuse.disabled = true;
+
+    const dv = rand(currentReq.acceptViewers[0], currentReq.acceptViewers[1]);
+    const dh = rand(currentReq.acceptHearts[0], currentReq.acceptHearts[1]);
+    const prevLv = getLevelInfo().lv;
+
+    viewers += dv;
+    hearts += dh;
+    xp += currentReq.acceptXp;
+    accepted++;
+    mode = "sing";
+    modeTimer = 110;
+
+    showToast(`TJ ${currentReq.tj}`, `${currentReq.song} 예약 완료!`);
+    lyricSong.textContent = `♪ ${currentReq.song}`;
+    lyricLine.textContent = currentReq.lyric;
+    lyricStrip.classList.add("active");
+    spawnDelta(`+${dv}명!`, "up");
+    spawnParticles("sing");
+    playSong(currentReq.audioSrc);
+    playBlip("accept");
+
+    currentReq.hypeChats.forEach(([n, t], i) => {
+      setTimeout(() => addChat(n, t, "hype", ["mint", "gold", "pink"][i % 3]), 350 + i * 750);
+    });
+
+    const newLv = getLevelInfo();
+    if (newLv.lv > prevLv) {
+      setTimeout(() => {
+        spawnDelta(`LV.${newLv.lv} UP!`, "gold");
+        addChat("시스템", `레벨업! [LV.${newLv.lv} ${newLv.name}] 달성`, "sys", "gold");
+        playBlip("gold");
+      }, 950);
+    }
+
+    updateHUD();
+    if (advanceTimer) clearTimeout(advanceTimer);
+    advanceTimer = setTimeout(advanceRound, 4500);
+  }
+
+  function handleRefuse() {
+    if (busy || !currentReq) return;
+    busy = true;
+    btnAccept.disabled = true;
+    btnRefuse.disabled = true;
+
+    const isPlotTwist = currentReq.tsundereRefuse && Math.random() < 0.72;
+    refused++;
+
+    if (isPlotTwist) {
+      const dv = rand(70, 140);
+      viewers += dv;
+      hearts += 18;
+      xp += 35;
+      mode = "remote";
+      spawnDelta(`+${dv}명 폭소!`, "gold");
+      addChat("오닉스", "그건 좀 아니지 ㅋㅋㅋ", "sys", "gold");
+      addChat("시청자", currentReq.tsundereLine, "hype", "mint");
+      playBlip("gold");
+    } else {
+      const dv = rand(currentReq.refuseViewers[0], currentReq.refuseViewers[1]);
+      viewers = Math.max(0, viewers + dv);
+      mode = "refuse";
+      spawnDelta(`${dv}명`, "down");
+      addChat("오닉스", "아니, 싫어..", "leave", "pink");
+      currentReq.leaveChats.forEach(([n, t], i) => {
+        setTimeout(() => addChat(n, t, "leave", "pink"), 260 + i * 360);
+      });
+      spawnParticles("refuse");
+      playBlip("refuse");
+    }
+
+    updateHUD();
+    if (advanceTimer) clearTimeout(advanceTimer);
+    advanceTimer = setTimeout(advanceRound, 1650);
+  }
+
+  btnAccept.addEventListener("click", handleAccept);
+  btnRefuse.addEventListener("click", handleRefuse);
+  document.getElementById("btnStart").addEventListener("click", startGame);
+  document.getElementById("btnRestart").addEventListener("click", startGame);
+
+  // Pixel art helper
+  function px(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  }
+
+  function drawBackground() {
+    const isDisco = mode === "sing";
+    // Noraebang ceiling & back wall
+    px(0, 0, 180, 44, isDisco ? "#191229" : "#5e574c");
+    px(0, 44, 180, 146, isDisco ? "#161124" : "#3f3a36");
+
+    // Warm yellow LED ceiling cove light (from video!)
+    if (!isDisco) {
+      px(0, 0, 56, 36, "#c9a65b");
+      px(0, 0, 32, 26, "#f5dc8c");
+      px(56, 0, 16, 44, "#947d56");
+      // Smoke detector dot on ceiling
+      px(116, 18, 8, 3, "#d6cfc2");
+      px(118, 21, 4, 2, "#b5afa3");
+    } else {
+      // Spinning pixel mirror ball
+      px(89, 0, 2, 12, "#aaa");
+      px(82, 12, 16, 14, "#cfd8e3");
+      px(84, 10, 12, 2, "#cfd8e3");
+      px(84, 26, 12, 2, "#9cb0c9");
+      const shift = Math.floor(animTick / 8) % 2;
+      for (let by = 12; by < 26; by += 4) {
+        for (let bx = 82; bx < 98; bx += 4) {
+          px(bx + shift * 2, by, 2, 2, (bx + by) % 8 === 0 ? "#ffffff" : "#6c86a8");
+        }
+      }
+      // Flashing mirror-ball disco beams (green / red / cyan / pink)
+      const cols = ["#42f59b", "#ff477e", "#5ce1e6", "#ffe066"];
+      const t = animTick * 0.08;
+      for (let i = 0; i < 4; i++) {
+        ctx.save();
+        ctx.globalAlpha = 0.22;
+        ctx.fillStyle = cols[(i + Math.floor(animTick / 16)) % 4];
+        const ang = Math.sin(t + i * 1.6) * 42;
+        ctx.beginPath();
+        ctx.moveTo(90, 20);
+        ctx.lineTo(90 + ang - 22, 190);
+        ctx.lineTo(90 + ang + 22, 190);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Textured karaoke wall panel strip (matches video!)
+    px(0, 96, 180, 18, isDisco ? "#2a233d" : "#a89d8e");
+    for (let x = 2; x < 180; x += 6) {
+      px(x, 99 + ((x * 7) % 10), 2, 2, isDisco ? "#3a3154" : "#786f63");
+    }
+
+    // Black leather karaoke sofa
+    px(0, 114, 180, 52, isDisco ? "#0c0a14" : "#1c1c20");
+    px(0, 112, 180, 5, isDisco ? "#221d33" : "#3a3a42");
+    px(0, 140, 180, 2, isDisco ? "#181326" : "#2d2d35");
+
+    // Marble table & brown satchel bag on right (from video!)
+    px(122, 144, 58, 46, "#141418");
+    px(122, 144, 58, 3, "#474752");
+    // Brown satchel bag
+    px(134, 128, 32, 20, "#6e4228");
+    px(136, 125, 28, 4, "#8a5636");
+    px(134, 134, 32, 2, "#4a2a17");
+    px(148, 134, 5, 5, "#d4a65e"); // brass buckle
+    // Bag strap
+    px(142, 120, 3, 6, "#57321d");
+    px(155, 120, 3, 6, "#57321d");
+  }
+
+  function drawOnyx() {
+    const bounce = mode === "sing" ? Math.round(Math.sin(animTick * 0.35) * 2) : Math.round(Math.sin(animTick * 0.08) * 1);
+    const sway = mode === "sing" ? Math.round(Math.sin(animTick * 0.18) * 3) : 0;
+    const baseX = 76 + sway;
+    const baseY = 48 + bounce;
+
+    // Legs & denim jeans sitting on the black leather sofa!
+    const lx = baseX - 24;
+    const ly = baseY + 86;
+    const legTap = mode === "sing" ? Math.round(Math.sin(animTick * 0.45) * 2) : 0;
+    // Left thigh & knee
+    px(lx + 1, ly, 22, 24, "#2d4c7c");
+    px(lx + 3, ly + 2, 16, 18, "#3b629e");
+    px(lx + 5, ly + 18, 12, 4, "#5a82c2"); // knee highlight
+    // Right thigh & knee
+    px(lx + 26, ly, 22, 24, "#2d4c7c");
+    px(lx + 28, ly + 2, 16, 18, "#3b629e");
+    px(lx + 30, ly + 18, 12, 4, "#5a82c2");
+    // Left calf & sock/sneaker
+    px(lx + 2, ly + 22, 18, 22 - legTap, "#233c63");
+    px(lx + 4, ly + 22, 12, 18 - legTap, "#2f5185");
+    px(lx + 1, ly + 42 - legTap, 20, 6, "#f2f0ec"); // sneaker
+    px(lx + 1, ly + 46 - legTap, 22, 3, "#363640"); // sole
+    // Right calf & sock/sneaker
+    px(lx + 28, ly + 22, 18, 22 + legTap, "#233c63");
+    px(lx + 30, ly + 22, 12, 18 + legTap, "#2f5185");
+    px(lx + 27, ly + 42 + legTap, 20, 6, "#f2f0ec"); // sneaker
+    px(lx + 27, ly + 46 + legTap, 22, 3, "#363640"); // sole
+    // Center seam / shadow between legs
+    px(lx + 23, ly + 4, 3, 20, "#182842");
+
+    // Ponytail behind head
+    px(baseX - 18, baseY + 14, 10, 14, "#17141d");
+    px(baseX - 20, baseY + 22, 6, 8, "#221d2b");
+
+    // Green Christmas ugly sweatshirt (authentic from video!)
+    const sx = baseX - 26;
+    const sy = baseY + 34;
+    px(sx, sy, 52, 54, "#2a7d38");
+    px(sx - 10, sy + 6, 14, 42, "#236b2f"); // left sleeve
+    px(sx + 48, sy + 6, 14, 42, "#236b2f"); // right sleeve
+    // Sweater bottom rib hem
+    px(sx - 1, sy + 52, 54, 4, "#1d5927");
+    // Sweater collar
+    px(baseX - 10, sy - 2, 20, 5, "#195222");
+    px(baseX - 8, sy, 16, 2, "#3da34e");
+
+    // Pixel ornaments on green sweater
+    px(sx + 8, sy + 10, 6, 6, "#ff4747"); // red bauble
+    px(sx + 10, sy + 8, 2, 2, "#ffe066");
+    px(sx + 34, sy + 9, 6, 6, "#4da6ff"); // blue bauble
+    px(sx + 36, sy + 7, 2, 2, "#ffe066");
+    px(sx + 20, sy + 14, 6, 6, "#ffe066"); // gold bauble
+    px(sx + 40, sy + 20, 5, 5, "#ff7b29"); // orange bauble
+    px(sx + 6, sy + 24, 5, 5, "#ff5c8a");
+    // Tiny sparkle dots
+    px(sx + 16, sy + 7, 2, 2, "#dfffd6");
+    px(sx + 29, sy + 18, 2, 2, "#dfffd6");
+    px(sx + 12, sy + 36, 2, 2, "#ffe066");
+
+    // Signature Santa-hat cat graphic on sweater!!
+    const cx = baseX - 9;
+    const cy = sy + 28;
+    px(cx, cy + 4, 16, 14, "#d99259"); // cat body/head
+    px(cx + 2, cy + 7, 4, 4, "#fff2e0"); // muzzle
+    px(cx + 4, cy + 9, 2, 2, "#221b18"); // nose
+    px(cx + 3, cy + 5, 2, 2, "#221b18"); // eye
+    px(cx + 10, cy + 5, 2, 2, "#221b18"); // eye
+    // Santa hat
+    px(cx + 1, cy - 1, 14, 4, "#e63946");
+    px(cx + 3, cy - 4, 8, 3, "#e63946");
+    px(cx, cy + 2, 16, 2, "#ffffff"); // brim
+    px(cx + 11, cy - 4, 3, 3, "#ffffff"); // pom
+    // Tiny toy rifle graphic
+    px(cx + 15, cy + 9, 10, 2, "#1f1f24");
+    px(cx + 18, cy + 11, 3, 3, "#ff5e3a");
+
+    // Neck
+    px(baseX - 6, baseY + 28, 12, 8, "#f0c8b0");
+
+    // Head / Face
+    px(baseX - 15, baseY + 2, 30, 28, "#f7d4be");
+    px(baseX - 17, baseY + 8, 2, 16, "#f7d4be");
+    px(baseX + 15, baseY + 8, 2, 16, "#f7d4be");
+    // Hair top & sides
+    px(baseX - 17, baseY - 2, 34, 10, "#17141d");
+    px(baseX - 18, baseY + 2, 5, 16, "#17141d");
+    px(baseX + 13, baseY + 2, 5, 16, "#17141d");
+    // Wispy bangs (from video!)
+    px(baseX - 9, baseY + 8, 2, 6, "#17141d");
+    px(baseX - 1, baseY + 8, 2, 7, "#17141d");
+    px(baseX + 7, baseY + 8, 2, 5, "#17141d");
+
+    // Blush (extra rosy under noraebang lights!)
+    px(baseX - 13, baseY + 19, 6, 4, "#f29ca3");
+    px(baseX + 7, baseY + 19, 6, 4, "#f29ca3");
+
+    // Expressions by mode
+    if (mode === "sing") {
+      // Emotional squeezed-shut eyes (>< / --)
+      px(baseX - 10, baseY + 15, 6, 2, "#24191c");
+      px(baseX - 10, baseY + 13, 2, 2, "#24191c");
+      px(baseX + 4, baseY + 15, 6, 2, "#24191c");
+      px(baseX + 8, baseY + 13, 2, 2, "#24191c");
+      // Wide open singing mouth
+      const openH = 5 + (Math.floor(animTick / 6) % 3);
+      px(baseX - 4, baseY + 21, 8, openH, "#6b1f2f");
+      px(baseX - 2, baseY + 21, 4, 2, "#ff8da3");
+    } else if (mode === "refuse") {
+      // Unimpressed flat eyes + pout
+      px(baseX - 10, baseY + 15, 6, 2, "#24191c");
+      px(baseX + 4, baseY + 15, 6, 2, "#24191c");
+      px(baseX - 4, baseY + 23, 8, 2, "#7d3540");
+      // Angry/sweat pixel icon
+      px(baseX + 18, baseY + 2, 3, 5, "#5ce1e6");
+      px(baseX + 19, baseY + 7, 2, 2, "#fff");
+    } else {
+      // Focused picking-song-on-remote expression
+      px(baseX - 10, baseY + 14, 5, 2, "#24191c");
+      px(baseX - 8, baseY + 16, 3, 2, "#24191c");
+      px(baseX + 5, baseY + 14, 5, 2, "#24191c");
+      px(baseX + 6, baseY + 16, 3, 2, "#24191c");
+      px(baseX - 3, baseY + 22, 6, 2, "#a34d55");
+    }
+
+    // Disco specular light spots on hair & sweater during singing!
+    if (mode === "sing") {
+      const f = Math.floor(animTick / 6) % 4;
+      const c1 = ["#42f59b", "#ff5c8a", "#5ce1e6", "#ffe066"][f];
+      const c2 = ["#ff5c8a", "#ffe066", "#42f59b", "#5ce1e6"][f];
+      px(baseX - 6, baseY, 4, 3, c1);
+      px(sx + 4, sy + 18, 5, 4, c2);
+      px(sx + 38, sy + 14, 5, 4, c1);
+    }
+
+    // Props & Hands by mode
+    if (mode === "sing") {
+      // Raised dramatic right hand!
+      const hx = baseX - 38;
+      const hy = baseY + 16 - Math.round(Math.sin(animTick * 0.25) * 3);
+      px(hx + 8, hy + 18, 12, 16, "#236b2f"); // sleeve
+      px(hx, hy, 12, 14, "#f7d4be"); // palm
+      px(hx - 2, hy - 5, 3, 6, "#f7d4be"); // fingers spread
+      px(hx + 2, hy - 7, 3, 8, "#f7d4be");
+      px(hx + 6, hy - 7, 3, 8, "#f7d4be");
+      px(hx + 10, hy - 4, 3, 6, "#f7d4be");
+
+      // White wireless karaoke mic (iconic from video!)
+      const mx = baseX + 1;
+      const my = baseY + 26;
+      px(mx - 4, my, 12, 34, "#f0f2f7"); // white handle
+      px(mx + 5, my + 2, 3, 30, "#c8d0e0"); // shade
+      px(mx - 6, my - 9, 16, 11, "#9aa5ba"); // mic grille
+      px(mx - 4, my - 11, 12, 3, "#c0cae0");
+      // Hand gripping mic
+      px(mx - 8, my + 8, 14, 10, "#f7d4be");
+    } else if (mode === "refuse") {
+      // Waving hand "no thanks"
+      px(baseX - 24, baseY + 42, 14, 10, "#f7d4be");
+      px(baseX - 26, baseY + 34, 4, 8, "#f7d4be");
+      px(baseX + 14, baseY + 52, 14, 10, "#f7d4be");
+      // Mic lowered
+      px(baseX + 20, baseY + 56, 8, 22, "#d8dee8");
+    } else {
+      // Chunky white TJ karaoke remote held in both hands! (from frames 7-8!)
+      const rx = baseX - 28;
+      const ry = baseY + 72;
+      px(rx, ry, 58, 22, "#eceff5");
+      px(rx + 2, ry + 20, 54, 4, "#9aa4b8");
+      px(rx + 2, ry - 3, 54, 4, "#ffffff");
+      // Colorful pixel remote buttons
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 8; col++) {
+          const bcol =
+            row === 0 && col < 2 ? "#42f59b" :
+            row === 2 && col > 5 ? "#ff5c8a" :
+            (col + row) % 3 === 0 ? "#ffe066" : "#7e8a9e";
+          px(rx + 5 + col * 6, ry + 3 + row * 5, 4, 3, bcol);
+        }
+      }
+      // Two hands holding remote sides
+      px(rx - 4, ry + 4, 10, 12, "#f7d4be");
+      px(rx + 52, ry + 4, 10, 12, "#f7d4be");
+      // Small white mic tucked on side
+      px(rx - 10, ry + 14, 16, 8, "#dce2ed");
+      px(rx - 16, ry + 13, 8, 10, "#8d98ad");
+    }
+  }
+
+  function drawParticles() {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life--;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      ctx.globalAlpha = Math.min(1, p.life / 20);
+      if (p.type === "sing") {
+        // Pixel music note
+        px(p.x, p.y, 2, 7, p.color);
+        px(p.x - 3, p.y + 5, 4, 3, p.color);
+        px(p.x + 2, p.y, 3, 2, p.color);
+      } else {
+        // Broken heart / tiny tear
+        px(p.x, p.y, 2, 2, "#ff5c8a");
+        px(p.x + 3, p.y, 2, 2, "#ff5c8a");
+        px(p.x + 1, p.y + 2, 3, 2, "#ff5c8a");
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function loop() {
+    animTick++;
+    if (mode === "sing" && animTick % 14 === 0) {
+      spawnParticles("sing");
+    }
+    drawBackground();
+    drawOnyx();
+    drawParticles();
+    requestAnimationFrame(loop);
+  }
+
+  // Initial saved best display
+  const initBest = loadBest();
+  startBest.textContent = `최고 시청자: ${initBest.bv.toLocaleString()}명 · 최고 LV.${initBest.bl}`;
+  updateHUD();
+  loop();
+})();
+</script>
+</body>
+</html>
