@@ -1,8 +1,10 @@
 /*!
  * ab-snow-effect.js — 아카이브 보사 하우스 자사몰 눈 효과
- * 서울 현재 날씨(Open-Meteo)가 눈일 때만 도트 눈송이 + 동그란 픽셀 눈을 내립니다.
+ * 전국 주요 지역(14곳) 중 한 곳이라도 눈이 오거나 크리스마스 기간(12/24~25)일 때
+ * 도트 눈송이 + 동그란 픽셀 눈을 내립니다.
+ * 크리스마스 기간(2026-12-24 00:00 ~ 2026-12-25 23:59:59.999 KST)에는 날씨와 무관하게 강제 표시
  * 미리보기: ?ab_snow=1 로 날씨와 무관하게 강제 표시
- * v20261214
+ * v20261224xmas
  */
 (function () {
   "use strict";
@@ -11,17 +13,33 @@
   window.__abSnowEffectLoaded = true;
 
   /* ---------- 설정 ---------- */
-  var SEOUL_LAT = 37.5665;
-  var SEOUL_LON = 126.978;
+  var KR_CITIES = [
+    { name: "서울", lat: 37.5665, lon: 126.9780 },
+    { name: "인천", lat: 37.4563, lon: 126.7052 },
+    { name: "수원", lat: 37.2636, lon: 127.0286 },
+    { name: "춘천", lat: 37.8813, lon: 127.7298 },
+    { name: "강릉", lat: 37.7519, lon: 128.8761 },
+    { name: "아산", lat: 36.7898, lon: 127.0018 },
+    { name: "청주", lat: 36.6424, lon: 127.4890 },
+    { name: "대전", lat: 36.3504, lon: 127.3845 },
+    { name: "전주", lat: 35.8242, lon: 127.1480 },
+    { name: "광주", lat: 35.1595, lon: 126.8526 },
+    { name: "대구", lat: 35.8714, lon: 128.6014 },
+    { name: "울산", lat: 35.5384, lon: 129.3114 },
+    { name: "부산", lat: 35.1796, lon: 129.0756 },
+    { name: "제주", lat: 33.4996, lon: 126.5312 }
+  ];
   var WEATHER_URL =
     "https://api.open-meteo.com/v1/forecast?latitude=" +
-    SEOUL_LAT +
+    KR_CITIES.map(function (c) { return c.lat; }).join(",") +
     "&longitude=" +
-    SEOUL_LON +
+    KR_CITIES.map(function (c) { return c.lon; }).join(",") +
     "&current=weather_code";
-  var CACHE_KEY = "ab_seoul_weather_v1";
+  var CACHE_KEY = "ab_kr_weather_v1";
   var CACHE_MS = 1800000; /* 30분 */
   var SNOW_CODES = [71, 73, 75, 77, 85, 86];
+  var XMAS_START = Date.parse("2026-12-24T00:00:00+09:00");
+  var XMAS_END = Date.parse("2026-12-25T23:59:59.999+09:00");
 
   /* ---------- 스프라이트 (미리보기와 동일) ---------- */
   var FLAKE_GRID = [
@@ -104,9 +122,24 @@
     }
   }
 
+  function isChristmas() {
+    var now = Date.now();
+    return now >= XMAS_START && now <= XMAS_END;
+  }
+
   function isSnowCode(code) {
     for (var i = 0; i < SNOW_CODES.length; i++) {
       if (SNOW_CODES[i] === code) return true;
+    }
+    return false;
+  }
+
+  function anySnow(data) {
+    var items = Array.isArray(data) ? data : [data];
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i];
+      var code = item && item.current ? Number(item.current.weather_code) : NaN;
+      if (!isNaN(code) && isSnowCode(code)) return true;
     }
     return false;
   }
@@ -116,23 +149,23 @@
       var raw = localStorage.getItem(CACHE_KEY);
       if (!raw) return null;
       var o = JSON.parse(raw);
-      if (!o || typeof o.t !== "number" || typeof o.code !== "number") return null;
+      if (!o || typeof o.t !== "number" || typeof o.snow !== "boolean") return null;
       if (Date.now() - o.t > CACHE_MS) return null;
-      return o.code;
+      return o.snow;
     } catch (e) {
       return null;
     }
   }
 
-  function writeCache(code) {
+  function writeCache(snow) {
     try {
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ code: code, t: Date.now() }));
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ snow: snow, t: Date.now() }));
     } catch (e) {
       /* 저장소를 못 쓰면 매번 조회 */
     }
   }
 
-  function fetchWeatherCode() {
+  function fetchWeatherSnow() {
     var cached = readCache();
     if (cached !== null) return Promise.resolve(cached);
 
@@ -142,10 +175,17 @@
         return res.json();
       })
       .then(function (data) {
-        var code = data && data.current ? Number(data.current.weather_code) : NaN;
-        if (isNaN(code)) throw new Error("no weather_code");
-        writeCache(code);
-        return code;
+        var items = Array.isArray(data) ? data : [data];
+        var valid = 0;
+        for (var i = 0; i < items.length; i++) {
+          var item = items[i];
+          var code = item && item.current ? Number(item.current.weather_code) : NaN;
+          if (!isNaN(code)) valid++;
+        }
+        if (!valid) throw new Error("no weather_code");
+        var snow = anySnow(data);
+        writeCache(snow);
+        return snow;
       })
       .catch(function () {
         return null;
@@ -269,12 +309,12 @@
   }
 
   function boot() {
-    if (forced()) {
+    if (forced() || isChristmas()) {
       start();
       return;
     }
-    fetchWeatherCode().then(function (code) {
-      if (code !== null && isSnowCode(code)) start();
+    fetchWeatherSnow().then(function (snow) {
+      if (snow === true) start();
     });
   }
 
