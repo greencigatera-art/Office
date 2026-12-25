@@ -2948,59 +2948,13 @@ function renderCal(){
        : '🎄 <b>12/12~12/25</b> 어드벤트 · 놓친 날도 12/25까지 칸을 눌러 출석 도장을 찍을 수 있어요!') + '</p>';
   h += '</div>';
 
-  /* 사전 출석 8칸 (12/4 ~ 12/11) — 12/12 어드벤트 전, 보상은 캐릭터 호감도뿐 */
-  var phase = prePhase();
-  h += '<div class="prewrap">';
-  h += '<div class="advhead">❤️ 사전 출석체크 <b>12/04 ~ 12/11</b><span>매일 호감도 +' + PRE_BOND + '</span></div>';
-  h += '<div class="pregrid">';
-  for(var pd = PRE_FROM; pd <= PRE_TO; pd++){
-    var pdn = preDone(pd);
-    var pwn = (!pdn) ? claimKind(pd) : '';
-    h += '<button type="button" class="advc prec' + (pdn ? ' done' : '') + (pwn ? ' ' + pwn : '') + '" data-pre="' + pd + '" aria-label="12/' + pd + ' 사전 출석">' +
-         '<i class="box">' + (pdn ? '❤' : '♡') + '</i><b>' + pd + '</b><span>' + PRE_DOW[pd] + '</span>' +
-         (pdn ? '<em>출석</em>' : '') + '</button>';
-  }
-  h += '</div>';
-  if(phase === 'before'){
-    h += '<div class="advrw"><b>📅 12/4(금) 오픈</b><span>오전 7시부터</span><i>매일 호감도 +' + PRE_BOND + '</i></div>';
-  }else{
-    h += '<div class="advrw"><b>❤️ 캐릭터 호감도</b><span>출석하면</span><i>하루 1회 +' + PRE_BOND + '</i></div>';
-  }
-  h += '<p class="advnote">12/4(금)~12/11(금)은 소품·쿠폰 없이 <b>캐릭터 호감도</b>만 올라요. 12/12(토)부터 크리스마스 어드벤트가 시작돼요.</p>';
-  h += '</div>';
-
-  /* 어드벤트 14칸 (12/12 ~ 12/25) */
-  h += '<div class="advwrap">';
-  h += '<div class="advhead">📅 크리스마스 어드벤트 출석체크 <b>12/12 ~ 12/25</b><span>' + (advOver ? '이벤트 종료 · 12/12 ~ 12/25' : '매일 소품 · 12/24 산타모자 · 12/25 쿠폰') + '</span></div>';
-  h += '<div class="advgrid">';
-  for(var ad = ADVENT_FROM; ad <= ADVENT_TO; ad++){
-    var dn = att.indexOf(ad) >= 0;
-    var isSanta = (ad === SANTA_DAY);
-    var lbl = isSanta ? '산타모자' : ((ad === ADVENT_TO) ? 'D-DAY' : ('D-' + (ADVENT_TO - ad)));
-    var wn = (!dn) ? (advOver ? 'ended' : claimKind(ad)) : '';
-    h += '<button type="button" class="advc' + (isSanta ? ' santa' : '') + (dn ? ' done' : '') + (wn ? ' ' + wn : '') + '" data-day="' + ad + '" aria-label="12/' + ad + (isSanta ? ' 이브 선물 산타모자' : ' 어드벤트 출석') + '">' +
-         (isSanta
-            ? '<i class="box hatic">' + hatMiniSVG() + '</i>'
-            : '<i class="box">' + (dn ? '★' : '🎁') + '</i>') +
-         '<b>' + ad + '</b><span>' + lbl + '</span>' +
-         (dn ? '<em>출석</em>' : '') + '</button>';
-  }
-  h += '</div>';
-  h += '<div class="advrw"><b>🎅 12/24 이브 선물</b><span>그날 접속하면</span><i>산타모자 (고정)</i></div>';
-  h += '<div class="advrw"><b>🎟 마지막 날 쿠폰</b><span>' + (advOver ? '12/25 마감' : '12/25 출석하면') + '</span>' +
-       (advOver ? '<i>발급 종료</i>' : '<i>10% 쿠폰 60%</i><i>20% 쿠폰 30%</i><i>30% 쿠폰 10%</i>') + '</div>';
-  h += '<p class="advnote">12/12~12/23은 매일 <b>소품 1개</b>, <b>12/24</b>는 이브 선물 <b>산타모자</b>, 마지막 날 <b>12/25</b>에는 <b>10~30% 세일 쿠폰</b>을 확률로 쿠폰함에 드려요!</p>';
-  h += '<p class="advnote">출석할 때마다 캐릭터 <b>호감도 +' + ADVENT_BOND + '</b>도 같이 올라요.</p>';
-  h += '<p class="advnote">' + (advOver
-       ? '🎄 크리스마스 이벤트가 <b>12/25</b>로 종료됐어요. 출석·쿠폰 발급은 마감됐고, 이미 받은 쿠폰은 <b>쿠폰함</b>에서 확인·복사할 수 있어요.'
-       : '🎄 크리스마스 기간(12/12~12/25)에는 지난 날짜도 <b>지각 출석</b>으로 소품을 다 모을 수 있어요! (아직 오지 않은 날은 그날이 되어야 열려요)') + '</p>';
+  /* 사전출석·어드벤트 박스 제거 — 상단 12월 달력(.calcard)으로 통합. 테스트 전용 줄만 밖에 유지(실서버 .prod 숨김) */
   h += '<p class="advnote testnote">테스트: 아래 <b>테스트 기준일</b>을 바꾸거나 주소에 <b>?date=2026-12-15</b>처럼 날짜를 넣으면 지난 날·당일·안 온 날을 바로 확인할 수 있어요. 호감도는 <b>?aff=50</b>이나 아래 <b>❤+10 / ❤-10</b>으로 구간별 말투를 확인해요.</p>';
   h += '<div class="tdrow"><span>테스트 기준일</span>' +
        '<button type="button" data-td="-1" aria-label="하루 앞">◀</button>' +
        '<b>' + ymdText(TODAY) + '</b>' +
        '<button type="button" data-td="1" aria-label="하루 뒤">▶</button>' +
        '<button type="button" data-td="0">실제 오늘</button></div>';
-  h += '</div>';
   h += '<div class="advres' + (LAST_ADVENT ? ' show' : '') + '" id="advres">' + LAST_ADVENT + '</div>';
   box.innerHTML = h;
 }
