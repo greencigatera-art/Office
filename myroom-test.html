@@ -994,7 +994,7 @@
           <div class="bigpic" id="rpic"></div>
           <div class="ttl" id="rttl">크리스마스 소품</div>
           <div class="desc" id="rdesc">소품함에 담겼어요.</div>
-          <div class="codebox" id="rcodebox"><div class="code" id="rcode">XMAS10-0000</div><button type="button" id="rcopy">복사</button></div>
+          <div class="codebox" id="rcodebox"><div class="code" id="rcode">CHRISTMAS10</div><button type="button" id="rcopy">복사</button></div>
         </div>
         <div class="rbtns" id="rbtns">
           <button type="button" id="rclose">닫기</button>
@@ -1201,9 +1201,9 @@ function preDone(d){ return (S.preAtt || []).indexOf(d) >= 0; }
 
 /* 마지막 날(12/25) 쿠폰 — 10%·20%·30% 세일 쿠폰을 확률(60%·30%·10%)로 지급 */
 var COMPLETE_COUPONS = [
-  {id:'10', label:'10% 할인 쿠폰', code:'XMAS10', prob:60},
-  {id:'20', label:'20% 할인 쿠폰', code:'XMAS20', prob:30},
-  {id:'30', label:'30% 할인 쿠폰', code:'XMAS30', prob:10}
+  {id:'10', label:'10% 할인 쿠폰', code:'CHRISTMAS10', prob:60},
+  {id:'20', label:'20% 할인 쿠폰', code:'CHRISTMAS20', prob:30},
+  {id:'30', label:'30% 할인 쿠폰', code:'CHRISTMAS30', prob:10}
 ];
 function pickCompleteCoupon(){
   var roll = Math.random() * 100, acc = 0;
@@ -2422,6 +2422,10 @@ function loadState(){
         st.items = p.items || {};
         st.on = p.on || {};
         st.coupons = Array.isArray(p.coupons) ? p.coupons : [];
+        /* 예전에 발급된 XMAS10 · XMAS10-1234 형식도 CHRISTMAS10 · 20 · 30 으로 맞춘다 (AKABOSSA 등 다른 코드는 그대로) */
+        st.coupons.forEach(function(c){
+          if(c && typeof c.code === 'string') c.code = normCouponCode(c.code);
+        });
         st.lastWelcome = p.lastWelcome || null;
         st.charChosen = !!p.charChosen;
         st.weather = (p.weather === 'sunny' || p.weather === 'rain' || p.weather === 'night' || p.weather === 'snow') ? p.weather : 'snow';
@@ -3273,8 +3277,17 @@ function pickGacha(){
   var it = src[Math.floor(Math.random() * src.length)];
   return {type:'item', item: it, dup: !locked.length};
 }
+/* 크리스마스 출석 쿠폰은 카페24에 등록한 시리얼 코드(CHRISTMAS10 · 20 · 30)를 그대로 쓴다.
+   2026-12-25 카페24 시리얼 쿠폰 글자수 제한(10~35자) 때문에 11자리 CHRISTMAS#### 으로 등록했다. */
 function couponCode(t){
-  return t.code + '-' + Math.floor(1000 + Math.random() * 9000);
+  return t.code;
+}
+/* 예전에 발급된 XMAS10 · XMAS10-1234 형식 코드는 CHRISTMAS10 · 20 · 30 으로 바꿔 보여준다.
+   AKABOSSA10 등 다른 쿠폰 코드는 그대로 둔다. */
+function normCouponCode(c){
+  var s = String(c == null ? '' : c).trim();
+  var m = /^XMAS(10|20|30)(?:-\d{4})?$/i.exec(s);
+  return m ? ('CHRISTMAS' + m[1]) : s;
 }
 
 var gachaBusy = false;
@@ -3895,7 +3908,7 @@ function renderCoupons(){
   for(var i = 0; i < S.coupons.length; i++){
     var c = S.coupons[i];
     var wel = (c.from === 'welcome');
-    var code = escHtml(c.code);
+    var code = escHtml(normCouponCode(c.code));
     h += '<div class="listrow"><div class="thumb' + (wel ? ' wel' : '') + '">' + (wel ? envelopeSVG(26) : ticketSVG(13)) + '</div><div class="tx">' +
          '<div class="t1">' + escHtml(c.label) + (wel ? ' <span style="color:#12A97A;font-size:8.5px">WELCOME</span>' : '') +
          (c.from === 'complete' ? ' <span style="color:#C30C63;font-size:8.5px">12/25 쿠폰</span>' : '') +
@@ -3907,7 +3920,7 @@ function renderCoupons(){
   box.innerHTML = h;
 }
 function copyCouponCode(btn){
-  var code = btn.getAttribute('data-code') || '';
+  var code = normCouponCode(btn.getAttribute('data-code') || '');
   if(!code) return;
   function done(){
     btn.classList.add('done');
