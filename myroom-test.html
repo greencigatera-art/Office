@@ -437,13 +437,79 @@
   /* 웰컴 쿠폰(하트 편지봉투) 썸네일 — 봉투 크림색에 맞춘 바탕 */
   .listrow .thumb.wel{background:#FFF7E8; border-color:#EBCB93;}
   .listrow .tx{flex:1; min-width:0;}
-  .listrow .t1{font-size:10.5px; letter-spacing:-.1px; line-height:1.25;}
-  .listrow .t2{font-size:8px; color:#7A8F76; letter-spacing:.2px; margin-top:2px;}
+  .listrow .t1{font-size:11.5px; font-weight:bold; letter-spacing:-.1px; line-height:1.3; color:#1F3A22;}
+  .listrow .t2{font-size:10px; color:#48644B; letter-spacing:.1px; margin-top:3px; line-height:1.4;}
+  /* 쿠폰 코드 — 길게 눌러 선택·복사 가능하게 */
+  .listrow .cpcode{
+    -webkit-user-select:text !important; user-select:text !important;
+    display:inline-block; color:#1F3A22; background:#FFF2F8;
+    border:1px dashed rgba(195,12,99,.5); padding:1px 4px 0; letter-spacing:.4px;
+    word-break:break-all;
+  }
+  .listrow .cpcond{display:inline-block; margin-left:3px; color:#48644B;}
   .listrow .st{
-    font-size:8px; letter-spacing:.4px; padding:3px 5px 2px; border:1px solid var(--mint-dk);
+    font-size:10px; letter-spacing:.4px; padding:5px 6px 4px; border:1px solid var(--mint-dk);
     color:var(--mint-dk); background:#F2FFFC; white-space:nowrap;
   }
   .listrow .st.hot{border-color:var(--hot-dk); color:var(--hot-dk); background:#FFF2F8;}
+  /* 복사하기 버튼 */
+  .listrow .cpbtn{
+    flex:none; flex-shrink:0; font-family:inherit; font-size:10.5px; font-weight:bold;
+    letter-spacing:.2px; padding:7px 9px 6px; min-height:32px; white-space:nowrap;
+    border:1px solid var(--mint-dk); background:var(--mint-l); color:#0E6E55;
+    box-shadow:0 2px 0 rgba(18,169,122,.5); cursor:pointer;
+    -webkit-tap-highlight-color:transparent; transition:transform .08s, background .12s, color .12s;
+  }
+  .listrow .cpbtn:active{transform:translateY(2px); box-shadow:none; background:var(--mint);}
+  .listrow .cpbtn.done{background:#12A97A; color:#fff; border-color:#0D7F5C; box-shadow:0 2px 0 #0D7F5C;}
+
+  /* ── 쿠폰함: 화면 정중앙 팝업 모달 (다른 시트는 바텀 시트 그대로) ── */
+  .sheet.coupon-modal{
+    align-items:center; justify-content:center; padding:14px;
+    background:rgba(20,38,28,.5); z-index:35;
+  }
+  .sheet.coupon-modal .sheet-in{
+    width:100%; max-width:362px; max-height:84%;
+    border:2px solid var(--mint-dk); background:#FFFFFF;
+    box-shadow:0 8px 0 rgba(18,169,122,.25), 0 12px 28px rgba(0,0,0,.22);
+    transform:translateY(14px) scale(.96); opacity:0;
+    transition:transform .18s, opacity .18s;
+  }
+  .sheet.coupon-modal.open .sheet-in{transform:translateY(0) scale(1); opacity:1;}
+  .coupon-modal .sheet-head{
+    gap:8px; padding:10px 10px 9px; border-bottom:1px dashed var(--mint-dk);
+    background:var(--mint-l);
+  }
+  .coupon-modal .sheet-head h2{font-size:14px; font-weight:bold; letter-spacing:.4px; color:#1F3A22;}
+  .coupon-modal .sheet-head .x{
+    width:32px; height:30px; font-size:15px; font-weight:bold;
+    border:1px solid var(--mint-dk); background:#fff; color:#1F3A22;
+  }
+  .coupon-modal .sheet-body{padding:12px 11px 12px; background:#fff;}
+  .coupon-modal .listrow{padding:8px 7px; margin-bottom:7px; border:1px solid rgba(18,169,122,.55);}
+
+  /* 쿠폰함 안내 박스 */
+  .cpguide{
+    margin-top:10px; padding:10px 11px; background:#F4FFFB;
+    border:1px solid var(--mint-dk); border-left:4px solid var(--mint-dk);
+    font-size:12px; line-height:1.6; letter-spacing:-.1px; color:#1F3A22;
+    word-break:keep-all; -webkit-user-select:text; user-select:text;
+  }
+  .cpguide .gstep + .gstep{margin-top:4px;}
+  .cpguide b{font-weight:bold; color:#0B5E49;}
+  .cpguide .gsub{
+    font-size:10.5px; line-height:1.5; color:#4A664D;
+    margin-top:7px; padding-top:7px; border-top:1px dashed rgba(18,169,122,.6);
+  }
+  .cpguide.cpempty{margin-top:0; text-align:center;}
+  .cpguide.cpempty b{color:#0B5E49;}
+  .cpfoot{display:flex; margin-top:10px;}
+  .cpfoot .cpclose{
+    flex:1; font-family:inherit; font-size:12px; font-weight:bold; letter-spacing:.3px;
+    padding:9px 0 8px; border:1px solid var(--mint-dk); background:var(--mint-l); color:#0E6E55;
+    box-shadow:0 2px 0 rgba(18,169,122,.5); cursor:pointer;
+  }
+  .cpfoot .cpclose:active{transform:translateY(2px); box-shadow:none; background:var(--mint);}
 
   .inv{display:grid; grid-template-columns:repeat(4,1fr); gap:5px;}
   .inv .cell{
@@ -846,8 +912,8 @@
 
   <div class="toast" id="toast"></div>
 
-  <!-- 쿠폰함 -->
-  <div class="sheet" id="sh-coupons" role="dialog" aria-modal="true" aria-label="쿠폰함">
+  <!-- 쿠폰함 (중앙 팝업 모달) -->
+  <div class="sheet coupon-modal" id="sh-coupons" role="dialog" aria-modal="true" aria-label="쿠폰함">
     <div class="sheet-in">
       <div class="sheet-head"><h2>🎟 쿠폰함</h2><button type="button" class="x" data-close aria-label="닫기">✕</button></div>
       <div class="sheet-body" id="couponlist"></div>
@@ -3800,25 +3866,71 @@ function couponCondText(label){
   if(p > 0) return '3만 원 이상 · 30일';
   return '30일';
 }
+function escHtml(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch];
+  });
+}
+function couponGuideHTML(empty){
+  if(empty){
+    return '<div class="cpguide cpempty"><b>아직 받은 쿠폰이 없어요.</b><br>' +
+      '🎟 쿠폰은 12/25 마지막 날 출석하면 받을 수 있어요!<br>' +
+      '이미 받은 쿠폰은 <b>아래 쿠폰창 → ‘쿠폰인증번호 등록’</b>에 번호를 넣으면 자사몰 쿠폰으로 등록돼요.</div>';
+  }
+  return '<div class="cpguide">' +
+    '<div class="gstep">① <b>‘복사하기’</b>를 눌러 쿠폰 코드를 복사한 뒤</div>' +
+    '<div class="gstep">② <b>아래 쿠폰창 → ‘쿠폰인증번호 등록’</b>에 붙여넣으면 적용돼요!</div>' +
+    '<div class="gsub">등록 후 주문서에서 ‘쿠폰 적용’ 선택 필수 · 시즌오프 30% 상품 사용 불가</div>' +
+  '</div>' +
+  '<div class="cpfoot"><button type="button" class="cpclose" data-close>닫기</button></div>';
+}
 function renderCoupons(){
   var box = el('couponlist');
   if(!S.coupons.length){
-    box.innerHTML = '<p class="note" style="border:0;margin:0;padding:14px 0;text-align:center;">아직 받은 쿠폰이 없어요.<br>🎟 쿠폰은 12/25 마지막 날 출석하면 받을 수 있어요!<br><br>이미 받은 쿠폰은 <b>이 화면 아래 ‘쿠폰인증번호 등록’</b>에 번호를 넣으면 자사몰 쿠폰으로 등록돼요.</p>';
+    box.innerHTML = couponGuideHTML(true);
     return;
   }
   var h = '';
   for(var i = 0; i < S.coupons.length; i++){
     var c = S.coupons[i];
     var wel = (c.from === 'welcome');
+    var code = escHtml(c.code);
     h += '<div class="listrow"><div class="thumb' + (wel ? ' wel' : '') + '">' + (wel ? envelopeSVG(26) : ticketSVG(13)) + '</div><div class="tx">' +
-         '<div class="t1">' + c.label + (c.from === 'welcome' ? ' <span style="color:#12A97A;font-size:8px">WELCOME</span>' : '') +
-         (c.from === 'complete' ? ' <span style="color:#C30C63;font-size:8px">12/25 쿠폰</span>' : '') +
+         '<div class="t1">' + escHtml(c.label) + (wel ? ' <span style="color:#12A97A;font-size:8.5px">WELCOME</span>' : '') +
+         (c.from === 'complete' ? ' <span style="color:#C30C63;font-size:8.5px">12/25 쿠폰</span>' : '') +
          '</div>' +
-         '<div class="t2">' + c.code + ' · ' + couponCondText(c.label) + '</div></div>' +
-         '<span class="st">사용가능</span></div>';
+         '<div class="t2"><span class="cpcode">' + code + '</span><span class="cpcond">· ' + escHtml(couponCondText(c.label)) + '</span></div></div>' +
+         '<button type="button" class="cpbtn" data-code="' + code + '">복사하기</button></div>';
   }
-  h += '<p class="note">쿠폰번호는 <b>이 화면 아래 ‘쿠폰인증번호 등록’</b>란에 입력하면 자사몰 쿠폰으로 등록돼요. 등록한 뒤 주문서에서 <b>쿠폰 적용</b>을 눌러 골라야 할인이 들어가고, 시즌오프 30% 상품에는 쿠폰을 쓸 수 없어요.</p>';
+  h += couponGuideHTML(false);
   box.innerHTML = h;
+}
+function copyCouponCode(btn){
+  var code = btn.getAttribute('data-code') || '';
+  if(!code) return;
+  function done(){
+    btn.classList.add('done');
+    btn.textContent = '복사됨!';
+    if(btn._cpTimer) clearTimeout(btn._cpTimer);
+    btn._cpTimer = setTimeout(function(){
+      btn.classList.remove('done');
+      btn.textContent = '복사하기';
+    }, 1400);
+    toast('쿠폰 코드가 복사됐어요!');
+    try{ Sound.sfx('pop'); }catch(e){}
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(done, function(){ fallbackCopy(code); done(); });
+  }else{
+    fallbackCopy(code); done();
+  }
+}
+if(el('couponlist')){
+  el('couponlist').addEventListener('click', function(e){
+    var t = e.target;
+    var btn = (t && t.closest) ? t.closest('.cpbtn') : null;
+    if(btn) copyCouponCode(btn);
+  });
 }
 function renderInv(){
   var h = '';
@@ -3974,8 +4086,11 @@ el('rcopy').addEventListener('click', function(){
 });
 function fallbackCopy(txt){
   var ta = document.createElement('textarea');
-  ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-  document.body.appendChild(ta); ta.select();
+  ta.value = txt; ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
+  ta.setAttribute('readonly', '');
+  document.body.appendChild(ta);
+  try{ ta.focus(); }catch(e){}
+  try{ ta.select(); ta.setSelectionRange(0, 99999); }catch(e){}
   try{ document.execCommand('copy'); }catch(e){}
   ta.remove();
 }
