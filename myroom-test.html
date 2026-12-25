@@ -734,6 +734,10 @@
   .advc.past:not(.done){background:#FFF6FA; border-color:var(--hot-dk); color:var(--hot-dk); cursor:pointer;}
   .advc.past:not(.done) span{color:#B06A8C;}
   .advc.future:not(.done){background:#FFFDF7; border-color:#E8D6C6; color:#AD8C70;}
+  .advc.ended:not(.done){background:#F2F2EC; border-color:#C9CEC2; color:#8A957F; cursor:default;}
+  .advc.ended:not(.done) span{color:#98A394;}
+  .advc.ended:not(.done) .box{filter:grayscale(1); opacity:.55;}
+  .advc.ended:active{transform:none;}
   .advc:active{transform:translateY(1px);}
   @keyframes stampin{0%{transform:scale(1.7); opacity:0}100%{transform:scale(1); opacity:1}}
   .advnote{margin-top:6px; font-size:7.5px; color:#7A8F76; letter-spacing:.1px; text-align:center;}
@@ -1174,7 +1178,10 @@ function parseYMD(s){
 function ymdText(t){ return t.y + '-' + ('0' + t.m).slice(-2) + '-' + ('0' + t.d).slice(-2); }
 function dayStamp(y, m, d){ return Date.UTC(y, m - 1, d); }
 var TODAY = (function(){
-  var q = parseYMD((/[?&]date=([\d-]+)/.exec(location.search) || [])[1]);
+  /* 실서버(AB_PROD)에서는 주소의 ?date= 를 무시하고 항상 실제 한국 시간(KST)을 쓴다.
+     (이벤트 종료 뒤 ?date=2026-12-25 로 되돌려 크리스마스 쿠폰을 다시 받는 우회 차단)
+     테스트 페이지(!AB_PROD, ?test=1 포함)에서만 ?date= 를 허용한다. */
+  var q = window.AB_PROD ? null : parseYMD((/[?&]date=([\d-]+)/.exec(location.search) || [])[1]);
   var t = q || kstYMD();
   t.test = !!q;
   return t;
@@ -2893,6 +2900,7 @@ function renderCal(){
   var days = new Date(year, month, 0).getDate();
   var today = (TODAY.y === year && TODAY.m === month) ? TODAY.d : null;
   var dd = Math.round((Date.UTC(year, month - 1, 25) - todayStamp()) / 86400000);
+  var advOver = (todayStamp() > eventStamp(ADVENT_TO));
   var att = S.attended || [];
   var h = '';
   h += '<div class="calcard">';
@@ -2935,7 +2943,9 @@ function renderCal(){
   var tail = (7 - ((first + days) % 7)) % 7;
   for(var t2 = 0; t2 < tail; t2++) h += '<div class="d out"></div>';
   h += '</div>';
-  h += '<p class="calnote">🎄 <b>12/12~12/25</b> 어드벤트 · 놓친 날도 12/25까지 칸을 눌러 출석 도장을 찍을 수 있어요!</p>';
+  h += '<p class="calnote">' + (advOver
+       ? '🎄 <b>12/12~12/25</b> 어드벤트가 종료돼서 출석 도장은 더 찍을 수 없어요!'
+       : '🎄 <b>12/12~12/25</b> 어드벤트 · 놓친 날도 12/25까지 칸을 눌러 출석 도장을 찍을 수 있어요!') + '</p>';
   h += '</div>';
 
   /* 사전 출석 8칸 (12/4 ~ 12/11) — 12/12 어드벤트 전, 보상은 캐릭터 호감도뿐 */
@@ -2961,13 +2971,13 @@ function renderCal(){
 
   /* 어드벤트 14칸 (12/12 ~ 12/25) */
   h += '<div class="advwrap">';
-  h += '<div class="advhead">📅 크리스마스 어드벤트 출석체크 <b>12/12 ~ 12/25</b><span>매일 소품 · 12/24 산타모자 · 12/25 쿠폰</span></div>';
+  h += '<div class="advhead">📅 크리스마스 어드벤트 출석체크 <b>12/12 ~ 12/25</b><span>' + (advOver ? '이벤트 종료 · 12/12 ~ 12/25' : '매일 소품 · 12/24 산타모자 · 12/25 쿠폰') + '</span></div>';
   h += '<div class="advgrid">';
   for(var ad = ADVENT_FROM; ad <= ADVENT_TO; ad++){
     var dn = att.indexOf(ad) >= 0;
     var isSanta = (ad === SANTA_DAY);
     var lbl = isSanta ? '산타모자' : ((ad === ADVENT_TO) ? 'D-DAY' : ('D-' + (ADVENT_TO - ad)));
-    var wn = (!dn) ? claimKind(ad) : '';
+    var wn = (!dn) ? (advOver ? 'ended' : claimKind(ad)) : '';
     h += '<button type="button" class="advc' + (isSanta ? ' santa' : '') + (dn ? ' done' : '') + (wn ? ' ' + wn : '') + '" data-day="' + ad + '" aria-label="12/' + ad + (isSanta ? ' 이브 선물 산타모자' : ' 어드벤트 출석') + '">' +
          (isSanta
             ? '<i class="box hatic">' + hatMiniSVG() + '</i>'
@@ -2977,11 +2987,13 @@ function renderCal(){
   }
   h += '</div>';
   h += '<div class="advrw"><b>🎅 12/24 이브 선물</b><span>그날 접속하면</span><i>산타모자 (고정)</i></div>';
-  h += '<div class="advrw"><b>🎟 마지막 날 쿠폰</b><span>12/25 출석하면</span>' +
-       '<i>10% 쿠폰 60%</i><i>20% 쿠폰 30%</i><i>30% 쿠폰 10%</i></div>';
+  h += '<div class="advrw"><b>🎟 마지막 날 쿠폰</b><span>' + (advOver ? '12/25 마감' : '12/25 출석하면') + '</span>' +
+       (advOver ? '<i>발급 종료</i>' : '<i>10% 쿠폰 60%</i><i>20% 쿠폰 30%</i><i>30% 쿠폰 10%</i>') + '</div>';
   h += '<p class="advnote">12/12~12/23은 매일 <b>소품 1개</b>, <b>12/24</b>는 이브 선물 <b>산타모자</b>, 마지막 날 <b>12/25</b>에는 <b>10~30% 세일 쿠폰</b>을 확률로 쿠폰함에 드려요!</p>';
   h += '<p class="advnote">출석할 때마다 캐릭터 <b>호감도 +' + ADVENT_BOND + '</b>도 같이 올라요.</p>';
-  h += '<p class="advnote">🎄 크리스마스 기간(12/12~12/25)에는 지난 날짜도 <b>지각 출석</b>으로 소품을 다 모을 수 있어요! (아직 오지 않은 날은 그날이 되어야 열려요)</p>';
+  h += '<p class="advnote">' + (advOver
+       ? '🎄 크리스마스 이벤트가 <b>12/25</b>로 종료됐어요. 출석·쿠폰 발급은 마감됐고, 이미 받은 쿠폰은 <b>쿠폰함</b>에서 확인·복사할 수 있어요.'
+       : '🎄 크리스마스 기간(12/12~12/25)에는 지난 날짜도 <b>지각 출석</b>으로 소품을 다 모을 수 있어요! (아직 오지 않은 날은 그날이 되어야 열려요)') + '</p>';
   h += '<p class="advnote testnote">테스트: 아래 <b>테스트 기준일</b>을 바꾸거나 주소에 <b>?date=2026-12-15</b>처럼 날짜를 넣으면 지난 날·당일·안 온 날을 바로 확인할 수 있어요. 호감도는 <b>?aff=50</b>이나 아래 <b>❤+10 / ❤-10</b>으로 구간별 말투를 확인해요.</p>';
   h += '<div class="tdrow"><span>테스트 기준일</span>' +
        '<button type="button" data-td="-1" aria-label="하루 앞">◀</button>' +
@@ -3152,6 +3164,11 @@ function renderCheckin(){
       ? ('내일 또 출석하면 ' + chName + ' 호감도가 더 쌓여요 · 달력 보기')
       : ('12/4~12/11 · 하루 1회 출석하면 <b>호감도 +' + PRE_BOND + '</b>');
     if(top) top.innerHTML = '❤️ 사전 출석 <b>12/4~11</b>';
+  }else if(todayStamp() > eventStamp(ADVENT_TO)){
+    /* 12/25 23:59 KST 이후 — 이벤트 마감 표시 */
+    if(big) big.textContent = '🎄 크리스마스 이벤트 종료';
+    if(small) small.textContent = '12/12 ~ 12/25 출석·쿠폰 발급이 마감됐어요 · 이미 받은 쿠폰은 쿠폰함에서 확인';
+    if(top) top.textContent = '🎄 이벤트 종료';
   }else{
     if(big) big.textContent = '📅 크리스마스 출석체크';
     if(small) small.innerHTML = '12/12 ~ 12/25 · 매일 소품 + 12/24 산타모자 + 12/25 10~30% 쿠폰';
@@ -3886,8 +3903,9 @@ function escHtml(s){
 }
 function couponGuideHTML(empty){
   if(empty){
+    var cpOver = (todayStamp() > eventStamp(ADVENT_TO));
     return '<div class="cpguide cpempty"><b>아직 받은 쿠폰이 없어요.</b><br>' +
-      '🎟 쿠폰은 12/25 마지막 날 출석하면 받을 수 있어요!<br>' +
+      (cpOver ? '크리스마스 쿠폰 발급 기간(12/25)이 종료됐어요.' : '🎟 쿠폰은 12/25 마지막 날 출석하면 받을 수 있어요!') + '<br>' +
       '이미 받은 쿠폰은 <b>아래 쿠폰창 → ‘쿠폰인증번호 등록’</b>에 번호를 넣으면 자사몰 쿠폰으로 등록돼요.</div>' +
       '<div class="cpfoot"><button type="button" class="cpclose" data-close>닫기</button></div>';
   }
@@ -4040,6 +4058,7 @@ function tdRender(){
   if(el('tdreal')) el('tdreal').style.opacity = TODAY.test ? '1' : '.45';
 }
 function tdSet(t, sync){
+  if(window.AB_PROD) return;   /* 실서버에서는 테스트 기준일 조작 불가 */
   TODAY = {y:t.y, m:t.m, d:t.d, test:true};
   if(sync){
     try{ history.replaceState(null, '', location.pathname + '?date=' + ymdText(TODAY)); }catch(e){}
