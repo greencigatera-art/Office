@@ -517,3 +517,11 @@
 }
 .ec-base-tab.typeMenu .menu::-webkit-scrollbar{ display: none; }
 .ec-base-tab.typeMenu .menu > li{ flex: 0 0 auto; }
+
+/* ---------- 2027 신정 연휴 배송 휴무 팝업 각지게 (2026-12-30) ---------- */
+#newyear-2027-popup .nyp-box,
+#newyear-2027-popup .nyp-head,
+#newyear-2027-popup .nyp-foot,
+#newyear-2027-popup .nyp-x {
+  border-radius: 0 !important;
+}
