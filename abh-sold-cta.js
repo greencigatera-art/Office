@@ -164,7 +164,7 @@
   }
 
   var css = "" +
-    ".ec-base-button.soldout .btnSubmit,.ec-base-button.soldout .btnSubmit:hover,.ec-base-button.soldout .btnSubmit:active,.ec-base-button.soldout .btnSubmit:focus{background:#7AE2C5!important;background-color:#7AE2C5!important;border-color:#7AE2C5!important;color:#1F5E52!important}" +
+    ".ec-base-button.soldout .btnSubmit,.ec-base-button.soldout .btnSubmit:hover,.ec-base-button.soldout .btnSubmit:active,.ec-base-button.soldout .btnSubmit:focus,.action_button .sub_sold,.action_button .sub_sold:hover,.action_button .sub_sold:active,.action_button .sub_sold:focus,.xans-product-action .sub_sold,span.sub_sold{background:#7AE2C5!important;background-color:#7AE2C5!important;border-color:#7AE2C5!important;color:#1F5E52!important}" +
     "#abh-sold-cta{margin:16px 0 8px;padding:20px 18px 18px;background:#EDFBF5;border:2px solid #7AE2C5;border-radius:0;text-align:center;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif}" +
     "" +
     "#abh-sold-cta .abh-msg{margin:11px 0 14px;font-size:15px;line-height:1.6;font-weight:700;color:#2C4A2E!important;word-break:keep-all}" +
