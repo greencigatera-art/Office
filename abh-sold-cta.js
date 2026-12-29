@@ -164,6 +164,7 @@
   }
 
   var css = "" +
+    ".ec-base-button.soldout .btnSubmit,.ec-base-button.soldout .btnSubmit:hover,.ec-base-button.soldout .btnSubmit:active,.ec-base-button.soldout .btnSubmit:focus{background:#7AE2C5!important;background-color:#7AE2C5!important;border-color:#7AE2C5!important;color:#1F5E52!important}" +
     "#abh-sold-cta{margin:16px 0 8px;padding:20px 18px 18px;background:#EDFBF5;border:2px solid #7AE2C5;border-radius:16px;text-align:center;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif}" +
     "#abh-sold-cta .abh-tag{display:inline-block;font-family:'Courier New',monospace;font-size:10px;letter-spacing:.16em;color:#0D936C!important;background:#fff;border:1px solid #A8F3D8;border-radius:999px;padding:4px 11px}" +
     "#abh-sold-cta .abh-msg{margin:11px 0 14px;font-size:15px;line-height:1.6;font-weight:700;color:#2C4A2E!important;word-break:keep-all}" +
