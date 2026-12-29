@@ -1,4 +1,4 @@
-/* abh-sold-cta.js — 아카이브보사하우스 품절 상품 '비슷한 옷' 자동 버튼 (2026-12-05)
+/* abh-sold-cta.js — 아카이브보사하우스 품절 상품 '비슷한 아이템' 자동 버튼 (2026-12-05)
    품절(SOLD OUT) 상품 상세에서만, 브랜드(없으면 아이템) 링크 버튼을 자동으로 띄운다.
    판매중 상품에는 아무것도 하지 않는다. */
 (function () {
@@ -142,7 +142,7 @@
       extra = '<a class="abh-more" href="' + item[2] + '">다른 ' + esc(item[1]) + " 아이템도 보기 →</a>";
     }
     var msg = brand
-      ? "비슷한 <em>" + esc(brand[0]) + "</em> 옷을 모아뒀어요"
+      ? "비슷한 <em>" + esc(brand[0]) + "</em> 아이템을 모아뒀어요"
       : (item
         ? "비슷한 <em>" + esc(item[1]) + "</em> 아이템을 모아뒀어요"
         : "비슷한 빈티지 아이템을 모아뒀어요");
@@ -150,7 +150,7 @@
     var box = document.createElement("div");
     box.id = "abh-sold-cta";
     box.innerHTML = '<span class="abh-tag">SOLD OUT</span>' +
-      '<p class="abh-msg">이 옷은 주인을 찾았어요!<br>' + msg + "</p>" +
+      '<p class="abh-msg">이 아이템은 주인을 찾았어요!<br>' + msg + "</p>" +
       '<a class="abh-btn" href="' + url + '">' + esc(label) + " →</a>" + extra;
 
     var act = d.querySelector(".productAction") || d.querySelector(".action_button");
@@ -165,11 +165,11 @@
 
   var css = "" +
     ".ec-base-button.soldout .btnSubmit,.ec-base-button.soldout .btnSubmit:hover,.ec-base-button.soldout .btnSubmit:active,.ec-base-button.soldout .btnSubmit:focus{background:#7AE2C5!important;background-color:#7AE2C5!important;border-color:#7AE2C5!important;color:#1F5E52!important}" +
-    "#abh-sold-cta{margin:16px 0 8px;padding:20px 18px 18px;background:#EDFBF5;border:2px solid #7AE2C5;border-radius:16px;text-align:center;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif}" +
-    "#abh-sold-cta .abh-tag{display:inline-block;font-family:'Courier New',monospace;font-size:10px;letter-spacing:.16em;color:#0D936C!important;background:#fff;border:1px solid #A8F3D8;border-radius:999px;padding:4px 11px}" +
+    "#abh-sold-cta{margin:16px 0 8px;padding:20px 18px 18px;background:#EDFBF5;border:2px solid #7AE2C5;border-radius:0;text-align:center;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif}" +
+    "#abh-sold-cta .abh-tag{display:inline-block;font-family:'Courier New',monospace;font-size:10px;letter-spacing:.16em;color:#0D936C!important;background:#fff;border:1px solid #A8F3D8;border-radius:0;padding:4px 11px}" +
     "#abh-sold-cta .abh-msg{margin:11px 0 14px;font-size:15px;line-height:1.6;font-weight:700;color:#2C4A2E!important;word-break:keep-all}" +
     "#abh-sold-cta .abh-msg em{font-style:normal;color:#FF4D9A!important}" +
-    "#abh-sold-cta .abh-btn{display:inline-block;max-width:100%;background:#FF4D9A!important;border-radius:11px;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:14px;font-weight:700;line-height:1.35;padding:13px 24px;text-decoration:none!important;box-shadow:0 3px 0 #E4177A;word-break:keep-all}" +
+    "#abh-sold-cta .abh-btn{display:inline-block;max-width:100%;background:#FF4D9A!important;border-radius:0;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:14px;font-weight:700;line-height:1.35;padding:13px 24px;text-decoration:none!important;box-shadow:0 3px 0 #E4177A;word-break:keep-all}" +
     "#abh-sold-cta .abh-btn:hover{background:#F43D90!important}" +
     "#abh-sold-cta .abh-more{display:block;margin:11px 0 0;font-size:12px;color:#5C7563!important;text-decoration:underline!important;text-underline-offset:2px}" +
     "@media all and (max-width:767px){#abh-sold-cta{margin:14px 0 6px;padding:17px 12px 15px}#abh-sold-cta .abh-msg{font-size:14px}#abh-sold-cta .abh-btn{display:block;font-size:13.5px;padding:12px 14px}#abh-sold-cta .abh-more{font-size:11.5px}}";
