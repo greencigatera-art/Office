@@ -149,7 +149,7 @@
 
     var box = document.createElement("div");
     box.id = "abh-sold-cta";
-    box.innerHTML = '<span class="abh-tag">SOLD OUT</span>' +
+    box.innerHTML = '' +
       '<p class="abh-msg">이 아이템은 주인을 찾았어요!<br>' + msg + "</p>" +
       '<a class="abh-btn" href="' + url + '">' + esc(label) + " →</a>" + extra;
 
@@ -166,7 +166,7 @@
   var css = "" +
     ".ec-base-button.soldout .btnSubmit,.ec-base-button.soldout .btnSubmit:hover,.ec-base-button.soldout .btnSubmit:active,.ec-base-button.soldout .btnSubmit:focus{background:#7AE2C5!important;background-color:#7AE2C5!important;border-color:#7AE2C5!important;color:#1F5E52!important}" +
     "#abh-sold-cta{margin:16px 0 8px;padding:20px 18px 18px;background:#EDFBF5;border:2px solid #7AE2C5;border-radius:0;text-align:center;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif}" +
-    "#abh-sold-cta .abh-tag{display:inline-block;font-family:'Courier New',monospace;font-size:10px;letter-spacing:.16em;color:#0D936C!important;background:#fff;border:1px solid #A8F3D8;border-radius:0;padding:4px 11px}" +
+    "" +
     "#abh-sold-cta .abh-msg{margin:11px 0 14px;font-size:15px;line-height:1.6;font-weight:700;color:#2C4A2E!important;word-break:keep-all}" +
     "#abh-sold-cta .abh-msg em{font-style:normal;color:#FF4D9A!important}" +
     "#abh-sold-cta .abh-btn{display:inline-block;max-width:100%;background:#FF4D9A!important;border-radius:0;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:14px;font-weight:700;line-height:1.35;padding:13px 24px;text-decoration:none!important;box-shadow:0 3px 0 #E4177A;word-break:keep-all}" +
