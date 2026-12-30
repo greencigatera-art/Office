@@ -550,3 +550,25 @@
   align-items: center !important;
   justify-content: center !important;
 }
+
+/* ---------- 모바일 슬라이드 메뉴 상단 집+음표 로고 확대 (2026-12-30) ---------- */
+#aside#aside .top_logo {
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 20px 0 10px 0 !important;
+}
+#aside#aside .top_logo a {
+  display: inline-block !important;
+  width: auto !important;
+  height: auto !important;
+  line-height: 0 !important;
+  font-size: 0 !important;
+}
+#aside#aside .top_logo img {
+  display: block !important;
+  width: 72px !important;
+  height: 72px !important;
+  max-width: 72px !important;
+  max-height: 72px !important;
+  object-fit: contain !important;
+}
