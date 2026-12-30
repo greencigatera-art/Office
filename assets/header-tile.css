@@ -525,3 +525,28 @@
 #newyear-2027-popup .nyp-x {
   border-radius: 0 !important;
 }
+#newyear-2027-popup .nyp-head {
+  box-sizing: border-box !important;
+  height: 36px !important;
+  padding: 0 42px 0 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  letter-spacing: .12em !important;
+}
+#newyear-2027-popup .nyp-x {
+  box-sizing: border-box !important;
+  top: 0 !important;
+  right: 0 !important;
+  width: 34px !important;
+  height: 34px !important;
+  line-height: 1 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-left: 2px solid #85CED1 !important;
+  background: #FFFFFF !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
