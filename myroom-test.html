@@ -631,22 +631,14 @@
     box-shadow:3px 3px 0 rgba(255,42,133,.18); padding:9px 9px 8px;
   }
   .calhead{
-    display:flex; align-items:center; gap:7px;
+    position:relative;
+    display:flex; align-items:center; justify-content:center; gap:8px;
     padding-bottom:6px; margin-bottom:6px;
     border-bottom:1px solid rgba(195,12,99,.28);
   }
   .calhead .ctree{width:24px; height:30px; flex:none;}
   .calhead .yr{font-size:7.5px; letter-spacing:1.4px; color:var(--mint-dk); line-height:1.3;}
   .calhead .mo{font-size:20px; letter-spacing:1px; color:var(--hot-dk); line-height:1.1;}
-  .calhead .dday{
-    margin-left:auto; text-align:right; font-size:7.5px; letter-spacing:.2px;
-    color:#7A8F76; line-height:1.35;
-  }
-  .calhead .dday b{
-    display:block; margin-top:3px; font-size:12px; letter-spacing:.4px;
-    color:#fff; background:var(--hot); border:1px solid var(--hot-dk);
-    padding:3px 6px 2px;
-  }
   .calgrid{display:grid; grid-template-columns:repeat(7,1fr); gap:3px;}
   .calgrid .wd{
     font-size:8px; color:#7A8F76; text-align:center; letter-spacing:.4px;
@@ -785,7 +777,7 @@
   .calgrid .d.pre.done{background:var(--hot); border-color:var(--hot-dk); color:#fff; box-shadow:inset 0 0 0 2px var(--gold);}
 
   /* ── 2027년 1~12월 출석 달력 ─────────────────────────── */
-  .calhead .calic{width:22px; height:25px; flex:none; display:block;}
+  .calhead .calic{position:absolute; left:0; top:0; bottom:6px; margin:auto 0; width:22px; height:25px; display:block;}
   .calnav{
     flex:none; width:22px; height:26px; display:flex; align-items:center; justify-content:center;
     border:1px solid var(--hot-dk); background:#fff; color:var(--hot-dk);
@@ -793,7 +785,7 @@
   }
   .calnav:active{transform:translateY(1px);}
   .calnav:disabled{opacity:.25; cursor:default;}
-  .calhead .calmo{flex:1; text-align:center;}
+  .calhead .calmo{flex:none; text-align:center;}
   .calgrid .d .dnum{line-height:1.05;}
   .calgrid .d .holab{
     position:absolute; left:0; right:0; bottom:1px; font-size:5.5px; line-height:1;
@@ -3011,10 +3003,7 @@ function renderCal(){
        '<button type="button" class="calnav" data-calprev aria-label="이전 달"' + (m === 1 ? ' disabled' : '') + '>◀</button>' +
        '<div class="calmo"><div class="yr">' + ATT_YEAR + ' · ' + MON_EN[m - 1] + '</div><div class="mo">' + m + '월</div></div>' +
        '<button type="button" class="calnav" data-calnext aria-label="다음 달"' + (m === 12 ? ' disabled' : '') + '>▶</button>' +
-       '<div class="dday">' + (TODAY.y === ATT_YEAR
-          ? ('오늘<b>' + TODAY.m + '/' + TODAY.d + '</b>')
-          : (TODAY.y < ATT_YEAR ? '오픈<b>2027 1/1</b>' : '올출석<b>12/31</b>')) +
-       '</div></div>';
+       '</div>';
   h += '<div class="calgrid">';
   var wd = ['일', '월', '화', '수', '목', '금', '토'];
   for(var i = 0; i < 7; i++) h += '<div class="wd' + (i === 0 ? ' sun' : (i === 6 ? ' sat' : '')) + '">' + wd[i] + '</div>';
