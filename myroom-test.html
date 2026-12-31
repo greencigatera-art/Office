@@ -785,7 +785,7 @@
   .calgrid .d.pre.done{background:var(--hot); border-color:var(--hot-dk); color:#fff; box-shadow:inset 0 0 0 2px var(--gold);}
 
   /* ── 2027년 1~12월 출석 달력 ─────────────────────────── */
-  .calhead .calic{width:24px; height:30px; flex:none; display:flex; align-items:center; justify-content:center; font-size:20px; line-height:1;}
+  .calhead .calic{width:22px; height:25px; flex:none; display:block;}
   .calnav{
     flex:none; width:22px; height:26px; display:flex; align-items:center; justify-content:center;
     border:1px solid var(--hot-dk); background:#fff; color:var(--hot-dk);
@@ -2972,8 +2972,23 @@ function cycleWeather(){
 var LAST_ADVENT = '';
 var CAL_M = 0;   /* 달력 모달에서 보고 있는 달 (1~12) */
 
+/* 달력 헤더 아이콘 — 벽 미니 달력과 같은 핑크·민트 픽셀 달력 (2026년 12월 미니 트리 대체) */
 function calIconHTML(){
-  return '<span class="calic" aria-hidden="true">📅</span>';
+  var s = '<svg class="calic" viewBox="0 0 16 18" width="22" height="25" shape-rendering="crispEdges" aria-hidden="true">';
+  s += R(3, 0, 1.4, 3, '#C99322');
+  s += R(11.6, 0, 1.4, 3, '#C99322');
+  s += R(0, 2, 16, 16, '#FFFDF4');
+  s += R(0, 2, 16, 5, '#FF4D9A');
+  s += R(0, 2, 16, 1.2, '#FF8FBE');
+  s += BOX(0, 2, 16, 16, '#C30C63', .9);
+  for(var r = 0; r < 3; r++){
+    for(var c = 0; c < 4; c++){
+      var col = (r === 0 && c === 1) ? '#FFD34E' : ((r + c) % 2 ? '#9AEFD6' : '#BFE6DA');
+      s += R(2.2 + c * 3.4, 9 + r * 3.1, 1.8, 1.8, col);
+    }
+  }
+  s += '</svg>';
+  return s;
 }
 function renderCal(){
   var box = el('calbody');
@@ -3030,7 +3045,7 @@ function renderCal(){
   h += '</div>';
   var pctBar = Math.round(done.length / dim * 100);
   h += '<div class="attprog">' +
-       '<div class="attprogt">📅 출석 <b>' + done.length + '</b> / ' + dim + '일' + (done.length >= dim ? ' · 올출석 완료!' : '') + '</div>' +
+       '<div class="attprogt">출석 <b>' + done.length + '</b> / ' + dim + '일' + (done.length >= dim ? ' · 올출석 완료!' : '') + '</div>' +
        '<div class="attbar"><i style="width:' + pctBar + '%"></i></div>' +
        '</div>';
   if(cp){
